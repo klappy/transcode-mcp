@@ -273,7 +273,7 @@ When AI helps draft, the patterns from `klappy://canon/constraints/ai-voice-clic
 
 1. **Title test.** Does the title name the concept and its stance? Could a reader decide relevance from the title alone?
 2. **Blockquote test.** Does the blockquote contain the full compressed argument? Could an agent act on title + blockquote alone?
-3. **Frontmatter test.** Are `title`, `date`, `status` all present? Are cross-references full paths or `klappy://` URIs (not floating names)? Do any cited URIs actually resolve? Run `oddkit_resolve` to confirm.
+3. **Frontmatter test.** Are `title`, `date`, `status` all present? Are cross-references full paths or `klappy://` URIs (not floating names)? Do any cited URIs actually resolve? Run `oddkit execute{action:resolve}` to confirm.
 4. **Summary test.** Is the Summary section self-contained? Could a reader skip everything below and still act correctly?
 5. **Header scan test.** Print only the `#` lines. Do they tell the document's story?
 6. **No buried claims.** Every key assertion appears in compressed form at a higher tier before being elaborated.

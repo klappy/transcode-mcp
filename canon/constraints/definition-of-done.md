@@ -16,7 +16,7 @@ governs: canon/, src/, container/, .github/workflows/
 
 ## Summary — Done Means Evidence, Not Existence
 
-Every change category in this repo has a specific evidence requirement. The Definition of Done is the list of those requirements. It is the contract `oddkit_validate` checks against when a completion claim is made, and it is the gate a PR must pass before merge. The categories are deliberately narrow — planning, canon, code, audio recipe — so that "done" is unambiguous for each. A change that does not fit any category is itself a signal that a category is missing from this document and the document needs an update before the change can be evaluated.
+Every change category in this repo has a specific evidence requirement. The Definition of Done is the list of those requirements. It is the contract `oddkit execute{action:validate}` checks against when a completion claim is made, and it is the gate a PR must pass before merge. The categories are deliberately narrow — planning, canon, code, audio recipe — so that "done" is unambiguous for each. A change that does not fit any category is itself a signal that a category is missing from this document and the document needs an update before the change can be evaluated.
 
 ---
 
@@ -40,7 +40,7 @@ A planning document is done when it has:
 - At least two alternatives considered (and named, not implied).
 - Risks and reversibility assessed.
 - Success criteria defined explicitly enough that a future reader can tell whether they were met.
-- Cross-references to applied parent-canon constraints in `applied_canon:` frontmatter (URIs must resolve via `oddkit_resolve`).
+- Cross-references to applied parent-canon constraints in `applied_canon:` frontmatter (URIs must resolve via `oddkit execute{action:resolve}`).
 
 ---
 

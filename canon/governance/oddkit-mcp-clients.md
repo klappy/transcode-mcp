@@ -19,7 +19,7 @@ The `docs(query, audience?, depth?)` proxy described here existed at commitd7f53
 
 ## Summary — Wire Agents to the Repo's Own Canon, Not the Parent's
 
-When an agent calls `oddkit_search`, `oddkit_get`, `oddkit_preflight`, or any other oddkit action with no `knowledge_base_url`, oddkit reads from the default parent canon at `klappy.dev`. For work on this repo, that means the agent gets the parent canon's writing conventions, its definition of done, and its constraints — not transcode-mcp's. The fix is to pass `knowledge_base_url: "https://github.com/klappy/transcode-mcp"` on every oddkit call (or to configure the MCP client so the URL is set automatically). Strict mode protects against silent fallthrough: if a doc is missing from this repo's canon, the response declares `governance_source: bundled` instead of stitching in the parent's version.
+When an agent calls `oddkit execute{action:search}`, `oddkit execute{action:get}`, `oddkit execute{action:preflight}`, or any other oddkit action with no `knowledge_base_url`, oddkit reads from the default parent canon at `klappy.dev`. For work on this repo, that means the agent gets the parent canon's writing conventions, its definition of done, and its constraints — not transcode-mcp's. The fix is to pass `knowledge_base_url: "https://github.com/klappy/transcode-mcp"` on every oddkit call (or to configure the MCP client so the URL is set automatically). Strict mode protects against silent fallthrough: if a doc is missing from this repo's canon, the response declares `governance_source: bundled` instead of stitching in the parent's version.
 
 ---
 

@@ -17,7 +17,7 @@ governs: All work in klappy/transcode-mcp
 
 ## Summary — Five Constraints, One Source of Truth
 
-This document is the minimal set of constraints every other canon document, planning decision, and code change in the repo must be consistent with. It collapses the values layer (creed + axioms, lifted from `canon/values/project-identity.md`) with the architecture and process layer (proxy-first, official SDK, document-first, Worker/Container boundary) into one reference. When `oddkit_challenge` or `oddkit_gate` fires in this project, this is the file it is checking against. The set is intentionally small — five entries — so it stays present in working memory rather than fading into a checklist nobody reads.
+This document is the minimal set of constraints every other canon document, planning decision, and code change in the repo must be consistent with. It collapses the values layer (creed + axioms, lifted from `canon/values/project-identity.md`) with the architecture and process layer (proxy-first, official SDK, document-first, Worker/Container boundary) into one reference. When `oddkit execute{action:challenge}` or `oddkit execute{action:gate}` fires in this project, this is the file it is checking against. The set is intentionally small — five entries — so it stays present in working memory rather than fading into a checklist nobody reads.
 
 ---
 
