@@ -29,7 +29,7 @@ This index is the human entry point into the canon. Six directories under `canon
 | File | Status | Summary |
 | --- | --- | --- |
 | `core-governance-baseline.md` | stable | The five load-bearing constraints (creed, axioms, proxy-first, official SDK, document-first, Worker/Container boundary, anti-cache-lying) |
-| `definition-of-done.md` | stable | Per-artifact-type evidence requirements that `oddkit_validate` checks against |
+| `definition-of-done.md` | stable | Per-artifact-type evidence requirements that `oddkit execute{action:validate}` checks against |
 
 ## canon/governance/ — How the Project Itself Runs
 

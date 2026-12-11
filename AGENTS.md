@@ -18,11 +18,11 @@ Before I speak, I observe. Before I claim, I verify. Before I confirm, I prove.
 
 ### oddkit Tool Usage for Agents
 Agents should call oddkit tools via the connected service for:
-- `oddkit_challenge`: Pressure-test claims.
-- `oddkit_gate`: Check phase transitions.
-- `oddkit_encode`: Structure learnings as DOLCHEO.
-- `oddkit_audit`: Validate links and governance.
-- `oddkit_preflight`: Surface relevant docs.
+- `oddkit execute{action:challenge}`: Pressure-test claims.
+- `oddkit execute{action:gate}`: Check phase transitions.
+- `oddkit execute{action:encode}`: Structure learnings as DOLCHEO.
+- `oddkit execute{action:audit}`: Validate links and governance.
+- `oddkit execute{action:preflight}`: Surface relevant docs.
 
 ### MCP Tool Surface for oddkit
 The MCP config (see canon/governance/oddkit-mcp-config.json) exposes oddkit actions as LLM-callable tools for intelligent URL generation and canon maintenance.
