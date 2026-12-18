@@ -52,5 +52,12 @@ test('every catalog value builds', () => {
 test('rate gate and ids', () => {
   assert.equal(rateGate(450000 * 30 / 8, 30, 450).withinGate, true);
   assert.equal(rateGate(500000 * 30 / 8, 30, 450).withinGate, false);
-  assert.equal(jobId({ key: 'psy-rd', value: '1.0:0.15' }), 'psy-rd=1.0:0.15');
+  assert.equal(jobId({ key: 'psy-rd', value: '1.0,0.15' }), 'psy-rd=1.0_0.15');
+});
+
+test('combo applies every override', () => {
+  const ctx = { fps: 60, width: 960, height: 544 };
+  const j = buildJob(catalog, ctx, [{ key: 'aq-strength', value: 0.2 }, { key: 'qcomp', value: 0.4 }, { key: 'preset', value: 'slow' }]);
+  assert.equal(j.x264['aq-strength'], 0.2); assert.equal(j.x264.qcomp, 0.4); assert.equal(j.preset, 'slow');
+  assert.ok(jobId([{ key: 'a', value: 1 }]).startsWith('combo:'));
 });

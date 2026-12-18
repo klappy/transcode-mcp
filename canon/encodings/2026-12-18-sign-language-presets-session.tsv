@@ -1,0 +1,31 @@
+# DOLCHEO+ encoding TSV — schema per canon/governance/writing-conventions.md
+# D, O, L, C rows (6 cols): type	title	body	evidence	alternatives	status
+# H rows (4 cols):           type	title	body	owner
+# O-open rows (5 cols):      type	open	priority	title	body
+# Tab-separated. Order within file: D/O/L/C first, then O-open at end.
+D	Sign-language video gets its own preset family	sign-* presets reuse the existing raster rungs and closed size vocabulary; FIA profiles, routes and cache identities stay byte-identical. Content: one keyed signer, static gradient, fixed burned-in label, no cuts.	canon/planning/2026-12-17-sign-language-video-presets.md	Retune FIA profiles (rejected: natural-scenery assumptions differ)	working
+D	60 fps preferred for sign family	Operator direction: interframes and long GOP make higher frame rates affordable; smoother signing. Requires a cadence exception (integer-divisor-max60) for the sign family only.	CRF23: 60 fps +14.5% bytes vs 30 fps (Daniel 1, 120 s, 960x544)	30 fps via existing integer-divisor-max30 cadence	working — pending signer review
+D	Round resolution up, bitrate down remains the policy to test	Operator reaffirmed R-2 borrowed budget. Sign content must decide canvas overshoot and frame rate jointly because both spread the same bytes.	Overshoot tables in handoff 2026-12-18	Player-fit canvas at higher bitrate	working
+D	Frame-counted encoder controls are declared in seconds	keyint, rc-lookahead, ref, bframes, cplxblur, qblur declared as seconds and derived per output fps; merange as pixels/second; ref clamped to H.264 level.	experiments/video-sign-settings/policy.mjs + tests	Fixed frame counts (halve temporal reach at 60 fps)	accepted
+D	GOP is 30 s for now	Operator decision; 10 s with scenecut (operator's Sovee practice) is the known alternative if seek cost requires it. Note: conflicts with HLS 2 s IDR guidance; fine for progressive MP4 offline packages.	Operator 2026-12-18	10 s GOP	accepted
+D	H.264 stays the delivery codec; HEVC is a baseline only	Compatibility: Android guarantees only HEVC Main L3. HEVC Main/Main10 run as comparison rows.	HEVC Main10 450k ~= tuned x264 on signer; 300k loses ~5	HEVC delivery	accepted
+D	Document and test the untuned x264 controls	Operator: cookbook only tuned budget/raster/GOP/scenecut/preset; operator tuned many others at Sovee. Catalog of ~45 controls in experiments/video-sign-settings/catalog.json.	catalog.json, results.jsonl	Accept x264 defaults	accepted
+O	Backdrop is truly static	4K backdrop patch: 0.6% of pixels change frame to frame, mean |dY| 0.08; 46% of 8x6 grid <1% activity. Nearly all bits go to signer and label.	Daniel 1 60-80 s measurement		observed
+O	Audio track is digital silence	-91 dB flat; AAC encodes 120 s of it in ~57 KB even at 96k (~4 kbps).	volumedetect + encode		observed
+O	Candidate combination +2.1 signer / +8.2 label at equal bytes	aq-strength 0.2, qcomp 0.4, chroma-qp-offset 6, ref 0.2 s, preset medium: signer 70.98 vs 68.90, label 90.25 vs 82.01 (30 s screen, 450k, 60 fps).	results.jsonl combo rows	veryslow adds nothing; psy-rd 0 adds +0.16	observed; confirmed on 120 s: signer 72.84 vs 71.05 (+1.79), label 90.72 vs 83.30 (+7.42)
+O	mbtree is essential on this content	mbtree=0: signer -1.68, label -13.16.	results.jsonl		observed
+O	ROI and cropping saved nothing	addroi on signer: signer unchanged, label -30; 4:3 crop: identical signer score at equal bytes. Backdrop already free.	c3_roi, c4_crop43		observed
+L	Default x264 heuristics protect the wrong region for keyed sign video	Variance AQ raises QP on high-energy blocks (hands, text) and lowers it on the flat gradient; low AQ strength, lower qcomp (stronger mbtree) and positive chroma offset all reverse that.	Screen + x264 source (research notes)		learned
+L	VMAF rewards psy/AQ off and cannot judge frame rate	Known bias (tune psnr/ssim score higher); VMAF motion feature reads the reference only. Region-crop VMAF is unvalidated. Use relative comparisons, CAMBI for banding, percentile pooling, and Deaf signer review for promotion.	reports/x264 settings for sign language video.md		learned
+L	Frame-rate normalization is right but small here	rc-lookahead 40->80 and ref 3->6 at 60 fps: +0.15 signer. Adopted for consistency, not gain.	c1_timenorm		learned
+L	Wrong predictions corrected by measurement	Predicted 10-20% audio saving (actual ~1%); predicted HEVC 30-50% saving (actual ~0 on signer at equal bytes).	This session		learned
+C	Objective scores never promote a sign preset alone	Promotion requires CAMBI banding check, phone-size viewing, and Deaf signer / ISL interpreter review (handshape, fingerspelling, non-manual markers, label legibility).	Sign-language literature (MobileASL, ITU-T H.Sup1 draft)		constraint
+C	No ISLV source hosted before rights are recorded	YouTube downloads are working proxies only; approved-host upload requires a rights record like FIA a13's.	canon/planning/2026-12-17-sign-language-video-presets.md		constraint
+H	Resume the sign-language screen	Local sources: ~/ISLV-YouTube (OT-Daniel, NT), lossless excerpts in session scratch (regenerate from Daniel 1 SHA 327be740...). Runner: node experiments/video-sign-settings/run.mjs. Branch plan/sign-language-video-presets, not pushed.	next session
+O-open	open	1	Review candidate side-by-side by eye	120 s confirmation done (+1.79 signer, +7.42 label). Clip daniel1_control_vs_signtuned_450k_60fps.mp4 in ~/ISLV-YouTube/review.
+O-open	open	2	Add CAMBI and percentile pooling to run.mjs	Banding check on backdrop for low AQ strength; harmonic mean and perc5 for fingerspelling frames.
+O-open	open	3	Label-first ROI test	aq-mode 1 strength 0 or qpfile; label 0 to -2 first, signer -3 to -6, backdrop positive.
+O-open	open	4	Stronger x265 baseline	slower preset plus flat-content variant (no-sao, aq 3 low strength, deblock -1, tskip).
+O-open	open	5	Joint grid: fps x canvas x budget with candidate settings	{30,60} x {fit, fit+1} x {R-2, R-1}; signer review at phone size and DPR.
+O-open	open	6	Sign source class limits and approved host	sourceBytes ~1.5 GiB, output cap from longest chapter, deadlines from measured container timing; R2 bucket after rights.
+O-open	open	7	Operator's Sovee settings	Ask operator which controls/values worked at Sovee; add to catalog first.

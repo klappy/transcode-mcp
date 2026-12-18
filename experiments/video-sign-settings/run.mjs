@@ -56,5 +56,7 @@ function hevcBaseline(name, pixFmt) {
 }
 
 x264Job(undefined);
+const combos = arg('combos');
+if (combos) { for (const c of JSON.parse(readFileSync(combos, 'utf8'))) x264Job(c); process.exit(0); }
 if (!only) { hevcBaseline('hevc-main', 'yuv420p'); hevcBaseline('hevc-main10', 'yuv420p10le'); }
 for (const s of catalog.settings) if (!only || only.includes(s.key)) for (const value of s.values) x264Job({ key: s.key, value });
