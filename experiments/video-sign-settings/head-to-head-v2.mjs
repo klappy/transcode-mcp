@@ -93,7 +93,7 @@ function encodeCommands(variant, cell, file, passlog) {
     return { job, commands: [1, 2].map(pass => capped(ffmpegArgs(job, ctx, { pass, passlog, output: file }), cpu ? ['-threads', String(encThreads)] : [])) };
   }
   const k = cell.kbps, passes = variant.passes ?? 2, keyint = String(cell.fps * 30), stats = passlog + '.x265';
-  const common = ['-v', 'error', '-y', '-i', source, '-t', String(seconds), '-an', '-vf', `scale=${cell.width}:${cell.height}:flags=lanczos`, '-r', String(cell.fps), '-b:v', `${k}k`, ...variant.args.map(a => (a === '{keyint}' ? keyint : a))];
+  const common = ['-v', 'error', '-y', '-i', source, '-t', String(seconds), '-an', '-vf', `fps=${cell.fps},scale=${cell.width}:${cell.height}:flags=lanczos`, '-b:v', `${k}k`, ...variant.args.map(a => (a === '{keyint}' ? keyint : a))];
   const commands = [];
   for (let pass = 1; pass <= passes; pass++) {
     const x265 = variant.codec === 'hevc' ? ['-x265-params', `${passes === 2 ? `pass=${pass}:stats=${stats}:` : ''}keyint=${keyint}:min-keyint=1:scenecut=60:rc-lookahead=${Math.min(250, Math.round(1.333 * cell.fps))}:vbv-maxrate=${k * 2}:vbv-bufsize=${k * 4}:log-level=error${cpu ? `:pools=${encThreads}:frame-threads=2` : ''}${variant.params ? ':' + variant.params : ''}`, '-tag:v', 'hvc1'] : [];
@@ -104,7 +104,7 @@ function encodeCommands(variant, cell, file, passlog) {
 }
 // Decode and scale only, with the same thread limits: the part of an encode's time that is not the encoder.
 function overheadCommand(cell) {
-  return capped(['-v', 'error', '-y', '-i', familyOf(cell.fps).source, '-t', String(seconds), '-an', '-vf', `scale=${cell.width}:${cell.height}:flags=lanczos`, '-r', String(cell.fps), '-f', 'null', '/dev/null'], []);
+  return capped(['-v', 'error', '-y', '-i', familyOf(cell.fps).source, '-t', String(seconds), '-an', '-vf', `fps=${cell.fps},scale=${cell.width}:${cell.height}:flags=lanczos`, '-f', 'null', '/dev/null'], []);
 }
 
 if (dryRun) {

@@ -96,8 +96,10 @@ export function x264Params(job) {
 
 export function ffmpegArgs(job, ctx, { pass, passlog, output }) {
   const k = ctx.kbps;
-  const vf = [`scale=${ctx.width}:${ctx.height}:flags=${job.scaleFlags}`, ...(job.roi ? roiFilters(job.roi) : [])].join(',');
-  return ['-v', 'error', '-y', '-i', ctx.source, '-t', String(ctx.seconds), '-an', '-vf', vf, '-r', String(ctx.fps),
+  // The frame rate is set with the fps filter, not the -r output option: with FFmpeg 9.0, -r passes the first four
+  // source frames before it starts dropping, so a half-rate encode runs three source frames late against its reference.
+  const vf = [`fps=${ctx.fps}`, `scale=${ctx.width}:${ctx.height}:flags=${job.scaleFlags}`, ...(job.roi ? roiFilters(job.roi) : [])].join(',');
+  return ['-v', 'error', '-y', '-i', ctx.source, '-t', String(ctx.seconds), '-an', '-vf', vf,
     '-c:v', 'libx264', '-preset', job.preset, ...(job.tune ? ['-tune', job.tune] : []), '-profile:v', 'high', '-level:v', job.level, '-pix_fmt', 'yuv420p',
     '-b:v', `${k}k`, '-maxrate', `${Math.round(k * job.vbvMaxMult)}k`, '-bufsize', `${Math.round(k * job.vbvBufMult)}k`,
     '-x264-params', x264Params(job), '-pass', String(pass), '-passlogfile', passlog,

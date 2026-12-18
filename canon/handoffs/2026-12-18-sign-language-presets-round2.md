@@ -84,6 +84,10 @@ Operator rules for the matrix (2026-12-18):
 - **Frame-rate floor.** Highest score alone would favour very low frame rates, so the minimum is half the source's real frame rate. The source is really 50 fps, so the floor is 25 fps. The matrix holds 50 and 25 only.
 - **Pacing.** 50 and 25 fps divide the true cadence evenly. 60 fps keeps the upload's duplicated sixth frame, and 30 fps (every other frame of that) advances by 2, 2, 1, 2, 2 source frames; both pace motion unevenly. This follows from the duplicate pattern measured in this session; it has not been judged by eye. The lane design drops 60 and 30 fps.
 
+Frame-rate conversion bug found and fixed (2026-12-18, before any half-rate result was reported): with this FFmpeg 9.0 build, the `-r` output option passes the first four source frames and only then starts dropping, so a half-rate encode ran three source frames late against its reference (source frames 0, 1, 2, 3, 5, 7, … instead of 0, 2, 4, …). The 432×240, 25 fps, 128k signer score read 5.6 because of it; with the `fps` filter it reads 32.2. Encode commands now set the rate with `fps=N` in the filter chain. Only half-rate encodes were affected; the 60 fps settings screen was not. First-session 30 fps numbers used a different pipeline and were not rechecked.
+
+How half rate is scored: a 25 fps encode is frame-doubled and compared with the 50 fps reference, so every second frame is a held frame compared with a reference frame that has moved on. The score therefore charges 25 fps for lost motion as well as crediting it for sharper frames. That is a crude stand-in for smoothness and must be confirmed by eye.
+
 Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `encodeWallMs`.
 
 ## Process notes
