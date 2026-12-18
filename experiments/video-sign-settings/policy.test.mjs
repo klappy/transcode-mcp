@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { toFrames, toMerange, h264Level, buildJob, x264Params, rateGate, jobId } from './policy.mjs';
+
+const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
+
+test('seconds convert to frames per fps', () => {
+  assert.equal(toFrames(30, 30), 900);
+  assert.equal(toFrames(30, 60), 1800);
+  assert.equal(toFrames(1.333, 60), 80);
+  assert.equal(toFrames(0.1, 25), 3);
+});
+
+test('merange scales with height and inversely with fps, floor 16', () => {
+  assert.equal(toMerange(960, 60, 544), 16);
+  assert.equal(toMerange(960, 30, 912), 54);
+  assert.equal(toMerange(100, 60, 544), 16);
+});
+
+test('phone-class levels and ref caps', () => {
+  assert.deepEqual(h264Level(960, 544, 60), { level: '4.1', maxRefs: 16 });
+  assert.deepEqual(h264Level(1280, 720, 60), { level: '4.1', maxRefs: 9 });
+  assert.equal(h264Level(1616, 912, 60).level, '4.2');
+});
+
+test('control doubles frame counts at double fps', () => {
+  const a = buildJob(catalog, { fps: 30, width: 960, height: 544 });
+  const b = buildJob(catalog, { fps: 60, width: 960, height: 544 });
+  assert.equal(a.x264.keyint * 2, b.x264.keyint);
+  assert.equal(a.x264['rc-lookahead'] * 2, b.x264['rc-lookahead']);
+  assert.equal(b.x264.ref, 6);
+});
+
+test('override changes exactly one field', () => {
+  const ctx = { fps: 60, width: 960, height: 544 };
+  const c = buildJob(catalog, ctx), o = buildJob(catalog, ctx, { key: 'aq-mode', value: 3 });
+  assert.equal(x264Params(o), x264Params(c) + ':aq-mode=3');
+  assert.equal(buildJob(catalog, ctx, { key: 'preset', value: 'slow' }).preset, 'slow');
+});
+
+test('ref is clamped to the level', () => {
+  const j = buildJob(catalog, { fps: 60, width: 1616, height: 912 }, { key: 'ref', value: 0.27 });
+  assert.ok(j.x264.ref <= h264Level(1616, 912, 60).maxRefs && j.clamped);
+});
+
+test('every catalog value builds', () => {
+  const ctx = { fps: 60, width: 960, height: 544 };
+  for (const s of catalog.settings) for (const value of s.values) buildJob(catalog, ctx, { key: s.key, value });
+});
+
+test('rate gate and ids', () => {
+  assert.equal(rateGate(450000 * 30 / 8, 30, 450).withinGate, true);
+  assert.equal(rateGate(500000 * 30 / 8, 30, 450).withinGate, false);
+  assert.equal(jobId({ key: 'psy-rd', value: '1.0:0.15' }), 'psy-rd=1.0:0.15');
+});

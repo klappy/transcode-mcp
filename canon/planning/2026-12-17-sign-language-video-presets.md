@@ -170,7 +170,17 @@ The sign family declares every frame-counted encoder control as a duration and d
 
 Measured value on this content (960×544, 60 fps, 450k): time-normalizing `rc-lookahead` 40→80 and `ref` 3→6 changed the signing-region VMAF 70.80 → 70.95, the same bytes. The rule is adopted for consistency across frame rates, not as a compression gain.
 
-Decoder limits still apply: H.264 Level 4.x caps the decoded picture buffer, so derived `ref` is clamped to what the declared level allows at the canvas size. At 60 fps: 960×544 is Level 4.1 (max 16 refs), 1280×720 is Level 4.1 (max 9), and 1616×912 needs Level 4.2 (the frame rate exceeds 4.1's macroblock rate; max 5 refs, so 6 is clamped to 5). The VBV buffer is already in bits (time-based) and scenecut is a threshold, so neither scales.
+Decoder limits still apply: H.264 Level 4.x caps the decoded picture buffer, so derived `ref` is clamped to what the declared level allows at the canvas size. At 60 fps: 960×544 is Level 4.1 (max 16 refs), 1280×720 is Level 4.1 (max 9), and 1616×912 needs Level 4.2 (the frame rate exceeds 4.1's macroblock rate; max 6 refs). The VBV buffer is already in bits (time-based) and scenecut is a threshold, so neither scales.
+
+## Settings screen — documenting and testing the encoder controls nobody tuned (2026-12-18)
+
+Operator direction: the cookbook optimized only the controls it names (budget, raster, GOP, scenecut, preset). The rest of x264's settings were never tuned for this service. The operator tuned many of them years ago at Sovée, and they should be documented and tested. Hundreds exist. The working catalog is `experiments/video-sign-settings/catalog.json`: about 45 controls with about 140 candidate values, grouped as preset/tune, frame type, rate control, analysis, loop filter and prefilter. Each control carries its unit, the time-normalized rule and a hypothesis.
+
+Method: one-at-a-time against a pinned control, then confirm the winners on the full excerpt, then a combination run. Results are judged on signer-region and label VMAF plus encode time, and finally by signers. **H.264 remains the delivery codec.** HEVC Main and Main10 run as baseline rows only, at the same target.
+
+Comparison so far (120 s excerpt, 960×544, 60 fps, 450k unless noted): tuned x264 scored 71.83 sign / 84.34 text at 6.48 MiB. HEVC Main10 scored 71.76 / 89.18 at 6.54 MiB, and 66.51 / 84.66 at 300k (4.38 MiB). On this content HEVC is about equal for the signer at the same bytes and does not hold up at a third fewer. Its gain is concentrated on the static label.
+
+First screen signal (30 s cut): `aq-mode=0` beat the default `aq-mode=1` by +1.4 sign and +5.5 text at the same rate. Adaptive quantization diverts bits toward the flat backdrop, which this content does not need.
 
 ## Bounded experiment (each stage isolates one variable)
 

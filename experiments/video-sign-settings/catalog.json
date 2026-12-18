@@ -1,0 +1,58 @@
+{
+  "about": "Sign-language x264 settings catalog for one-at-a-time screening. Units: 'seconds' values convert to frames as round(s x fps); 'pxPerSecond' converts to merange = max(16, ceil(v x height/544 / fps)); 'mult' multiplies the target bitrate; 'raw' passes through. Values exclude the control value unless noted. Hypotheses are expectations to test, not claims.",
+  "control": {
+    "preset": "medium",
+    "x264": { "keyint": { "seconds": 30 }, "min-keyint": 1, "scenecut": 60, "rc-lookahead": { "seconds": 1.333 }, "ref": { "seconds": 0.1 }, "bframes": { "seconds": 0.1 } },
+    "vbvMaxMult": 2,
+    "vbvBufMult": 4
+  },
+  "settings": [
+    { "key": "preset", "group": "preset", "unit": "raw", "values": ["fast", "slow", "slower", "veryslow", "placebo"], "hypothesis": "Search effort mostly helps fast hands; cost is CPU only." },
+    { "key": "tune", "group": "preset", "unit": "raw", "values": ["film", "animation", "stillimage", "grain", "ssim"], "hypothesis": "animation (more refs, deblock +1, psy lower) may suit a flat keyed backdrop; grain should lose." },
+
+    { "key": "keyint", "group": "frame-type", "unit": "seconds", "values": [10, 60], "hypothesis": "No cuts: longer GOP saves keyframe bits; 10 s is the operator's historical seek-friendly choice." },
+    { "key": "scenecut", "group": "frame-type", "unit": "raw", "values": [0, 40, 80], "hypothesis": "No real cuts; large hand moves may trigger spurious keyframes at high values." },
+    { "key": "bframes", "group": "frame-type", "unit": "seconds", "values": [0, 0.05, 0.15, 0.25], "hypothesis": "Signing alternates holds and fast moves; more B-frames help holds." },
+    { "key": "b-adapt", "group": "frame-type", "unit": "raw", "values": [0, 2], "hypothesis": "Optimal B placement around fast transitions." },
+    { "key": "b-bias", "group": "frame-type", "unit": "raw", "values": [-20, 20], "hypothesis": "Static backdrop favors B-frames." },
+    { "key": "b-pyramid", "group": "frame-type", "unit": "raw", "values": ["none", "strict"], "hypothesis": "Pyramid lets B-frames reference each other; normal is default." },
+    { "key": "open-gop", "group": "frame-type", "unit": "raw", "values": [1], "hypothesis": "Small saving at each keyframe; compatibility check needed." },
+    { "key": "ref", "group": "frame-type", "unit": "seconds", "values": [0.0167, 0.05, 0.2, 0.27], "hypothesis": "Repeated handshapes may be matched further back in time; level caps apply." },
+    { "key": "weightp", "group": "frame-type", "unit": "raw", "values": [0, 1], "hypothesis": "No fades: weighted prediction likely irrelevant." },
+    { "key": "weightb", "group": "frame-type", "unit": "raw", "values": [0], "hypothesis": "No fades: likely irrelevant." },
+
+    { "key": "rc-lookahead", "group": "ratecontrol", "unit": "seconds", "values": [0.333, 0.667, 2.667, 4.0], "hypothesis": "Longer mbtree planning spreads bits better between holds and moves." },
+    { "key": "mbtree", "group": "ratecontrol", "unit": "raw", "values": [0], "hypothesis": "mbtree should help a lot with a static backdrop; disabling quantifies it." },
+    { "key": "qcomp", "group": "ratecontrol", "unit": "raw", "values": [0.4, 0.5, 0.7, 0.8], "hypothesis": "Lower qcomp strengthens mbtree propagation to static areas; higher gives fast moves more bits." },
+    { "key": "cplxblur", "group": "ratecontrol", "unit": "seconds", "values": [0.167, 1.333], "hypothesis": "Complexity smoothing window; time-normalized." },
+    { "key": "qblur", "group": "ratecontrol", "unit": "seconds", "values": [0, 0.05], "hypothesis": "Post-compression QP smoothing; small effect expected." },
+    { "key": "ipratio", "group": "ratecontrol", "unit": "raw", "values": [1.2, 1.6], "hypothesis": "Keyframe quality relative to P; one keyframe per 30 s." },
+    { "key": "pbratio", "group": "ratecontrol", "unit": "raw", "values": [1.1, 1.5], "hypothesis": "B-frame quality relative to P." },
+    { "key": "qpmax", "group": "ratecontrol", "unit": "raw", "values": [40, 45], "hypothesis": "Caps worst-case blocks during fast moves (may overrun budget)." },
+    { "key": "qpstep", "group": "ratecontrol", "unit": "raw", "values": [2, 8], "hypothesis": "QP change limit between frames." },
+    { "key": "aq-mode", "group": "ratecontrol", "unit": "raw", "values": [0, 2, 3], "hypothesis": "aq-mode 3 protects dark shirt and gradient." },
+    { "key": "aq-strength", "group": "ratecontrol", "unit": "raw", "values": [0.6, 0.8, 1.2, 1.5], "hypothesis": "Strength of bit shifting toward flat areas." },
+    { "key": "vbvMaxMult", "group": "ratecontrol", "unit": "mult", "values": [1.5, 3], "hypothesis": "Peak rate allowance during fast signing." },
+    { "key": "vbvBufMult", "group": "ratecontrol", "unit": "mult", "values": [2, 8], "hypothesis": "Buffer lets bursts borrow from holds." },
+    { "key": "chroma-qp-offset", "group": "ratecontrol", "unit": "raw", "values": [-2, 2, 4, 6], "hypothesis": "Signing detail is luma; chroma can be cheaper." },
+
+    { "key": "me", "group": "analysis", "unit": "raw", "values": ["dia", "umh", "esa"], "hypothesis": "Wider search catches fast hands." },
+    { "key": "merange", "group": "analysis", "unit": "pxPerSecond", "values": [960, 1440, 1920], "hypothesis": "Motion range per second of hand travel; default 16 px/frame = 960 px/s at 60 fps." },
+    { "key": "subme", "group": "analysis", "unit": "raw", "values": [5, 9, 10, 11], "hypothesis": "Subpixel refinement for small finger motion." },
+    { "key": "partitions", "group": "analysis", "unit": "raw", "values": ["none", "all"], "hypothesis": "Small partitions around fingers." },
+    { "key": "direct", "group": "analysis", "unit": "raw", "values": ["temporal", "auto"], "hypothesis": "Direct MV prediction mode for B-frames." },
+    { "key": "trellis", "group": "analysis", "unit": "raw", "values": [0, 2], "hypothesis": "RD quantization; 2 helps edges." },
+    { "key": "psy-rd", "group": "analysis", "unit": "raw", "values": ["0.0:0.0", "0.5:0.0", "1.5:0.0", "1.0:0.15"], "hypothesis": "Psychovisual detail retention vs clean edges for text." },
+    { "key": "fast-pskip", "group": "analysis", "unit": "raw", "values": [0], "hypothesis": "Disabling avoids skip artifacts near slow hand drift." },
+    { "key": "dct-decimate", "group": "analysis", "unit": "raw", "values": [0], "hypothesis": "Disabling keeps fine coefficients on fingers." },
+    { "key": "deadzone-inter", "group": "analysis", "unit": "raw", "values": [6, 11, 31], "hypothesis": "Only active with trellis 0; noted for completeness." },
+    { "key": "nr", "group": "analysis", "unit": "raw", "values": [100, 250, 500], "hypothesis": "Encoder noise reduction; source is clean, so likely neutral or harmful." },
+    { "key": "8x8dct", "group": "analysis", "unit": "raw", "values": [0], "hypothesis": "8x8 transform helps the smooth gradient." },
+    { "key": "mixed-refs", "group": "analysis", "unit": "raw", "values": [0], "hypothesis": "Per-partition refs help hands." },
+    { "key": "chroma-me", "group": "analysis", "unit": "raw", "values": [0], "hypothesis": "Chroma in motion estimation; skin vs shirt edges." },
+
+    { "key": "deblock", "group": "filter", "unit": "raw", "values": ["-2:-2", "-1:-1", "1:1", "2:2", "-1:0"], "hypothesis": "Negative keeps finger and text edges crisp; positive hides blocking at low rates." },
+
+    { "key": "scaleFlags", "group": "prefilter", "unit": "raw", "values": ["bicubic", "spline", "area", "lanczos+accurate_rnd+full_chroma_int"], "hypothesis": "Downscale kernel from 4K affects edge ringing and bits." }
+  ]
+}
