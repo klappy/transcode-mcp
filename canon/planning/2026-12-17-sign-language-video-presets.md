@@ -152,6 +152,27 @@ Readings (objective scores only; human review is pending):
 3. VMAF is not trained on sign language and ignores temporal smoothness. These numbers cannot reject the operator's visual claim on their own. Review clips are in `~/ISLV-YouTube/review/`; `daniel1_544v720_60fps_side_by_side.mp4` shows 960×544 at 500k against 1280×720 at 450k.
 4. Experiment consequence: the sign family must decide **jointly** how much of the budget goes to frame rate and how much to canvas overshoot. Stage 1 and Stage 2 below should run as a small grid (canvas {fit, fit+1} × fps {30, 60} × budget {R−2, R−1}), judged by signers at the real phone player size and DPR, not as two independent stages.
 
+## Temporal settings are declared in seconds, not frames (operator direction 2026-12-18)
+
+The sign family declares every frame-counted encoder control as a duration and derives frames as `round(seconds × outputFps)`. Doubling the frame rate then preserves temporal reach and does not silently halve it. The existing cadence check already does this for GOP (`keyint === fps × 30`). The sign family extends the same rule:
+
+| Control | Declared as | 30 fps frames | 60 fps frames |
+| --- | --- | ---: | ---: |
+| GOP (`keyint`) | `gopSeconds` = 30 s (operator decision 2026-12-18; 10 s with scene detection is the known alternative if seek cost requires it) | 900 | 1800 |
+| `rc-lookahead` (mbtree planning window) | `lookaheadSeconds` = 1.33 s (x264 default 40 frames at 30 fps) | 40 | 80 |
+| Reference frames (`ref`) | `refSeconds` = 0.1 s | 3 | 6 |
+
+| `bframes` | `bframesSeconds` = 0.1 s | 3 | 6 |
+| `cplxblur` (QP smoothing before curve compression) | `cplxblurSeconds` = 0.67 s (x264 default 20 frames at 30 fps) | 20 | 40 |
+| `qblur` (QP smoothing after compression) | `qblurSeconds` = 0.017 s | 0.5 | 1.0 |
+| `min-keyint` | stays 1 frame (a keyframe is allowed at any genuine cut) | 1 | 1 |
+
+`merange` scales the other way: it is pixels *per frame*. At a higher frame rate it needs less range, and on an overshoot canvas more. The rule is `ceil(pixelsPerSecond × height / 544 / fps)`, with a floor of 16 (the x264 default), because a smaller range saves little time and risks missing fast fingerspelling.
+
+Measured value on this content (960×544, 60 fps, 450k): time-normalizing `rc-lookahead` 40→80 and `ref` 3→6 changed the signing-region VMAF 70.80 → 70.95, the same bytes. The rule is adopted for consistency across frame rates, not as a compression gain.
+
+Decoder limits still apply: H.264 Level 4.x caps the decoded picture buffer, so derived `ref` is clamped to what the declared level allows at the canvas size. At 60 fps: 960×544 is Level 4.1 (max 16 refs), 1280×720 is Level 4.1 (max 9), and 1616×912 needs Level 4.2 (the frame rate exceeds 4.1's macroblock rate; max 5 refs, so 6 is clamped to 5). The VBV buffer is already in bits (time-based) and scenecut is a threshold, so neither scales.
+
 ## Bounded experiment (each stage isolates one variable)
 
 Common conditions for every stage:
