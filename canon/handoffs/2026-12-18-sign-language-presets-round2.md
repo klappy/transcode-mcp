@@ -56,15 +56,21 @@ Hurts: aq-strength 1.5 (−3.0 signer), preset veryfast on the candidate (−2.7
 
 ## Macro head-to-head (in progress)
 
-Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-head-v2.mjs`. Sizes 960×544, 1280×720, 1616×912 × 60, 50, 30, 25 fps × 128, 256, 512, 1024, 2048, 4096k (216 encodes). Each encode is scored at a 1616×912 view and a 960×544 view. Three x264 rows: the candidate (first session's recommendation), the control, and the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra.
+Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-head-v2.mjs`. The design is the operator's, given on 2026-12-18:
 
-Provenance of the values: sizes are the sign-family rungs; 60 and 30 fps, 450k, and the encoder base come from the planning document; 50 and 25 fps were added because the source is 50 fps; bitrates are a doubling ladder chosen by the operator on 2026-12-18, replacing first my round numbers (300k, 700k) and then the budget-formula values (257k, 450k, 722k), which he judged too tied to one example; the top stays under about half the 4K source bitrate (7–10 Mbps). Operator direction on 2026-12-18: H.264 only for this run; HEVC and AV1 dropped.
+- **Lanes.** The target bitrate is the locked variable. Each rung of a doubling ladder (128, 256, 512, 1024, 2048, 4096 kbps, video only) is a lane. Within a lane, every size × frame rate is measured to find the highest quality that holds the bitrate.
+- **Frame rate.** Two options: full and half of the source's true rate, so 50 and 25 fps.
+- **Sizes.** 432×240, then the sign-family rungs 576×320, 864×480, 960×544, 1280×720, 1616×912. The operator said "240p, 320p, 480p"; 320 and 480 are existing rungs, so 320 was used rather than 360. 432×240 is new and keeps the rungs' 1.8 aspect.
+- **Settings.** The candidate from the first session runs first, then the control, then the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra. H.264 only; HEVC and AV1 dropped.
+- **Scoring.** Each encode is scaled to a 1616×912 view and a 960×544 view and scored there, so sizes compare at the same viewing size. 72 cells × 3 settings = 216 encodes.
+
+Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k), then budget-formula bitrates (257, 450, 722k), then the doubling ladder on three sizes and four frame rates. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
 
 - **Video only.** The signed message is visual and the tracks carry no music, so every encode has no audio stream. Checked: every encode command in both runners passes `-an`; the lossless references, the current output and all eight review clips have zero audio streams. Achieved bitrate is file bytes over duration, so it counts video plus MP4 container overhead and nothing else.
-- **Frame-rate floor.** Highest score alone would favour very low frame rates, so the minimum is half the source's real frame rate. The source is really 50 fps, so the floor is 25 fps. The matrix holds nothing below 25.
-- **Pacing.** 50 and 25 fps divide the true cadence evenly. 60 fps keeps the upload's duplicated sixth frame, and 30 fps (every other frame of that) advances by 2, 2, 1, 2, 2 source frames; both pace motion unevenly. This follows from the duplicate pattern measured in this session; it has not been judged by eye. The 60 and 30 fps rows stay in the matrix, flagged, for the operator to decide.
+- **Frame-rate floor.** Highest score alone would favour very low frame rates, so the minimum is half the source's real frame rate. The source is really 50 fps, so the floor is 25 fps. The matrix holds 50 and 25 only.
+- **Pacing.** 50 and 25 fps divide the true cadence evenly. 60 fps keeps the upload's duplicated sixth frame, and 30 fps (every other frame of that) advances by 2, 2, 1, 2, 2 source frames; both pace motion unevenly. This follows from the duplicate pattern measured in this session; it has not been judged by eye. The lane design drops 60 and 30 fps.
 
 Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `encodeWallMs`.
 

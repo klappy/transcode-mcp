@@ -1,8 +1,20 @@
 {
- "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction. Bitrates are a doubling ladder chosen by the operator on 2026-12-18 (128, 256, 512, 1024, 2048, 4096 kbps), not the budget formula: the formula values (257k, 450k, 722k from 450000 x (height/720)^2) were judged too tied to one example. The top stays under about half the 4K source bitrate (7-10 Mbps). Every bitrate is crossed with every size and frame rate; the curve is the same ladder at 960x544 60 fps, so it adds no cells.",
+ "about": "x264-only lane head-to-head, designed by the operator on 2026-12-18. The target bitrate is the locked variable: each rung of the doubling ladder (128, 256, 512, 1024, 2048, 4096 kbps, video only) is a lane, and within a lane every size x frame rate is measured to find the highest quality that holds the bitrate. Frame rate has two options, full and half of the source's true rate (50 and 25 fps; the 60 fps upload repeats every sixth frame). Sizes: 432x240 (new, same 1.8 aspect as the rungs), then the sign-family rungs 576x320, 864x480, 960x544, 1280x720, 1616x912 (canon/planning/2026-12-17-sign-language-video-presets.md line 57). The operator said '240p, 320p, 480p'; 320 and 480 are existing rungs, so 320 was used, not 360. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122) and runs first. x264-control is the canon control (planning doc lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction.",
  "seconds": 30,
  "matrix": {
   "sizes": [
+   [
+    432,
+    240
+   ],
+   [
+    576,
+    320
+   ],
+   [
+    864,
+    480
+   ],
    [
     960,
     544
@@ -17,9 +29,7 @@
    ]
   ],
   "fps": [
-   60,
    50,
-   30,
    25
   ],
   "kbps": [
@@ -36,7 +46,7 @@
    960,
    544
   ],
-  "fps": 60,
+  "fps": 50,
   "kbps": [
    128,
    256,
@@ -57,14 +67,6 @@
   ]
  ],
  "families": [
-  {
-   "name": "60",
-   "refFps": 60,
-   "fps": [
-    60,
-    30
-   ]
-  },
   {
    "name": "50",
    "refFps": 50,
