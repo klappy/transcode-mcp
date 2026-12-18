@@ -99,6 +99,30 @@ Readings, with limits:
 3. The VMAF scores are measured against a 30 fps reference, so they cannot judge 30 versus 60 fps. Stage 2 needs a 60 fps reference and human review.
 4. These rates are the current FIA medium/xsmall targets, not the natural-budget interpolation. They are diagnostic only.
 
+## Operator direction and first frame-rate measurement (2026-12-17)
+
+Operator direction: interframes (partial P/B updates) and long GOPs make higher frame rates affordable, so the sign family should favor smoother video. That reverses the FIA default here. The `integer-divisor-max30-v1` cadence policy (60 → 30) would need a sign-family exception, such as `integer-divisor-max60`. That is a proposal, not yet a change.
+
+Local measurement, same 120 s excerpt, 960×544, preset `medium`, FIA defaults, GOP 30 s (900 frames at 30 fps, 1800 at 60 fps). The reference is lossless at 60 fps. The 30 fps outputs are frame-doubled for scoring.
+
+| Case | Bytes (video) | VMAF full | Signing region | Text label |
+| --- | ---: | ---: | ---: | ---: |
+| CRF 23, 30 fps | 8.96 MiB | 83.49 | 78.12 | 92.18 |
+| CRF 23, 60 fps | 10.26 MiB (**+14.5%**) | 81.51 | 75.20 | 89.37 |
+| 380k, 30 fps | 5.47 MiB | 80.30 | 73.63 | 86.64 |
+| 380k, 60 fps | 5.54 MiB | 76.24 | 68.45 | 79.71 |
+| 440k, 60 fps | 6.39 MiB | 77.85 | 70.49 | 82.93 |
+| 500k, 60 fps | 7.23 MiB | 79.20 | 72.05 | 85.36 |
+
+Readings:
+
+1. The operator's premise holds for encoder effort. At the same CRF, doubling the frames adds only 14.5% bytes, because the static backdrop is almost all skip blocks.
+2. Matching 30 fps *per-frame* detail at 60 fps costs more. By linear extrapolation from 440k/500k (not measured), the signing region needs about 560k, roughly +45%.
+3. VMAF scores per-frame spatial fidelity and largely ignores temporal smoothness. It cannot credit 60 fps for smoother handshape transitions, so the ~+15% to ~+45% range brackets the real cost.
+4. The choice of rate between those bounds needs signer review of the clips. Locally they are in `~/ISLV-YouTube/review/`: a 30 fps 380k vs 60 fps 500k side-by-side, plus the full 120 s encodes.
+
+Stage 2 below therefore becomes: 60 fps at three budgets (×1.15, ×1.3, ×1.45 of the selected 30 fps budget) against that 30 fps control, accepted by signer review, with objective scores used only to explain the trade.
+
 ## Bounded experiment (each stage isolates one variable)
 
 Common conditions for every stage:
