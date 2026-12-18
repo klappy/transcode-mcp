@@ -64,7 +64,17 @@ Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-
 - **Settings.** The candidate from the first session runs first, then the control, then the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra. H.264 only; HEVC and AV1 dropped.
 - **Scoring.** Each encode is scaled to a 1616×912 view and a 960×544 view and scored there, so sizes compare at the same viewing size. 72 cells × 3 settings = 216 encodes.
 
-- **128k lane focus (operator, later the same call).** At 128k only a small cluster makes sense: 432×240, 576×320 and 864×480 at 25 fps. Those three cells are the 128k lane's result. The plan file still lists every size and frame rate at 128k, because the runner ties a results folder to the exact plan and the other nine 128k cells are cheap; they are reported as context only. Whether the other lanes narrow the same way is not yet decided.
+- **Lane windows (operator, later the same call).** Each lane up adds one more size:
+
+  | Lane | Sizes that count | Frame rates |
+  | --- | --- | --- |
+  | 128k | 432×240, 576×320, 864×480 | 25 |
+  | 256k | + 960×544 | 50, 25 |
+  | 512k | + 1280×720 | 50, 25 |
+  | 1024k | + 1616×912 | 50, 25 |
+  | 2048k, 4096k | all six | 50, 25 |
+
+  That is 51 cells per setting. The plan file still lists the full 72 (every size and frame rate in every lane): the windows are a subset of it, the runner ties a results folder to the exact plan, and the 21 extra cells are low-bitrate encodes of larger sizes. Lane results are read from the windows; the extra cells are context only.
 
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k), then budget-formula bitrates (257, 450, 722k), then the doubling ladder on three sizes and four frame rates. Their partial results are kept locally and not used.
 
