@@ -474,6 +474,21 @@
         "lanczos+accurate_rnd+full_chroma_int"
       ],
       "hypothesis": "Downscale kernel from 4K affects edge ringing and bits."
+    },
+    {
+      "key": "roi",
+      "group": "adaptive-quant",
+      "unit": "raw",
+      "values": [
+        "L0_S-3_B0",
+        "L0_S-6_B0",
+        "L-2_S-6_B0",
+        "L-2_S-6_B2",
+        "L-2_S-3_B2",
+        "L-2_S0_B2",
+        "L-2_S-6_B4"
+      ],
+      "hypothesis": "Label-first ROI with a moderate signer boost moves backdrop bits to hands and face without starving the label. Value is L<qp>_S<qp>_B<qp> QP offsets for label, signer box and backdrop; first region wins overlaps. Needs aq-mode >= 1 (FFmpeg drops ROI at aq-mode 0). FFmpeg 9.0's libx264 wrapper has no per-block offset file option, so offsets go through addroi."
     }
   ]
 }

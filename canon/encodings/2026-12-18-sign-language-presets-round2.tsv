@@ -1,0 +1,19 @@
+# DOLCHEO+ encoding TSV — schema per canon/governance/writing-conventions.md
+# D, O, L, C rows (6 cols): type	title	body	evidence	alternatives	status
+# H rows (4 cols):           type	title	body	owner
+# O-open rows (5 cols):      type	open	priority	title	body
+O	VMAF frame pairing was wrong in session 1	MKV 1 ms timestamps made libvmaf pair 1 frame in 3 with the previous reference frame; signer scores read ~16 low.	control signer 68.9 -> 84.77 with index pairing	keep timestamp sync	corrected
+O	Source cadence is 50 fps	Every 6th frame of the 60 fps upload is a duplicate; phase shifts at edits.	decimate=cycle=6 leaves ~27 near-zero diffs in 30 s	fixed-index select	measured
+O	Candidate holds under corrected scoring	aq-strength 0.2, qcomp 0.4, chroma-qp-offset 6, ref 0.2 s: +2.68 signer, +2.34 p5, +8.46 label at 450k 960x544 60 fps.	results/2026-12-18-r2-screen-960x544-60fps-450k.jsonl	psy-rd 0.5:0.15 cqo 7 (+3.20); preset slower (+3.16)	measured, 30 s only
+O	Signer ROI does nothing; label ROI helps	Signer boosts 3-10 QP: signer unchanged, label down to -9.2. Label -6 QP: label +10.96.	same file	none	measured
+O	HEVC slower and AV1 beat x264 on this clip	HEVC Main10 slower +5.81 signer; AV1 SVT p6 +8.19 (469 kbps, no peak cap, one pass). HEVC medium +0.99.	same file	H.264 stays delivery codec	comparison only
+L	Combination overrides must diff against the control	Later overrides reset preset/tune/roi; session 1 veryslow combos ran at medium.	policy.test.mjs	none	fixed
+L	Record the encoder's effective settings	x264 writes them into the stream; they exposed aq-mode 0 -> 1:0.00 and psy's chroma shift.	effective field per row	trust requested args	adopted
+C	Cap Mac mini encoding at 6 of 12 cores, nice 19	Operator direction 2026-12-18.	run.mjs --cpu, head-to-head-v2.mjs --cpu	uncapped	in force
+C	Commit and push every research or test round when it finishes	Operator direction 2026-12-18; at least the journal.	this commit	batch at end	in force
+D	Macro head-to-head is x264 only, candidate first	Operator direction 2026-12-18; HEVC and AV1 dropped from this run.	head-to-head-x264.json	full codec matrix (~24 h)	running
+O-open	open	1	Finish and rank the x264 macro head-to-head	117 cells; report 30 vs 60 fps and each size at fixed bitrate, every cross-section.
+O-open	open	2	2-minute confirmation and signer review clips	Regenerate the mislabelled signtuned clips with the real candidate.
+O-open	open	3	HEVC sign-like rerun with qcomp 0.5	Diagnosis of the two failed rows is untested.
+O-open	open	4	Fix encodeNetMs in head-to-head-v2.mjs	Over-subtracts decode overhead; use encodeWallMs meanwhile.
+O-open	open	5	Bring the settings research report into the repo	It is only in the operator's iCloud; needs operator's OK to publish.

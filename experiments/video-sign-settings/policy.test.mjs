@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toFrames, toMerange, h264Level, buildJob, x264Params, rateGate, jobId } from './policy.mjs';
+import { toFrames, toMerange, h264Level, buildJob, x264Params, ffmpegArgs, roiFilters, rateGate, jobId } from './policy.mjs';
+import { pool } from './pool.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url)));
 
@@ -60,4 +61,49 @@ test('combo applies every override', () => {
   const j = buildJob(catalog, ctx, [{ key: 'aq-strength', value: 0.2 }, { key: 'qcomp', value: 0.4 }, { key: 'preset', value: 'slow' }]);
   assert.equal(j.x264['aq-strength'], 0.2); assert.equal(j.x264.qcomp, 0.4); assert.equal(j.preset, 'slow');
   assert.ok(jobId([{ key: 'a', value: 1 }]).startsWith('combo:'));
+});
+
+test('roi lists label first, then signer, then backdrop, in QP/51 units', () => {
+  const f = roiFilters('L-2_S-6_B2');
+  assert.equal(f.length, 3);
+  assert.match(f[0], /x=iw\*0.75.*qoffset=-0.0392/);
+  assert.match(f[1], /x=iw\*0.2.*qoffset=-0.1176/);
+  assert.match(f[2], /w=iw\*1.*qoffset=0.0392/);
+  const ctx = { source: 's', seconds: 1, kbps: 450, fps: 60, width: 960, height: 544 };
+  const job = buildJob(catalog, ctx, [{ key: 'roi', value: 'L-2_S-6_B2' }, { key: 'aq-strength', value: 0 }]);
+  assert.match(ffmpegArgs(job, ctx, { pass: 1, passlog: 'p' }).join(' '), /scale=960:544:flags=lanczos,addroi=/);
+  assert.throws(() => roiFilters('S-6'));
+});
+
+test('conflicting settings are noted on the job', () => {
+  const ctx = { fps: 60, width: 960, height: 544 };
+  const note = o => (buildJob(catalog, ctx, o).conflicts ?? []).join('; ');
+  assert.match(note({ key: 'aq-mode', value: 0 }), /rewrites it to aq-mode=1 strength 0/);
+  assert.match(note([{ key: 'roi', value: 'L0_S-6_B0' }, { key: 'aq-mode', value: 0 }]), /FFmpeg drops the ROI/);
+  assert.match(note({ key: 'rc-lookahead', value: 5 }), /capped/);
+  assert.match(note(undefined), /psy lowers chroma-qp-offset by 2: effective -2/);
+  assert.match(note([{ key: 'psy-rd', value: '0.0,0.0' }, { key: 'chroma-qp-offset', value: 4 }]), /^$/);
+});
+
+test('combined overrides are level-clamped after merging; grid cells stay within level 4.2', () => {
+  for (const [width, height] of [[576, 320], [960, 544], [1280, 720], [1616, 912]]) for (const fps of [30, 60]) {
+    const job = buildJob(catalog, { fps, width, height }, [{ key: 'ref', value: 0.2 }, { key: 'qcomp', value: 0.4 }]);
+    assert.ok(['4.1', '4.2'].includes(job.level));
+    assert.ok(job.x264.ref <= h264Level(width, height, fps).maxRefs);
+  }
+  assert.equal(buildJob(catalog, { fps: 60, width: 1616, height: 912 }, [{ key: 'ref', value: 0.2 }]).x264.ref, 6);
+});
+
+test('pooling reports mean, harmonic mean and low percentiles', () => {
+  const p = pool([...Array(95).fill(80), ...Array(5).fill(20)]);
+  assert.equal(p.mean, 77);
+  assert.equal(p.p5, 20);
+  assert.equal(p.p10, 80);
+  assert.ok(p.hmean < p.mean);
+});
+
+test('a later override in a combination does not reset an earlier top-level one', () => {
+  const job = buildJob(catalog, { fps: 60, width: 960, height: 544 }, [{ key: 'preset', value: 'veryslow' }, { key: 'qcomp', value: 0.4 }]);
+  assert.equal(job.preset, 'veryslow');
+  assert.equal(job.x264.qcomp, 0.4);
 });

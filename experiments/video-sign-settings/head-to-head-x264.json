@@ -1,0 +1,132 @@
+{
+ "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction.",
+ "seconds": 30,
+ "matrix": {
+  "sizes": [
+   [
+    960,
+    544
+   ],
+   [
+    1280,
+    720
+   ],
+   [
+    1616,
+    912
+   ]
+  ],
+  "fps": [
+   60,
+   50,
+   30,
+   25
+  ],
+  "kbps": [
+   300,
+   450,
+   700
+  ]
+ },
+ "curve": {
+  "size": [
+   960,
+   544
+  ],
+  "fps": 60,
+  "kbps": [
+   250,
+   300,
+   380,
+   450,
+   550,
+   700
+  ]
+ },
+ "views": [
+  [
+   1616,
+   912
+  ],
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "60",
+   "refFps": 60,
+   "fps": [
+    60,
+    30
+   ]
+  },
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "name": "x264-control",
+   "codec": "h264"
+  },
+  {
+   "name": "x264-tuned",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "preset",
+     "value": "slower"
+    },
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    },
+    {
+     "key": "psy-rd",
+     "value": "0.5,0.15"
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 7
+    }
+   ]
+  }
+ ]
+}
