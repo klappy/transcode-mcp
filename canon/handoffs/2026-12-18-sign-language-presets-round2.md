@@ -56,27 +56,27 @@ Hurts: aq-strength 1.5 (−3.0 signer), preset veryfast on the candidate (−2.7
 
 ## Macro head-to-head (in progress)
 
-Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-head-v2.mjs`. The design is the operator's, given on 2026-12-18:
+Plans: `experiments/video-sign-settings/head-to-head-x264-lanes-low.json` and `head-to-head-x264-lanes-high.json`, runner `head-to-head-v2.mjs` (now accepts per-lane cell lists). The design is the operator's, given by voice on 2026-12-18:
 
-- **Lanes.** The target bitrate is the locked variable. Each rung of a doubling ladder (128, 256, 512, 1024, 2048, 4096 kbps, video only) is a lane. Within a lane, every size × frame rate is measured to find the highest quality that holds the bitrate.
-- **Frame rate.** Two options: full and half of the source's true rate, so 50 and 25 fps.
-- **Sizes.** 432×240, then the sign-family rungs 576×320, 864×480, 960×544, 1280×720, 1616×912. The operator said "240p, 320p, 480p"; 320 and 480 are existing rungs, so 320 was used rather than 360. 432×240 is new and keeps the rungs' 1.8 aspect.
-- **Settings.** The candidate from the first session runs first, then the control, then the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra. H.264 only; HEVC and AV1 dropped.
-- **Scoring.** Each encode is scaled to a 1616×912 view and a 960×544 view and scored there, so sizes compare at the same viewing size. 72 cells × 3 settings = 216 encodes.
+- **Lanes.** The target bitrate is the locked variable. Each rung of a doubling ladder is a lane, video only. Within a lane, a small window of sizes and two frame rates are measured to find the highest quality that holds the bitrate.
+- **Sliding window.** Each lane tests three neighbouring sizes; the window moves up with the bitrate and does not accumulate.
 
-- **Lane windows (operator, later the same call).** Each lane up adds one more size:
-
-  | Lane | Sizes that count | Frame rates |
+  | Lane | Sizes | Frame rates |
   | --- | --- | --- |
   | 128k | 432×240, 576×320, 864×480 | 25 |
-  | 256k | + 960×544 | 50, 25 |
-  | 512k | + 1280×720 | 50, 25 |
-  | 1024k | + 1616×912 | 50, 25 |
-  | 2048k, 4096k | all six | 50, 25 |
+  | 256k | 576×320, 864×480, 960×544 | 50, 25 |
+  | 512k | 864×480, 960×544, 1280×720 | 50, 25 |
+  | 1024k | 960×544, 1280×720, 1616×912 | 50, 25 |
+  | 2048k | 1616×912, 1920×1080, 2560×1440 | 50, 25 |
+  | 4096k | 1920×1080, 2560×1440, 3840×2160 | 50, 25 |
 
-  That is 51 cells per setting. The plan file still lists the full 72 (every size and frame rate in every lane): the windows are a subset of it, the runner ties a results folder to the exact plan, and the 21 extra cells are low-bitrate encodes of larger sizes. Lane results are read from the windows; the extra cells are context only.
+- **Frame rate.** Full and half of the source's true rate, 50 and 25 fps. The 128k lane is 25 fps only.
+- **Sizes.** 576×320 to 1616×912 are the sign-family rungs. 432×240 below and 1920×1080, 2560×1440, 3840×2160 above are the operator's additions ("240p", "2K, 3K, 4K"). He said "320p"; it is an existing rung, so 320 was used rather than 360. The window boundaries for 256k to 4096k were proposed by the assistant from "each lane up adds one more" and "the top end only gets 4K, 3K, 2K"; the operator has not yet confirmed them cell by cell.
+- **Settings.** The candidate from the first session runs first, then the control, then the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra. H.264 only; HEVC and AV1 dropped.
+- **Two runs.** The four lower lanes (21 cells × 3 settings) encode from the 1616×912 lossless excerpt and are scored at 1616×912 and 960×544 views. The two upper lanes (12 cells × 3 settings) need a 3840×2160 lossless excerpt, built from the pinned Daniel 1 master (SHA-256 `327be740…`, 60 s in, de-duplicated to 50 fps), and are scored at 3840×2160 and 1616×912 views. They are queued behind the lower lanes. Scores from the two runs share only the 1616×912 view.
+- **Expected failure.** 3840×2160 at 50 fps exceeds H.264 Level 5.1, the highest level the policy allows; that cell is expected to be recorded as failed at the build stage.
 
-Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k), then budget-formula bitrates (257, 450, 722k), then the doubling ladder on three sizes and four frame rates. Their partial results are kept locally and not used.
+Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; the ladder on six sizes at every lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
 

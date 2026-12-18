@@ -55,8 +55,12 @@ function addCell(width, height, fps, kbps, set) {
   const key = `${width}x${height}@${fps}fps@${kbps}k`, found = cells.find(c => c.key === key);
   if (found) found.sets.push(set); else cells.push({ key, width, height, fps, kbps, sets: [set] });
 }
-for (const [w, h] of plan.matrix.sizes) for (const fps of plan.matrix.fps) for (const k of plan.matrix.kbps) addCell(w, h, fps, k, 'matrix');
-for (const k of plan.curve.kbps) addCell(plan.curve.size[0], plan.curve.size[1], plan.curve.fps, k, 'curve');
+// A plan with "lanes" lists its cells per target bitrate: [{ kbps, sizes: [[w, h], ...], fps: [...] }]. Otherwise matrix plus curve.
+if (plan.lanes) { for (const lane of plan.lanes) for (const [w, h] of lane.sizes) for (const fps of lane.fps) addCell(w, h, fps, lane.kbps, 'lane'); }
+else {
+  for (const [w, h] of plan.matrix.sizes) for (const fps of plan.matrix.fps) for (const k of plan.matrix.kbps) addCell(w, h, fps, k, 'matrix');
+  for (const k of plan.curve.kbps) addCell(plan.curve.size[0], plan.curve.size[1], plan.curve.fps, k, 'curve');
+}
 const allVariants = plan.variants;
 if (onlyVariant) for (const name of onlyVariant) if (!allVariants.some(v => v.name === name)) throw Error(`--only-variant names a variant that is not in the plan: ${name}`);
 const variants = allVariants.filter(v => !onlyVariant || onlyVariant.includes(v.name));

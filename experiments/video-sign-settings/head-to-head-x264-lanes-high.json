@@ -1,0 +1,126 @@
+{
+ "about": "x264-only lane head-to-head, designed by the operator on 2026-12-18. The target bitrate is the locked variable: each rung of a doubling ladder is a lane (video only). Each lane tests a sliding window of three neighbouring sizes that moves up with the bitrate, at full and half of the source's true frame rate (50 and 25 fps; the 60 fps upload repeats every sixth frame). The 128k lane is 25 fps only. Sizes 576x320 to 1616x912 are the sign-family rungs (canon/planning/2026-12-17-sign-language-video-presets.md line 57); 432x240 below and 1920x1080, 2560x1440, 3840x2160 above were added by the operator ('240p', '2K, 3K, 4K'). The operator said '320p'; it is an existing rung, so 320 was used, not 360. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122) and runs first. x264-control is the canon control (planning doc lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction. This file holds the two upper lanes, encoded from a 3840x2160 lossless excerpt and scored at 3840x2160 and 1616x912 views.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "name": "x264-control",
+   "codec": "h264"
+  },
+  {
+   "name": "x264-tuned",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "preset",
+     "value": "slower"
+    },
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    },
+    {
+     "key": "psy-rd",
+     "value": "0.5,0.15"
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 7
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   3840,
+   2160
+  ],
+  [
+   1616,
+   912
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 2048,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1920,
+     1080
+    ],
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    50,
+    25
+   ]
+  },
+  {
+   "kbps": 4096,
+   "sizes": [
+    [
+     1920,
+     1080
+    ],
+    [
+     2560,
+     1440
+    ],
+    [
+     3840,
+     2160
+    ]
+   ],
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ]
+}
