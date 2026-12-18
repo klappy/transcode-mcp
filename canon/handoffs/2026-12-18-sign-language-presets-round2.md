@@ -60,6 +60,12 @@ Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-
 
 Provenance of the values: sizes are the sign-family rungs; 60 and 30 fps, 450k, and the encoder base come from the planning document; 50 and 25 fps were added because the source is 50 fps; bitrates are a doubling ladder chosen by the operator on 2026-12-18, replacing first my round numbers (300k, 700k) and then the budget-formula values (257k, 450k, 722k), which he judged too tied to one example; the top stays under about half the 4K source bitrate (7–10 Mbps). Operator direction on 2026-12-18: H.264 only for this run; HEVC and AV1 dropped.
 
+Operator rules for the matrix (2026-12-18):
+
+- **Video only.** The signed message is visual and the tracks carry no music, so every encode has no audio stream. Checked: every encode command in both runners passes `-an`; the lossless references, the current output and all eight review clips have zero audio streams. Achieved bitrate is file bytes over duration, so it counts video plus MP4 container overhead and nothing else.
+- **Frame-rate floor.** Highest score alone would favour very low frame rates, so the minimum is half the source's real frame rate. The source is really 50 fps, so the floor is 25 fps. The matrix holds nothing below 25.
+- **Pacing.** 50 and 25 fps divide the true cadence evenly. 60 fps keeps the upload's duplicated sixth frame, and 30 fps (every other frame of that) advances by 2, 2, 1, 2, 2 source frames; both pace motion unevenly. This follows from the duplicate pattern measured in this session; it has not been judged by eye. The 60 and 30 fps rows stay in the matrix, flagged, for the operator to decide.
+
 Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `encodeWallMs`.
 
 ## Process notes

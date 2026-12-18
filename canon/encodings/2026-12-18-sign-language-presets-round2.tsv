@@ -13,6 +13,9 @@ C	Cap Mac mini encoding at 6 of 12 cores, nice 19	Operator direction 2026-12-18.
 C	Commit and push every research or test round when it finishes	Operator direction 2026-12-18; at least the journal.	this commit	batch at end	in force
 D	Macro head-to-head is x264 only, candidate first	Operator direction 2026-12-18; HEVC and AV1 dropped from this run.	head-to-head-x264.json	full codec matrix (~24 h)	running
 D	Head-to-head bitrates are a doubling ladder	128, 256, 512, 1024, 2048, 4096 kbps crossed with every size and frame rate.	head-to-head-x264.json	budget formula 257/450/722k; round 300/450/700k	operator decision 2026-12-18
+C	Sign encodes are video only	No audio stream; no bits spent on audio.	-an in every encode command; 0 audio streams in outputs and review clips	keep silent AAC (~4 kbps)	operator decision 2026-12-18
+C	Minimum frame rate is half the source's real rate	Source is really 50 fps, so the floor is 25 fps; prefer even divisions (50, 25).	duplicate-frame measurement this session	score-only choice (favours very low fps)	operator decision 2026-12-18
+O	60 and 30 fps from this source pace unevenly	60 keeps a duplicate every 6th frame; 30 steps 2,2,1,2,2 source frames.	derived from the duplicate pattern; not yet judged by eye	none	flagged for operator
 O-open	open	1	Finish and rank the x264 macro head-to-head	216 cells; report 30 vs 60 fps and each size at fixed bitrate, every cross-section.
 O-open	open	2	2-minute confirmation and signer review clips	Regenerate the mislabelled signtuned clips with the real candidate.
 O-open	open	3	HEVC sign-like rerun with qcomp 0.5	Diagnosis of the two failed rows is untested.
