@@ -64,6 +64,8 @@ Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-
 - **Settings.** The candidate from the first session runs first, then the control, then the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra. H.264 only; HEVC and AV1 dropped.
 - **Scoring.** Each encode is scaled to a 1616×912 view and a 960×544 view and scored there, so sizes compare at the same viewing size. 72 cells × 3 settings = 216 encodes.
 
+- **128k lane focus (operator, later the same call).** At 128k only a small cluster makes sense: 432×240, 576×320 and 864×480 at 25 fps. Those three cells are the 128k lane's result. The plan file still lists every size and frame rate at 128k, because the runner ties a results folder to the exact plan and the other nine 128k cells are cheap; they are reported as context only. Whether the other lanes narrow the same way is not yet decided.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k), then budget-formula bitrates (257, 450, 722k), then the doubling ladder on three sizes and four frame rates. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
