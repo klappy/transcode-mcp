@@ -16,4 +16,3 @@ O-open	open	1	Finish and rank the x264 macro head-to-head	117 cells; report 30 v
 O-open	open	2	2-minute confirmation and signer review clips	Regenerate the mislabelled signtuned clips with the real candidate.
 O-open	open	3	HEVC sign-like rerun with qcomp 0.5	Diagnosis of the two failed rows is untested.
 O-open	open	4	Fix encodeNetMs in head-to-head-v2.mjs	Over-subtracts decode overhead; use encodeWallMs meanwhile.
-O-open	open	5	Bring the settings research report into the repo	It is only in the operator's iCloud; needs operator's OK to publish.

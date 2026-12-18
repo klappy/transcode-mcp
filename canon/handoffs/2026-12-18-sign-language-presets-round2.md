@@ -64,6 +64,6 @@ Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `en
 
 ## Process notes
 
-- The operator's research report on x264 settings (five research rounds: x264 docs and source, forum lore, metrics, sign-language literature, x265) is outside the repo, in the operator's iCloud at `reports/x264 settings for sign language video.md`. The catalog and the candidate derive from it and from the first screen.
+- The operator's research report on x264 settings (five research rounds: x264 docs and source, forum lore, metrics, sign-language literature, x265) is in the repo at `research/sign-language-video/2026-12-18-x264-settings-for-sign-language-video.md`. The catalog and the candidate derive from it and from the first screen.
 - Operator rule from 2026-12-18: every research or test round is committed and pushed when it finishes, at least the journal.
 - Encoding on the Mac mini is capped at 6 of 12 cores, lowest priority.
