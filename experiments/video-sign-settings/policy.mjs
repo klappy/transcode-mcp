@@ -6,11 +6,12 @@ export const toFrames = (seconds, fps) => Math.max(0, Math.round(seconds * fps))
 export const toMerange = (pxPerSecond, fps, height) => Math.max(16, Math.ceil((pxPerSecond * height) / 544 / fps));
 
 // H.264 DPB limits (MaxDpbMbs) for levels phones decode in hardware.
-const MAX_DPB_MBS = { '4.1': 32768, '4.2': 34816, '5.1': 184320 };
-const MAX_MBPS = { '4.1': 245760, '4.2': 522240, '5.1': 983040 };
+// Level 5.2 is needed only for 3840x2160 at 50 fps; not every phone decodes it.
+const MAX_DPB_MBS = { '4.1': 32768, '4.2': 34816, '5.1': 184320, '5.2': 184320 };
+const MAX_MBPS = { '4.1': 245760, '4.2': 522240, '5.1': 983040, '5.2': 2073600 };
 export function h264Level(width, height, fps) {
   const mbs = Math.ceil(width / 16) * Math.ceil(height / 16);
-  for (const level of ['4.1', '4.2', '5.1']) if (mbs * fps <= MAX_MBPS[level]) return { level, maxRefs: Math.min(16, Math.floor(MAX_DPB_MBS[level] / mbs)) };
+  for (const level of ['4.1', '4.2', '5.1', '5.2']) if (mbs * fps <= MAX_MBPS[level]) return { level, maxRefs: Math.min(16, Math.floor(MAX_DPB_MBS[level] / mbs)) };
   throw Error(`No phone-class H.264 level for ${width}x${height}@${fps}`);
 }
 

@@ -29,7 +29,7 @@
 // - Exit code 0: every cell in the plan is ok. 2: the matrix is partial (failed, not run, or filtered). 3: stopped by the STOP file.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, statSync, rmSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { buildJob, ffmpegArgs, rateGate, BOXES } from './policy.mjs';
@@ -248,6 +248,8 @@ outer: for (const variant of variants) for (const cell of cells) {
     let wall = 0;
     for (const c of commands) wall += run(c).ms;
     const bytes = statSync(file).size;
+    // Keep every encode, so stills and extra metrics can be taken later without re-encoding.
+    mkdirSync(join(out, 'enc'), { recursive: true }); copyFileSync(file, join(out, 'enc', id.replace(/[^A-Za-z0-9.@-]+/g, '_') + '.mp4'));
     stage = 'score';
     const views = scoreAll(file, family);
     const row = { ...base, status: 'ok', bytes, ...rateGate(bytes, seconds, cell.kbps), passes: commands.length, encodeWallMs: wall, overheadMs: overhead, encodeNetMs: Math.max(0, wall - commands.length * overhead), job, views, at: new Date().toISOString() };
