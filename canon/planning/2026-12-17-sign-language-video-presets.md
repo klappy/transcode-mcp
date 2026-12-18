@@ -161,7 +161,6 @@ The sign family declares every frame-counted encoder control as a duration and d
 | GOP (`keyint`) | `gopSeconds` = 30 s (operator decision 2026-12-18; 10 s with scene detection is the known alternative if seek cost requires it) | 900 | 1800 |
 | `rc-lookahead` (mbtree planning window) | `lookaheadSeconds` = 1.33 s (x264 default 40 frames at 30 fps) | 40 | 80 |
 | Reference frames (`ref`) | `refSeconds` = 0.1 s | 3 | 6 |
-
 | `bframes` | `bframesSeconds` = 0.1 s | 3 | 6 |
 | `cplxblur` (QP smoothing before curve compression) | `cplxblurSeconds` = 0.67 s (x264 default 20 frames at 30 fps) | 20 | 40 |
 | `qblur` (QP smoothing after compression) | `qblurSeconds` = 0.017 s | 0.5 | 1.0 |
