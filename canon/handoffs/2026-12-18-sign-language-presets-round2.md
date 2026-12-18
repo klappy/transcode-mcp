@@ -56,9 +56,9 @@ Hurts: aq-strength 1.5 (−3.0 signer), preset veryfast on the candidate (−2.7
 
 ## Macro head-to-head (in progress)
 
-Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-head-v2.mjs`. Sizes 960×544, 1280×720, 1616×912 × 60, 50, 30, 25 fps × 300, 450, 700k, plus a 250–700k curve at 960×544, 60 fps. Each encode is scored at a 1616×912 view and a 960×544 view. Three x264 rows: the candidate (first session's recommendation), the control, and the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra.
+Plan: `experiments/video-sign-settings/head-to-head-x264.json`, runner `head-to-head-v2.mjs`. Sizes 960×544, 1280×720, 1616×912 × 60, 50, 30, 25 fps × 257, 450, 722k, plus a 257–722k curve at 960×544, 60 fps. Each encode is scored at a 1616×912 view and a 960×544 view. Three x264 rows: the candidate (first session's recommendation), the control, and the round-2 refinement (candidate + psy-rd 0.5:0.15, chroma-qp-offset 7, preset slower) as an extra.
 
-Provenance of the values: sizes are the sign-family rungs; 60 and 30 fps, 450k, and the encoder base come from the planning document; 50 and 25 fps were added because the source is 50 fps; 300k and 700k are round numbers near the budget formula's 257k and 722k. Operator direction on 2026-12-18: H.264 only for this run; HEVC and AV1 dropped.
+Provenance of the values: sizes are the sign-family rungs; 60 and 30 fps, 450k, and the encoder base come from the planning document; 50 and 25 fps were added because the source is 50 fps; bitrates are the budget formula `450000 × (height/720)²` for the three rungs (257k, 450k, 722k), and the curve adds the 544 budget × 1.15, 1.3, 1.45 (planning document, 60 fps bracket). Operator direction on 2026-12-18: H.264 only for this run; HEVC and AV1 dropped.
 
 Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `encodeWallMs`.
 

@@ -1,5 +1,5 @@
 {
- "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction.",
+ "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction. Bitrates are derived, not chosen: matrix = 450000 x (height/720)^2 for the three rungs (canon/planning/2026-12-17-sign-language-video-presets.md line 27) = 257k, 450k, 722k, each crossed with every size and frame rate. Curve at 960x544 60 fps = the 544 budget x {1, 1.15, 1.3, 1.45} (same document line 124) plus the three matrix budgets.",
  "seconds": 30,
  "matrix": {
   "sizes": [
@@ -23,9 +23,9 @@
    25
   ],
   "kbps": [
-   300,
+   257,
    450,
-   700
+   722
   ]
  },
  "curve": {
@@ -35,12 +35,12 @@
   ],
   "fps": 60,
   "kbps": [
-   250,
-   300,
-   380,
+   257,
+   295,
+   334,
+   372,
    450,
-   550,
-   700
+   722
   ]
  },
  "views": [
