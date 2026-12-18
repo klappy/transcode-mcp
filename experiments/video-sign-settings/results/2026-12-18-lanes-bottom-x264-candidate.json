@@ -1,0 +1,132 @@
+{
+ "128": {
+  "view_s": "960x544",
+  "cells": [
+   {
+    "w": 432,
+    "h": 240,
+    "fps": 25,
+    "kbps": 128,
+    "got": 130.4,
+    "gate": true,
+    "sign": 50.88,
+    "text": 14.88,
+    "sign_pf": 69.77,
+    "text_pf": 14.99,
+    "sign_ssim": 0.9509,
+    "text_ssim": 0.8108,
+    "wall": 7267
+   },
+   {
+    "w": 576,
+    "h": 320,
+    "fps": 25,
+    "kbps": 128,
+    "got": 131,
+    "gate": true,
+    "sign": 52.51,
+    "text": 41.6,
+    "sign_pf": 71.43,
+    "text_pf": 41.74,
+    "sign_ssim": 0.954,
+    "text_ssim": 0.8728,
+    "wall": 7206
+   },
+   {
+    "w": 864,
+    "h": 480,
+    "fps": 25,
+    "kbps": 128,
+    "got": 132.9,
+    "gate": true,
+    "sign": 51.21,
+    "text": 72.13,
+    "sign_pf": 69.0,
+    "text_pf": 72.32,
+    "sign_ssim": 0.9527,
+    "text_ssim": 0.9464,
+    "wall": 7303
+   },
+   {
+    "w": 960,
+    "h": 544,
+    "fps": 25,
+    "kbps": 128,
+    "got": 133.8,
+    "gate": true,
+    "sign": 49.67,
+    "text": 76.55,
+    "sign_pf": 66.65,
+    "text_pf": 76.74,
+    "sign_ssim": 0.9505,
+    "text_ssim": 0.9727,
+    "wall": 7378
+   }
+  ]
+ },
+ "256": {
+  "view_s": "960x544",
+  "cells": [
+   {
+    "w": 432,
+    "h": 240,
+    "fps": 25,
+    "kbps": 256,
+    "got": 258.1,
+    "gate": true,
+    "sign": 58.7,
+    "text": 15.37,
+    "sign_pf": 82.16,
+    "text_pf": 15.47,
+    "sign_ssim": 0.9663,
+    "text_ssim": 0.8115,
+    "wall": 7077
+   },
+   {
+    "w": 576,
+    "h": 320,
+    "fps": 25,
+    "kbps": 256,
+    "got": 258.1,
+    "gate": true,
+    "sign": 61.4,
+    "text": 42.08,
+    "sign_pf": 85.41,
+    "text_pf": 42.23,
+    "sign_ssim": 0.9707,
+    "text_ssim": 0.8804,
+    "wall": 7121
+   },
+   {
+    "w": 864,
+    "h": 480,
+    "fps": 25,
+    "kbps": 256,
+    "got": 258.7,
+    "gate": true,
+    "sign": 62.62,
+    "text": 80.22,
+    "sign_pf": 86.58,
+    "text_pf": 80.4,
+    "sign_ssim": 0.9733,
+    "text_ssim": 0.9604,
+    "wall": 7225
+   },
+   {
+    "w": 960,
+    "h": 544,
+    "fps": 25,
+    "kbps": 256,
+    "got": 259.3,
+    "gate": true,
+    "sign": 62.45,
+    "text": 89.93,
+    "sign_pf": 86.24,
+    "text_pf": 90.09,
+    "sign_ssim": 0.9733,
+    "text_ssim": 0.9862,
+    "wall": 7234
+   }
+  ]
+ }
+}

@@ -77,6 +77,23 @@ Plans: `experiments/video-sign-settings/head-to-head-x264-pair-bottom.json`, `-p
 - **Queued for later (operator): low-bandwidth colour tricks.** At the bottom lanes, spend much less on colour and see whether fingers and text get clearer: stronger chroma-qp-offset than 6, and less chroma detail. Colour is reduced, never removed: no grayscale. Not part of the current run.
 - **Level.** 3840×2160 at 50 fps needs H.264 Level 5.2, added to the policy for this cell; not every phone decodes it.
 
+**Bottom pair, candidate settings, viewed at 960×544** (30 s, 25 fps, all within the rate gate; `results/2026-12-18-lanes-bottom-x264-candidate.json`, report built by `lane-report.py`). "Per-frame" is VMAF on the frames the encode has; the plain score frame-doubles against the 50 fps reference and so charges for dropped motion.
+
+| Lane | Size | Fingers VMAF | per-frame | SSIM | Text VMAF | SSIM |
+| --- | --- | --- | --- | --- | --- | --- |
+| 128k | 432×240 | 50.9 | 69.8 | 0.951 | 14.9 | 0.811 |
+| 128k | 576×320 | 52.5 | 71.4 | 0.954 | 41.6 | 0.873 |
+| 128k | 864×480 | 51.2 | 69.0 | 0.953 | 72.1 | 0.946 |
+| 128k | 960×544 | 49.7 | 66.7 | 0.951 | 76.6 | 0.973 |
+| 256k | 432×240 | 58.7 | 82.2 | 0.966 | 15.4 | 0.812 |
+| 256k | 576×320 | 61.4 | 85.4 | 0.971 | 42.1 | 0.880 |
+| 256k | 864×480 | 62.6 | 86.6 | 0.973 | 80.2 | 0.960 |
+| 256k | 960×544 | 62.5 | 86.2 | 0.973 | 89.9 | 0.986 |
+
+Reading: the size barely moves the fingers score within a lane (about 3 points), but it decides the text: the label is unreadable at 240p and 320p and readable from 480p. Provisional picks by rule (best fingers among cells within 5 points of the best text): 864×480 at 128k, 960×544 at 256k. At 128k the stills show smeared fingers in fast motion at every size; that lane may not meet the fingers priority at all. To be confirmed by eye.
+
+First middle-pair rows show the frame-doubled score costing 25 fps about 20 points against 50 fps at the same size and bitrate (960×544 at 512k: 75.6 at 50 fps, 55.7 at 25 fps), so the 50-versus-25 choice must be read with the per-frame score and by eye, not from the plain score alone.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
