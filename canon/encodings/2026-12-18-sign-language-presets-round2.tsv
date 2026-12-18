@@ -12,7 +12,8 @@ L	Record the encoder's effective settings	x264 writes them into the stream; they
 C	Cap Mac mini encoding at 6 of 12 cores, nice 19	Operator direction 2026-12-18.	run.mjs --cpu, head-to-head-v2.mjs --cpu	uncapped	in force
 C	Commit and push every research or test round when it finishes	Operator direction 2026-12-18; at least the journal.	this commit	batch at end	in force
 D	Macro head-to-head is x264 only, candidate first	Operator direction 2026-12-18; HEVC and AV1 dropped from this run.	head-to-head-x264.json	full codec matrix (~24 h)	running
-O-open	open	1	Finish and rank the x264 macro head-to-head	117 cells; report 30 vs 60 fps and each size at fixed bitrate, every cross-section.
+D	Head-to-head bitrates are a doubling ladder	128, 256, 512, 1024, 2048, 4096 kbps crossed with every size and frame rate.	head-to-head-x264.json	budget formula 257/450/722k; round 300/450/700k	operator decision 2026-12-18
+O-open	open	1	Finish and rank the x264 macro head-to-head	216 cells; report 30 vs 60 fps and each size at fixed bitrate, every cross-section.
 O-open	open	2	2-minute confirmation and signer review clips	Regenerate the mislabelled signtuned clips with the real candidate.
 O-open	open	3	HEVC sign-like rerun with qcomp 0.5	Diagnosis of the two failed rows is untested.
 O-open	open	4	Fix encodeNetMs in head-to-head-v2.mjs	Over-subtracts decode overhead; use encodeWallMs meanwhile.

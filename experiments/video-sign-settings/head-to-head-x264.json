@@ -1,5 +1,5 @@
 {
- "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction. Bitrates are derived, not chosen: matrix = 450000 x (height/720)^2 for the three rungs (canon/planning/2026-12-17-sign-language-video-presets.md line 27) = 257k, 450k, 722k, each crossed with every size and frame rate. Curve at 960x544 60 fps = the 544 budget x {1, 1.15, 1.3, 1.45} (same document line 124) plus the three matrix budgets.",
+ "about": "x264-only macro head-to-head. x264-candidate is the canon's recommended sign settings (canon/handoffs/2026-12-18-sign-language-presets-session.md lines 23, 90, 122). x264-control is the canon control (planning doc 2026-12-17, lines 81, 106, 161-164). x264-tuned adds the 2026-12-18 corrected-screen refinements and is an extra row, not canon. HEVC and AV1 dropped by operator direction. Bitrates are a doubling ladder chosen by the operator on 2026-12-18 (128, 256, 512, 1024, 2048, 4096 kbps), not the budget formula: the formula values (257k, 450k, 722k from 450000 x (height/720)^2) were judged too tied to one example. The top stays under about half the 4K source bitrate (7-10 Mbps). Every bitrate is crossed with every size and frame rate; the curve is the same ladder at 960x544 60 fps, so it adds no cells.",
  "seconds": 30,
  "matrix": {
   "sizes": [
@@ -23,9 +23,12 @@
    25
   ],
   "kbps": [
-   257,
-   450,
-   722
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096
   ]
  },
  "curve": {
@@ -35,12 +38,12 @@
   ],
   "fps": 60,
   "kbps": [
-   257,
-   295,
-   334,
-   372,
-   450,
-   722
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096
   ]
  },
  "views": [
