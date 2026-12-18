@@ -123,6 +123,35 @@ Readings:
 
 Stage 2 below therefore becomes: 60 fps at three budgets (×1.15, ×1.3, ×1.45 of the selected 30 fps budget) against that 30 fps control, accepted by signer review, with objective scores used only to explain the trade.
 
+## Resolution overshoot on sign content (2026-12-18, local)
+
+Operator reminder: round the resolution up and the bitrate down. At the expected size, a higher-resolution and more compressed canvas should look better than the player-fit resolution at a slightly higher bitrate.
+
+The source for these runs is a lossless 1616×912 reference of the same 120 s excerpt. Each output was scaled with Lanczos to the viewing size and scored against a lossless reference at that size. Text-crop magnification differs between the two tables (4× at 60 fps, 2× at 30 fps), so text scores compare only within a table.
+
+**60 fps:**
+
+| Encoded canvas | Target | Bytes | Sign @544 view | Text @544 | Sign @912 view | Text @912 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 960×544 (player fit) | 500k | 7.23 MiB | **72.06** | **85.03** | **60.65** | 71.99 |
+| 1280×720 | 450k | 6.59 MiB | 68.94 | 80.23 | 57.21 | 76.75 |
+| 1616×912 | 450k | 6.69 MiB | 65.55 | 80.44 | 53.43 | **79.21** |
+| 1280×720 | 380k | 5.61 MiB | 65.65 | 77.56 | 52.75 | 73.56 |
+
+**30 fps, equal bytes:**
+
+| Encoded canvas | Target | Bytes | Sign @544 | Text @544 | Sign @912 | Text @912 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 960×544 | 380k | 5.47 MiB | 73.65 | 92.97 | 62.23 | 72.95 |
+| 1280×720 | 380k | 5.49 MiB | 72.18 | 92.65 | 61.24 | **81.80** |
+
+Readings (objective scores only; human review is pending):
+
+1. The overshoot pays off clearly where the picture is **static**. The verse label viewed on a larger or high-DPR display scores +5 to +9.
+2. On the **moving signer**, the overshoot is roughly break-even at 30 fps (−1 to −1.5). At 60 fps on these budgets it loses 3–6 points. Both measures spread the same bytes over more samples, so they compound on the region that carries the message.
+3. VMAF is not trained on sign language and ignores temporal smoothness. These numbers cannot reject the operator's visual claim on their own. Review clips are in `~/ISLV-YouTube/review/`; `daniel1_544v720_60fps_side_by_side.mp4` shows 960×544 at 500k against 1280×720 at 450k.
+4. Experiment consequence: the sign family must decide **jointly** how much of the budget goes to frame rate and how much to canvas overshoot. Stage 1 and Stage 2 below should run as a small grid (canvas {fit, fit+1} × fps {30, 60} × budget {R−2, R−1}), judged by signers at the real phone player size and DPR, not as two independent stages.
+
 ## Bounded experiment (each stage isolates one variable)
 
 Common conditions for every stage:
