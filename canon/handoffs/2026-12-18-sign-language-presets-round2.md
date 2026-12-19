@@ -212,6 +212,19 @@ Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips
 
 Ranking by value: (1) candidate over control is the large step, +1 to +5 fingers and +2 to +8 text in every lane at the same encode time (24.6 s against 24.3 s mean wall per cell at 6 threads); the gain is largest at 128k and 512k and shrinks as bitrate rises. (2) Tuned extra over candidate adds +0.3 to +1.8 fingers and +0.2 to +1.2 text for about 11% more encode time (27.3 s); consistent in sign across all six lanes but small. Rate gate: control missed in 2 cells, candidate in 1 (512k 1088p50), tuned in none. These are means across sizes within a lane, single clip, 30 s; not yet rescored on frames present, blocking or blur.
 
+**Dense round complete (72 new candidate cells, 0 failed; 102 on the plot).** Finished 22:58 EST; scored with VMAF both ways, SSIM, blocking and blur; samples for every cell on the plot page. Rate-gate misses at 128k: 320p50, 368p50, 400p50, 432p50, 480p50, 544p50, 608p25, 608p50, 720p25 at 128k; 608p50 and 720p50 at 256k; 1088p50 and 1264p50 at 512k. So 128k cannot hold 50 fps above 288p, nor 25 fps above 544p. Combined-score winners (weights 40/25/15/10/10) with survivors in brackets:
+
+| Lane | Strict | Middle | Lenient | No floors | If blocking outweighs text |
+| --- | --- | --- | --- | --- | --- |
+| 128k | none | none | 544p25 (4) | 544p25 | 432p25 (lenient) |
+| 256k | none | 432p25 (1) | 544p25 (12) | 544p25 | 400p25 (lenient) |
+| 512k | none | 912p25 (1) | 1088p25 (10) | 1088p25 | 912p25 |
+| 1024k | 1088p25 (5) | 1088p25 (8) | 1088p25 (12) | 1088p25 | 1008p25 |
+| 2048k | 1264p50 (5) | 1264p50 (7) | 1264p50 (7) | 1264p50 | 1008p50 |
+| 4096k | 1264p50 (6) | 1264p50 (7) | 1264p50 (7) | 1264p50 | 1008p50 |
+
+Trend reading: near each winner the combined score is nearly flat (128k: 544p 63.4, 432p 63.4, 480p 63.0; 512k: 1088p 73.7, 912p 73.6, 1008p 73.5; 1024k: 1088p 85.9, 1008p 85.8, 1264p 85.3; 2048k: 1264p 92.9, 1008p 92.8, 1088p 92.3), so neighbouring sizes are ties on one 30 s clip and the choice between them is set by the text-against-blocking priority, not by measurement. Fingers (frames present) peak at smaller sizes than text does in every lane; text keeps rising with size until the rate gate. New at the top: 1264p beats both 1088p and 1440p at 2048k and 4096k. At 50 fps the bottom lanes score well below 25 fps on frames present, as expected.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
