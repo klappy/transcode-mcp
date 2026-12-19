@@ -191,8 +191,8 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
   <svg id="chart" role="img" aria-label="Scores by picture size"></svg>
-  <p class="mut">All four lines are scores from 0 to 100; higher is better. Clean hands is 100 when the hands are as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
-  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Clean hands</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
+  <p class="mut">All four lines are scores from 0 to 100; higher is better. Blocks and banding (in shirt and background) is 100 when the picture is as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
+  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocks and banding</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 </main>
@@ -218,10 +218,10 @@ DATA.lanes = DATA.clips[0].lanes;
 const $ = id => document.getElementById(id);
 const el = (t, a = {}, txt) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-// All four thresholds are higher-is-better scores, 0 to 100. Clean hands = 100 - (blocking x original - 1) * 100; sharpness likewise from blur.
+// All four thresholds are higher-is-better scores, 0 to 100. Blocks and banding = 100 - (blocking x original - 1) * 100; sharpness likewise from blur.
 const FLOORS = { none: [0, 0, 0, 0], lenient: [65, 50, 20, 80], middle: [80, 70, 40, 85], strict: [85, 80, 60, 90] };
 const RANKW = [40, 25, 15, 10, 10];
-const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Clean hands', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
+const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Blocks and banding', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
 const S = { clip: 0, ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
@@ -229,21 +229,21 @@ const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
 const inv = x => Math.max(0, Math.min(100, 100 - (x - 1) * 100));
 const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: inv(c.block_x), r: inv(c.blur_x), m: c.sign }; return S.order.reduce((s, k, i) => s + v[k] * RANKW[i], 0) / 100; };
 const thrFor = k => S.thr.map((v, i) => (S.ov[k] && S.ov[k][i] != null) ? S.ov[k][i] : v);
-const TN = ['fingers', 'text', 'clean hands', 'sharpness'];
+const TN = ['fingers', 'text', 'blocks and banding', 'sharpness'];
 const ovList = (k, withGen) => (S.ov[k] || []).map((v, i) => v != null ? `${TN[i]} ≥ ${v}` + (withGen ? ` (general ${S.thr[i]})` : '') : null).filter(Boolean);
 function setOv(k, i, v) { S.ov[k] = S.ov[k] || [null, null, null, null]; S.ov[k][i] = v === S.thr[i] ? null : v; if (S.ov[k].every(x => x == null)) delete S.ov[k]; }
-const settingsLine = () => { const o = DATA.lanes.filter(l => S.ov[l.kbps]).map(l => `${l.kbps}k ${ovList(l.kbps).join(', ')}`); return `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}` + (o.length ? `. Only for one bitrate: ${o.join('; ')}.` : '.'); };
+const settingsLine = () => { const o = DATA.lanes.filter(l => S.ov[l.kbps]).map(l => `${l.kbps}k ${ovList(l.kbps).join(', ')}`); return `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, blocks and banding ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}` + (o.length ? `. Only for one bitrate: ${o.join('; ')}.` : '.'); };
 function fails(c) {
   const r = []; if (!c.gate) r.push('over bitrate');
   const f = thrFor(c.kbps);
-  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (inv(c.block_x) < f[2]) r.push('clean hands'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
+  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (inv(c.block_x) < f[2]) r.push('blocks and banding'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
   return r;
 }
 const ranked = lane => lane.cells.filter(c => !fails(c).length).sort((a, b) => comb(b) - comb(a));
 const laneOf = k => DATA.lanes.find(l => l.kbps === k);
 
 const presetOf = () => Object.keys(FLOORS).find(k => FLOORS[k].every((v, i) => Math.abs(v - S.thr[i]) < 1e-9));
-const SL = [['Fingers at least', '--fing', 0, 100, 1, v => v.toFixed(0), 0], ['Text at least', '--text', 0, 100, 1, v => v.toFixed(0), 0], ['Clean hands at least', '--blk', 0, 100, 1, v => v.toFixed(0)], ['Sharpness at least', '--blr', 0, 100, 1, v => v.toFixed(0)]];
+const SL = [['Fingers at least', '--fing', 0, 100, 1, v => v.toFixed(0), 0], ['Text at least', '--text', 0, 100, 1, v => v.toFixed(0), 0], ['Blocks and banding at least', '--blk', 0, 100, 1, v => v.toFixed(0)], ['Sharpness at least', '--blr', 0, 100, 1, v => v.toFixed(0)]];
 function buildControls() {
   const host = $('sliders');
   SL.forEach(([label, col, min, max, step, fmt], i) => {
@@ -286,7 +286,7 @@ function stat(label, val, color, ok) {
 const WHY = [
   ['f', 'Fingers', '--fing', c => c.sign_pf, 'How close the signer looks to the original, 0 to 100. Look at finger edges and the gaps between fingers.', 'hands'],
   ['t', 'Text', '--text', c => c.text_pf, 'How close the verse label looks to the original. Look at whether the letters are crisp or smudged.', 'text'],
-  ['b', 'Clean hands', '--blk', c => inv(c.block_x), 'How free the hands are of square blocks. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
+  ['b', 'Blocks and banding', '--blk', c => inv(c.block_x), 'Blocks and banding in shirt and background: how free the picture is of square blocks. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
   ['r', 'Sharpness', '--blr', c => inv(c.blur_x), 'How little the hands are smeared compared with the original. Look at skin texture and the edges of the hand.', 'hands']];
 function why(c) {
   const box = el('div', { class: 'why4' });
@@ -399,7 +399,7 @@ function renderPicks() {
   }
 }
 
-const SERIES = [['sign', 'Fingers', '--fing'], ['text', 'Text', '--text'], ['block', 'Clean hands', '--blk'], ['blur', 'Sharpness', '--blr']];
+const SERIES = [['sign', 'Fingers', '--fing'], ['text', 'Text', '--text'], ['block', 'Blocks and banding', '--blk'], ['blur', 'Sharpness', '--blr']];
 function renderTabs() {
   const t = $('lane-tabs'); t.innerHTML = '';
   for (const l of DATA.lanes) { const b = el('button', { class: 'chip', 'aria-pressed': l.kbps === S.lane }, `${l.kbps}k`); b.onclick = () => { S.lane = l.kbps; render(); }; t.append(b); }
@@ -469,7 +469,7 @@ function renderDock(showVideos) {
     if (!box) { box = el('div', { 'data-box': s }); const v = el('video', { 'data-slot': s, playsinline: '', controls: '' }); v.muted = true; v.loop = true; v.preload = 'auto'; box.append(v, el('div', { class: 'nums' })); s === 'A' ? host.prepend(box) : host.append(box); }
     const v = box.querySelector('video'), c = S[s];
     if (v.dataset.src !== c.sample) { v.dataset.src = c.sample; v.src = c.sample; }
-    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · clean hands ${inv(c.block_x).toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
+    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocks and banding ${inv(c.block_x).toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
   }
 }
 $('slotA').onclick = () => { S.slot = 'A'; renderDock(); }; $('slotB').onclick = () => { S.slot = 'B'; renderDock(); };

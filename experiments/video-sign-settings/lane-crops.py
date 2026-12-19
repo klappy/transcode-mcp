@@ -8,7 +8,7 @@ box and of the 4x label crop at the lane's view size (frames present), blockdete
 encode's own size, blurdetect of the hands area at view size. For each score the frame shown is the sampled
 frame closest to the cell's median for that score, skipping frames where the hands are not found. The hands
 window (20% of the width, 4:3) is placed by a skin-colour search on the original frame. Crops:
-  fingers, sharpness: encode scaled to view size (lanczos), as scored;  clean hands: encode at its own size,
+  fingers, sharpness: encode scaled to view size (lanczos), as scored;  blocks and banding: encode at its own size,
   enlarged with nearest neighbour so block edges stay visible;  text: the label box at view size.
 Writes PAGE_DIR/crops/*.jpg and crops.json. One thread per ffmpeg, nice 19, --jobs processes at once.
 """
