@@ -50,6 +50,10 @@ def build(clip, variant, ff, out):
             c['block_x'] = round(bh / base, 3) if bh else None  # hands-area blockdetect relative to the unencoded original at that size
             c['blur_x'] = round(c['blur_hands'] / clip['blur'][0 if lanes[kbps]['view_s'].startswith('960') else 1], 3) if c.get('blur_hands') else None  # hands-area blurdetect at view size, relative to the original
             c['crops'] = crops.get(cid)
+            fl = c.pop('flat', None)
+            if fl:  # shirt and bottom-right background against the original, every frame (lane-flat.py)
+                c.update(psnr_s=fl['psnr_S'], psnr_b=fl['psnr_B'], psnr_w=fl['psnr_W'], cambi=fl['cambi'],
+                         bb=round(max(0, min(100, (fl['sb_psnr'] - 25) * 4)), 1))  # Blocks and banding: 0 at 25 dB, 100 at 50 dB
             c.pop('enc', None)
             c.update(sample=sample, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
@@ -76,7 +80,7 @@ def main():
                 if None in same:
                     continue
                 m = dict(c)
-                for k in ('sign', 'text', 'sign_pf', 'text_pf', 'sign_ssim', 'text_ssim', 'block_x', 'blur_x', 'got'):
+                for k in ('sign', 'text', 'sign_pf', 'text_pf', 'sign_ssim', 'text_ssim', 'block_x', 'blur_x', 'got', 'bb', 'psnr_s', 'psnr_b', 'psnr_w', 'cambi'):
                     if all(x.get(k) is not None for x in same):
                         m[k] = round(sum(x[k] for x in same) / len(same), 3)
                 m['gate'] = all(x['gate'] for x in same)

@@ -1,0 +1,146 @@
+{
+ "about": "Floor lanes below the ladder (operator, 2026-12-19: 'let's go half of the 128. Let's go to an extreme', then 'take a look at the in between of 96 because 64 maybe swing the pendulum too far'). 64k and 96k, candidate settings only, 25 fps only (operator: 'Let's not worry about the extra frame rates', since 25 fps already wins at every rate up to 1024k), the bottom pair's sizes plus one smaller step (256x144) since these rates starve the larger sizes; 1088x608 and 1280x720 are left out for the same reason. The size list is the assistant's choice. Source and views as the bottom pair.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   1616,
+   912
+  ],
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 64,
+   "sizes": [
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     864,
+     480
+    ],
+    [
+     960,
+     544
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 96,
+   "sizes": [
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     864,
+     480
+    ],
+    [
+     960,
+     544
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  }
+ ]
+}

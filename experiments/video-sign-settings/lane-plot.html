@@ -94,6 +94,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{flex:none}
 .chip{flex:none;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .chip.ser[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
@@ -191,8 +194,9 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
   <svg id="chart" role="img" aria-label="Scores by picture size"></svg>
-  <p class="mut">All four lines are scores from 0 to 100; higher is better. Blocks and banding counts square block edges left by the encoder. Today it is measured in the window around the hands, which also takes in the shirt and background behind them; it does not yet measure banding or the rest of the shirt and background. It is 100 when that window is as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
-  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocks and banding</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
+  <div id="legend" class="legend" aria-label="Chart legend"></div>
+  <p class="mut">All four lines are scores from 0 to 100; higher is better. Blocks and banding compares two areas with the original on every frame: the shirt below the hands and the bottom-right corner of the background, where a viewer notices blocks and banding first. It is 100 when both are within 50 dB of the original (no visible difference) and 0 at 25 dB, so each point is a quarter of a decibel. It usually falls as the picture gets bigger, the opposite way to Fingers and Text, because the same bitrate is spread over more pixels and the flat areas break up first. The table gives the two areas separately in raw decibels (higher is better there too); sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
+  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocks and banding</th><th>Shirt, raw dB</th><th>Bottom-right, raw dB</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 </main>
@@ -227,7 +231,7 @@ const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
 const inv = x => Math.max(0, Math.min(100, 100 - (x - 1) * 100));
-const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: inv(c.block_x), r: inv(c.blur_x), m: c.sign }; return S.order.reduce((s, k, i) => s + v[k] * RANKW[i], 0) / 100; };
+const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: c.bb, r: inv(c.blur_x), m: c.sign }; return S.order.reduce((s, k, i) => s + v[k] * RANKW[i], 0) / 100; };
 const thrFor = k => S.thr.map((v, i) => (S.ov[k] && S.ov[k][i] != null) ? S.ov[k][i] : v);
 const TN = ['fingers', 'text', 'blocks and banding', 'sharpness'];
 const ovList = (k, withGen) => (S.ov[k] || []).map((v, i) => v != null ? `${TN[i]} ≥ ${v}` + (withGen ? ` (general ${S.thr[i]})` : '') : null).filter(Boolean);
@@ -236,7 +240,7 @@ const settingsLine = () => { const o = DATA.lanes.filter(l => S.ov[l.kbps]).map(
 function fails(c) {
   const r = []; if (!c.gate) r.push('over bitrate');
   const f = thrFor(c.kbps);
-  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (inv(c.block_x) < f[2]) r.push('blocks and banding'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
+  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (c.bb < f[2]) r.push('blocks and banding'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
   return r;
 }
 const ranked = lane => lane.cells.filter(c => !fails(c).length).sort((a, b) => comb(b) - comb(a));
@@ -286,7 +290,7 @@ function stat(label, val, color, ok) {
 const WHY = [
   ['f', 'Fingers', '--fing', c => c.sign_pf, 'How close the signer looks to the original, 0 to 100. Look at finger edges and the gaps between fingers.', 'hands'],
   ['t', 'Text', '--text', c => c.text_pf, 'How close the verse label looks to the original. Look at whether the letters are crisp or smudged.', 'text'],
-  ['b', 'Blocks and banding', '--blk', c => inv(c.block_x), 'Square block edges left by the encoder, measured in this window around the hands (shirt and background behind them included). Not a score of how readable the fingers are; that is Fingers. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
+  ['b', 'Blocks and banding', '--blk', c => c.bb, 'Left: the shirt, with the measured part outlined. Right: the bottom-right corner of the background, all of it measured. Look for square blocks, stripes and steps in what should be smooth. Not a score of the fingers; that is Fingers.', 'hands'],
   ['r', 'Sharpness', '--blr', c => inv(c.blur_x), 'How little the hands are smeared compared with the original. Look at skin texture and the edges of the hand.', 'hands']];
 function why(c) {
   const box = el('div', { class: 'why4' });
@@ -407,9 +411,19 @@ function renderTabs() {
   for (const [k, label, col] of SERIES) { const b = el('button', { class: 'chip ser', 'aria-pressed': S.show[k] }); const sw = el('span', { class: 'sw' }); sw.style.background = `var(${col})`; b.append(sw, label); b.onclick = () => { S.show[k] = !S.show[k]; render(); }; s.append(b); }
   for (const f of [25, 50]) { const b = el('button', { class: 'chip ser', 'aria-pressed': S.show['f' + f] }, `${f} fps`); b.onclick = () => { S.show['f' + f] = !S.show['f' + f]; render(); }; s.append(b); }
 }
-function val(c, k) { return k === 'sign' ? (S.basis === 'pf' ? c.sign_pf : c.sign) : k === 'text' ? (S.basis === 'pf' ? c.text_pf : c.text) : k === 'block' ? inv(c.block_x) : inv(c.blur_x); }
+function val(c, k) { return k === 'sign' ? (S.basis === 'pf' ? c.sign_pf : c.sign) : k === 'text' ? (S.basis === 'pf' ? c.text_pf : c.text) : k === 'block' ? c.bb : inv(c.blur_x); }
+function renderLegend(both) {
+  const lg = $('legend'); lg.innerHTML = '';
+  const key = (draw, text) => { const s = sv('svg', { width: 34, height: 14, viewBox: '0 0 34 14' }); draw(s); const w = el('span'); w.append(s, document.createTextNode(text)); lg.append(w); };
+  for (const [k, label, col] of SERIES) if (S.show[k]) key(s => { s.append(sv('line', { x1: 1, x2: 33, y1: 7, y2: 7, stroke: `var(${col})`, 'stroke-width': k === 'block' || k === 'blur' ? 1.5 : 2.5 })); s.append(sv('circle', { cx: 17, cy: 7, r: k === 'block' || k === 'blur' ? 2.5 : 4, fill: `var(${col})` })); }, label);
+  if (S.show.f50) key(s => { s.append(sv('line', { x1: 1, x2: 33, y1: 7, y2: 7, stroke: 'var(--ink)', 'stroke-width': 2 })); s.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--ink)' })); }, '50 fps: solid line, filled dot');
+  if (S.show.f25) key(s => { s.append(sv('line', { x1: 1, x2: 33, y1: 7, y2: 7, stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); s.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 2 })); }, '25 fps: dashed line, hollow dot');
+  key(s => { s.append(sv('circle', { cx: 17, cy: 7, r: 6, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5 })); s.append(sv('line', { x1: 17, x2: 17, y1: 0, y2: 14, stroke: 'var(--accent)', 'stroke-width': 1.5, 'stroke-dasharray': '2 3' })); }, 'Winner at this bitrate');
+  key(s => { s.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--ink)', opacity: .25 })); }, 'Faded: below one of your thresholds');
+  const w = el('span'); w.textContent = `Every line is a score from 0 to 100: top is best, bottom is worst. Showing: ${DATA.clips[S.clip].name}, ${S.lane}k lane`; w.style.whiteSpace = 'normal'; lg.append(w);
+}
 function renderChart() {
-  const lane = laneOf(S.lane), svg = $('chart'); svg.innerHTML = '';
+  const lane = laneOf(S.lane), svg = $('chart'); svg.innerHTML = ''; renderLegend();
   const W = Math.max(300, svg.clientWidth || svg.parentElement.clientWidth - 28), H = W < 520 ? 290 : 340, L = 28, R = 12, T = 10, B = 34;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
   const sizes = [...new Set(lane.cells.map(c => c.h))].sort((a, b) => a - b);
@@ -448,7 +462,7 @@ function renderTable() {
   for (const c of rows) {
     const f = fails(c), tr = el('tr', { class: (f.length ? 'out' : '') + (c === win ? ' win' : ''), tabindex: 0 });
     const first = el('td', {}, name(c)); if (f.length) { const w = el('span', { class: 'why' }, f.join(', ')); first.append(w); }
-    tr.append(first, el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, inv(c.block_x).toFixed(0)), el('td', {}, inv(c.blur_x).toFixed(0)), el('td', {}, Math.round(c.got)));
+    tr.append(first, el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, c.bb.toFixed(0)), el('td', {}, c.psnr_s.toFixed(1)), el('td', {}, c.psnr_b.toFixed(1)), el('td', {}, inv(c.blur_x).toFixed(0)), el('td', {}, Math.round(c.got)));
     tr.onclick = () => load(c); tr.onkeydown = e => { if (e.key === 'Enter') load(c); };
     tb.append(tr);
   }
@@ -469,7 +483,7 @@ function renderDock(showVideos) {
     if (!box) { box = el('div', { 'data-box': s }); const v = el('video', { 'data-slot': s, playsinline: '', controls: '' }); v.muted = true; v.loop = true; v.preload = 'auto'; box.append(v, el('div', { class: 'nums' })); s === 'A' ? host.prepend(box) : host.append(box); }
     const v = box.querySelector('video'), c = S[s];
     if (v.dataset.src !== c.sample) { v.dataset.src = c.sample; v.src = c.sample; }
-    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocks and banding ${inv(c.block_x).toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
+    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocks and banding ${c.bb.toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
   }
 }
 $('slotA').onclick = () => { S.slot = 'A'; renderDock(); }; $('slotB').onclick = () => { S.slot = 'B'; renderDock(); };

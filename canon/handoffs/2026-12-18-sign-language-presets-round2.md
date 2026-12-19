@@ -272,6 +272,45 @@ The user asked for the rename on a call (relayed; his reason: the score measures
 
 Open point for the name: the score is FFmpeg blockdetect on the window around the hands, so today it measures block edges there, not banding and not the shirt or background specifically. Whether to move the measured area to shirt and background is the user's call.
 
+### 2026-12-19, evening: blocks and banding rescored on shirt and bottom-right; 64k and 96k lanes; legend
+
+Klappy's words that drove this round: "User doesn't notice it in the hands... it's changing the banding on the background or on the shirt." "So yeah, let's do the shirt. In the bottom right. The bottom right is kind of like this gradient on the screen... on the 128, bit, if you look at the highest resolutions, it looks absolutely terrible in that banding." "Well, let's go half of the 128. Let's go to an extreme." "we need to take a look at the in between of 96." "Let's not worry about the extra frame rates" (for the two new lanes). "We just need to make sure every chart or plotted chart has a legend." "make everything 0 to 1 or 0 to 100 and make 1 or 100 good."
+
+What changed:
+
+- **Blocks and banding is now a full-reference measure of two patches**, every frame of the scored 30 s, against the unencoded original at view size: the shirt (x 0.42 to 0.58, y 0.82 to 1) and the bottom-right background (x 0.8 to 1, y 0.6 to 1). Score = luma PSNR of the two patches' mean error, mapped 0 at 25 dB to 100 at 50 dB, higher is better. Script: `lane-flat.py`. Raw shirt and bottom-right dB are shown in the table. Whole-frame PSNR and CAMBI are stored in the lanes files but not scored (CAMBI reads under 0.6 everywhere and does not separate these encodes). The old hands-window blockdetect ratio stays in the data as `block_x`.
+- **Why not blockdetect on the background:** it swings from 3 to over 3000 on a flat area. Unusable.
+- **A flaw caught before it reached the page:** Daniel 1's shirt read a flat 28 dB at every size and bitrate. Cause: the Daniel 1 files run half a second past the scored 30 s and do not match the reference there (frames 755 onward read 13 to 16 dB). The measure is now trimmed to the scored 30 s; the same encode reads 44 dB. Cache key bumped to v3 so no v1 or v2 number is used.
+- **64k and 96k lanes** on both clips, 25 fps only, ten sizes 144p to 544p, candidate settings unchanged (`head-to-head-x264-floor.json`). 40 encodes, 0 failed.
+- **Page:** legend under the chart (score colours, 50 fps solid, 25 fps dashed, winner ring, faded = below threshold, and "0 to 100, top is best"); crop tile for blocks and banding now shows the shirt and the bottom-right corner with the measured area outlined; explainer says why the line falls as size grows (same bits over more pixels, so flat areas block up; it is not inverted).
+
+Results with the default rules (fingers at least 65, text at least 50; order fingers, text, blocks and banding, sharpness, motion):
+
+| Bitrate | Daniel 1 | Revelation 7 | Average of both |
+|---|---|---|---|
+| 64k | nothing passes | nothing passes | nothing passes |
+| 96k | nothing passes | nothing passes | nothing passes |
+| 128k | 480p25 | 400p25 | 432p25 |
+| 256k | 544p25 | 544p25 | 544p25 |
+| 512k | 1088p25 | 1088p25 | 1088p25 |
+| 1024k | 1088p25 | 1088p25 | 1088p25 |
+| 2048k | 1264p50 | 1088p50 | 1264p50 |
+| 4096k | 1440p50 | 1440p50 | 1440p50 |
+
+Changes from the old hands-window score: Daniel 1 128k 544p to 480p; Revelation 7 256k 432p to 544p, 1024k 1264p to 1088p, 2048k 1264p50 to 1088p50 (a tie, 93.3 each); Daniel 1 4096k 1264p to 1440p. The two clips now agree at 256k, 512k, 1024k and 4096k. Most runner-up gaps are under one point.
+
+64k against 96k against 128k (average of both clips, best 25 fps sizes):
+
+| Lane | Best fingers | Text at that size | Best balanced size | Fingers / text / blocks and banding there |
+|---|---|---|---|---|
+| 64k | 49 at 240p | 11 | none usable | at 432p: 38 / 53 / 32 |
+| 96k | 62 at 240p to 320p | 11 to 37 | 400p | 60 / 57 / 46 |
+| 128k | 70 at 288p to 400p | 26 to 60 | 432p | 69 / 67 / 51 |
+
+96k misses the fingers bar of 65 by 3 to 5 points and is far closer to 128k than to 64k. 64k is well short on fingers everywhere and x264 overshoots the 64k target at 240p and above. Bottom-right raw dB falls steadily with size in every low lane, as Klappy saw by eye.
+
+Checked on the local copy in a browser: three views, all eight lanes, legend text, table columns, 0 broken images, no console errors, 375 px width with no sideways scroll, a 64k sample plays. Not checked: the hosted page (needs Klappy's sign-in), iPhone Safari.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):

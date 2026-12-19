@@ -110,13 +110,18 @@ def main():
             else:
                 cw, ch, cx, cy = round(W * WF), round(H * HF), round(W * hands[i][1]), round(H * hands[i][2])
                 box = f"crop={cw}:{ch}:{cx}:{cy}"; tag = 'hands'
-                if k == 'b':  # own pixels, nearest neighbour, so block edges are not smoothed away
-                    e_vf = f"crop=iw*{cw / W:.5f}:ih*{ch / H:.5f}:iw*{cx / W:.5f}:ih*{cy / H:.5f},scale={cw * z}:{ch * z}:flags=neighbor"
+                if k == 'b':
+                    # Blocks and banding is scored on the shirt and the bottom-right background (lane-flat.py), so show those:
+                    # left half a shirt window (measured part outlined), right half the bottom-right corner (all of it measured).
+                    ww, wh = round(W * 0.1), round(H * 0.26667); top = round((0.82 - 0.73333) * H) * z
+                    pair = (f"split[a][b];[a]crop={ww}:{wh}:{round(W * 0.45)}:{H - wh},scale=iw*{z}:ih*{z}:flags=neighbor,drawbox=x=0:y={top}:w=iw:h=ih-{top}:color=yellow@0.9:t=2[l];"
+                            f"[b]crop={ww}:{wh}:{W - ww}:{H - wh},scale=iw*{z}:ih*{z}:flags=neighbor,drawbox=color=yellow@0.9:t=2[r];[l][r]hstack")
+                    e_vf = f"scale={W}:{H}:flags=lanczos,{pair}"; box = None; tag = 'flat'
                 else:
                     e_vf = f"scale={W}:{H}:flags=lanczos,{box},scale=iw*{z}:ih*{z}:flags=neighbor"
-            img, src = f'crops/{cid}-{k}.jpg', f'crops/src-{PRE}{H}-{n}-{tag}.jpg'
+            img, src = f"crops/{cid}-{'b2' if k == 'b' else k}.jpg", f'crops/src-{PRE}{H}-{n}-{tag}.jpg'
             grab(enc, n, c['fps'], e_vf, os.path.join(OUT, img))
-            grab(ref, n, REF_FPS, f"{box},scale=iw*{z}:ih*{z}:flags=neighbor", os.path.join(OUT, src))
+            grab(ref, n, REF_FPS, pair if box is None else f"{box},scale=iw*{z}:ih*{z}:flags=neighbor", os.path.join(OUT, src))
             out[k] = dict(img=img, src=src, frame=n, t=round(n / REF_FPS, 1), val=round(vals[i], 2))
         return cid, out
     with ThreadPoolExecutor(int(arg('jobs', '6'))) as ex:
