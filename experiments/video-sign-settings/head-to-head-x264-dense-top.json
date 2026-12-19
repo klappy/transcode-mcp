@@ -1,0 +1,97 @@
+{
+ "about": "Dense round of the x264 lane head-to-head (operator, 2026-12-18: 'we need more transcodes to really see the trend lines'). Candidate settings only. Adds resolution steps between the first round's sizes and one or two steps past each pair's ends; every size is a whole number of 16x16 macroblocks near 16:9 (FFmpeg sets the sample aspect ratio so it displays at 16:9). This file lists only the cells the first round did not already encode; read it together with the matching head-to-head-x264-pair-*.json. The size list is the assistant's choice, not the operator's. Top pair (2048k, 4096k): 912p to 2160p at 50 fps; source and views as the first round.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   3840,
+   2160
+  ],
+  [
+   1920,
+   1080
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 2048,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1792,
+     1008
+    ],
+    [
+     2240,
+     1264
+    ],
+    [
+     3216,
+     1808
+    ]
+   ],
+   "fps": [
+    50
+   ]
+  },
+  {
+   "kbps": 4096,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1792,
+     1008
+    ],
+    [
+     2240,
+     1264
+    ],
+    [
+     3216,
+     1808
+    ]
+   ],
+   "fps": [
+    50
+   ]
+  }
+ ]
+}

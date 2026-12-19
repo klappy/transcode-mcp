@@ -131,6 +131,16 @@ Reading:
 
 **Plot with samples (operator request).** `lane-plot.py` builds an interactive page from `results/2026-12-18-lanes-x264-candidate.json`: one panel per lane, x = resolution, y = VMAF, fingers and text series, solid for 50 fps and dashed for 25 fps, the rule's pick ringed. Each dot plays a sample of that cell's encode; two cells can be loaded side by side. The lanes file holds 30 cells for the candidate settings (8 bottom, 16 middle, 6 top), not 39. Samples are the first 10 s of each exact encode, cut by stream copy with no re-encode (each encode has a single keyframe, at the start, so a copy must start there); 39.1 MB in all. The videos are not in the repository: they are third-party footage and this repository is public, so the page and samples were put in a private artifact of the operator's, and a local copy is at `~/ISLV-YouTube/review/lane-plot-2026-12-18/`. Not verified: playback inside the hosted page (it needs the operator's sign-in), and whether a given phone decodes the 2560×1440 and 3840×2160 samples at 50 fps (H.264 Level 5.1 and 5.2).
 
+**Dense round (operator: "we need more transcodes to really see the trend lines").** Candidate settings only, 72 new cells on top of the first 30, 102 in all. Plans: `head-to-head-x264-dense-{bottom,middle,top}.json`, which list only the new cells. The size list is the assistant's choice: every size a whole number of macroblocks near 16:9.
+
+| Pair | Lanes | Sizes (heights) | Frame rates | New cells |
+| --- | --- | --- | --- | --- |
+| Bottom | 128k, 256k | 192, 240, 288, 320, 368, 400, 432, 480, 544, 608, 720 | 25 and, new, 50 | 36 |
+| Middle | 512k, 1024k | 432, 480, 544, 608, 672, 720, 816, 912, 1008, 1088, 1264 | 50, 25 | 28 |
+| Top | 2048k, 4096k | 912, 1008, 1088, 1264, 1440, 1808, 2160 | 50 | 8 |
+
+50 fps in the bottom pair goes beyond the first round's reading of the operator's design; it is there to show the 50-versus-25 trend, not as a recommendation. Queued behind the control and tuned runs.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
