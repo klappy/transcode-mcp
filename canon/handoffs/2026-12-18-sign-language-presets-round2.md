@@ -199,6 +199,19 @@ Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips
 
 **Zoom in the split view (operator: "I just need a way to zoom and pixel peep during").** The split view now zooms 1× to 16×: wheel or trackpad, two-finger pinch, drag to pan, buttons for 1×, 2×, 4×, 8× and "Hands". Both clips share one zoom and position, the divider is dragged by its handle, and pixels are shown unsmoothed when zoomed (`image-rendering: pixelated`). On the plot page it opens with one clip loaded (zoom only) or two (compare). Checked on desktop and phone-width viewports with wheel, drag and buttons; pinch and iPhone Safari's handling of unsmoothed video are untested.
 
+**Settings comparison, first run complete (90 cells: 30 sizes/rates × candidate, control, tuned extra; 0 failed).** Mean over each lane's cells; fingers / text are VMAF with motion penalty (bottom pair at the 960×544 view, others at 1920×1080).
+
+| Lane | Cells | Control (plain medium) | Candidate (canon) | Tuned extra (not canon) |
+| --- | --- | --- | --- | --- |
+| 128k | 4 | 46.7 / 42.9 | 51.1 / 51.3 | 52.9 / 52.5 |
+| 256k | 4 | 59.2 / 52.2 | 61.3 / 56.9 | 62.2 / 57.2 |
+| 512k | 8 | 60.0 / 48.6 | 64.9 / 56.9 | 66.7 / 58.1 |
+| 1024k | 8 | 72.3 / 56.8 | 74.7 / 60.7 | 75.6 / 61.2 |
+| 2048k | 3 | 90.9 / 89.5 | 93.4 / 94.0 | 94.3 / 94.3 |
+| 4096k | 3 | 97.0 / 93.3 | 97.9 / 95.3 | 98.2 / 95.5 |
+
+Ranking by value: (1) candidate over control is the large step, +1 to +5 fingers and +2 to +8 text in every lane at the same encode time (24.6 s against 24.3 s mean wall per cell at 6 threads); the gain is largest at 128k and 512k and shrinks as bitrate rises. (2) Tuned extra over candidate adds +0.3 to +1.8 fingers and +0.2 to +1.2 text for about 11% more encode time (27.3 s); consistent in sign across all six lanes but small. Rate gate: control missed in 2 cells, candidate in 1 (512k 1088p50), tuned in none. These are means across sizes within a lane, single clip, 30 s; not yet rescored on frames present, blocking or blur.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
