@@ -40,6 +40,7 @@ def main():
             total += os.path.getsize(dst)
             bh = c.get('block_hands'); base = 1.551 if c['h'] <= 544 else 1.551 + (c['h'] - 544) / 536 * 0.123 if c['h'] <= 1080 else 1.674 + (c['h'] - 1080) / 1080 * 0.252
             c['block_x'] = round(bh / base, 3) if bh else None  # hands-area blockdetect relative to the unencoded original at that size
+            c['blur_x'] = round(c['blur_hands'] / (6.583 if lanes[kbps]['view_s'].startswith('960') else 7.557), 3) if c.get('blur_hands') else None  # hands-area blurdetect at view size, relative to the original
             c.update(sample=sample, pick=c is pick, pick_pf=c is pick_pf, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
     page = TEMPLATE.replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))
@@ -55,8 +56,8 @@ TEMPLATE = r'''<!DOCTYPE html>
 <title>Sign-language bitrate lanes: plot with samples</title>
 <meta name="claude:search" content="Interactive plot of H.264 test encodes of a sign-language video across six bitrate lanes. Each panel plots VMAF quality for fingers and on-screen text against resolution, at 50 and 25 frames per second. Tap a dot to play a ten-second sample of that encode, or load two encodes side by side to compare them.">
 <style>
-:root{--bg:#fff;--fg:#1b1c1f;--mut:#63666d;--line:#e3e4e8;--card:#f6f7f9;--fing:#d9541e;--text:#1f6fd0;--pick:#0a7a3d;--blk:#7a3fb5;--sel:#111}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--fg:#eceef1;--mut:#9da2ab;--line:#2c2e33;--card:#1c1e21;--fing:#ff8a5c;--text:#6aa9ff;--pick:#4fd08a;--blk:#c39bf0;--sel:#fff}}
+:root{--bg:#fff;--fg:#1b1c1f;--mut:#63666d;--line:#e3e4e8;--card:#f6f7f9;--fing:#d9541e;--text:#1f6fd0;--pick:#0a7a3d;--blk:#7a3fb5;--blr:#0b8a8a;--sel:#111}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--fg:#eceef1;--mut:#9da2ab;--line:#2c2e33;--card:#1c1e21;--fing:#ff8a5c;--text:#6aa9ff;--pick:#4fd08a;--blk:#c39bf0;--blr:#4fd0d0;--sel:#fff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
@@ -96,6 +97,7 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--fing)"/></svg> Fingers (signer box)</span>
 <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="var(--text)"/></svg> Text (verse label)</span>
 <span><svg width="14" height="14"><path d="M7 2L12 11L2 11Z" fill="var(--blk)"/></svg> Blocking, hands (right axis, × original; higher on the plot is cleaner)</span>
+<span><svg width="14" height="14"><path d="M7 2L12 7L7 12L2 7Z" fill="var(--blr)"/></svg> Blur, hands (same right axis, × original)</span>
 <span><svg width="34" height="14"><line x1="1" x2="33" y1="7" y2="7" stroke="var(--mut)" stroke-width="2"/></svg> 50 fps</span>
 <span><svg width="34" height="14"><line x1="1" x2="33" y1="7" y2="7" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/></svg> 25 fps</span>
 <span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--pick)" stroke-width="2"/></svg> rule's pick</span>
@@ -127,8 +129,8 @@ let mode = 'A', SCORE = 'pf';
 const K = key => SCORE === 'pf' ? key + '_pf' : key, P = c => SCORE === 'pf' ? c.pick_pf : c.pick;
 const cur = { A: null, B: null };
 const label = c => `${c.w}×${c.h} · ${c.fps} fps · ${c.kbps}k`;
-const numbers = c => `Fingers: frames present <b>${c.sign_pf.toFixed(1)}</b>, with motion penalty <b>${c.sign.toFixed(1)}</b>, SSIM ${c.sign_ssim.toFixed(3)} · Text: <b>${c.text_pf.toFixed(1)}</b> / ${c.text.toFixed(1)}, SSIM ${c.text_ssim.toFixed(3)}${c.block_x ? ` · Blocking <b>${c.block_x.toFixed(2)}×</b> original on hands` : ''} · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${P(c) ? ' · rule’s pick' : ''}`;
-const tipText = c => `${label(c)}\nFingers: ${c.sign_pf.toFixed(1)} frames present, ${c.sign.toFixed(1)} with motion penalty\nText: ${c.text_pf.toFixed(1)} / ${c.text.toFixed(1)}${c.block_x ? `\nBlocking: ${c.block_x.toFixed(2)}× original on hands (${c.block_hands.toFixed(2)}; whole frame ${c.block.toFixed(2)})` : ''}\n${c.got} kbps${c.gate ? '' : ', over rate'}${P(c) ? '\nRule’s pick' : ''}`;
+const numbers = c => `Fingers: frames present <b>${c.sign_pf.toFixed(1)}</b>, with motion penalty <b>${c.sign.toFixed(1)}</b>, SSIM ${c.sign_ssim.toFixed(3)} · Text: <b>${c.text_pf.toFixed(1)}</b> / ${c.text.toFixed(1)}, SSIM ${c.text_ssim.toFixed(3)}${c.block_x ? ` · Blocking <b>${c.block_x.toFixed(2)}×</b> original on hands` : ''}${c.blur_x ? ` · Blur <b>${c.blur_x.toFixed(2)}×</b>` : ''} · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${P(c) ? ' · rule’s pick' : ''}`;
+const tipText = c => `${label(c)}\nFingers: ${c.sign_pf.toFixed(1)} frames present, ${c.sign.toFixed(1)} with motion penalty\nText: ${c.text_pf.toFixed(1)} / ${c.text.toFixed(1)}${c.block_x ? `\nBlocking: ${c.block_x.toFixed(2)}× original on hands (${c.block_hands.toFixed(2)}; whole frame ${c.block.toFixed(2)})` : ''}${c.blur_x ? `\nBlur: ${c.blur_x.toFixed(2)}× original on hands (${c.blur_hands.toFixed(2)})` : ''}\n${c.got} kbps${c.gate ? '' : ', over rate'}${P(c) ? '\nRule’s pick' : ''}`;
 
 function panel(lane) {
   const W = 360, H = 250, L = 30, R = 34, T = 8, B = 30;
@@ -151,6 +153,12 @@ function panel(lane) {
     const cs = lane.cells.filter(c => c.fps === fps && c.block_x).sort((a, b) => a.h - b.h);
     if (cs.length > 1) svg.append(el('polyline', { points: cs.map(c => `${x(c.h)},${by(c)}`).join(' '), fill: 'none', stroke: 'var(--blk)', 'stroke-width': 1.5, 'stroke-dasharray': fps === 25 ? '5 4' : '' }));
     for (const c of cs) { const cx = x(c.h), cy = by(c); svg.append(el('path', { d: `M${cx} ${cy - 5}L${cx + 5} ${cy + 4}L${cx - 5} ${cy + 4}Z`, fill: fps === 25 ? 'var(--card)' : 'var(--blk)', stroke: 'var(--blk)', 'stroke-width': 1.5 })); }
+  }
+  const ry = c => y(Math.max(0, Math.min(100, 100 - (c.blur_x - 1) * 100)));
+  for (const fps of [50, 25]) {
+    const cs = lane.cells.filter(c => c.fps === fps && c.blur_x).sort((a, b) => a.h - b.h);
+    if (cs.length > 1) svg.append(el('polyline', { points: cs.map(c => `${x(c.h)},${ry(c)}`).join(' '), fill: 'none', stroke: 'var(--blr)', 'stroke-width': 1.5, 'stroke-dasharray': fps === 25 ? '5 4' : '' }));
+    for (const c of cs) { const cx = x(c.h), cy = ry(c); svg.append(el('path', { d: `M${cx} ${cy - 5}L${cx + 5} ${cy}L${cx} ${cy + 5}L${cx - 5} ${cy}Z`, fill: fps === 25 ? 'var(--card)' : 'var(--blr)', stroke: 'var(--blr)', 'stroke-width': 1.5 })); }
   }
   for (const c of lane.cells) for (const [key, col] of [['sign', 'var(--fing)'], ['text', 'var(--text)']]) {
     const off = lane.cells.some(o => o.h === c.h && o.fps !== c.fps) ? (c.fps === 50 ? -5 : 5) : 0;

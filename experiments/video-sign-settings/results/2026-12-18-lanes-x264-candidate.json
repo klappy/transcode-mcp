@@ -17,7 +17,9 @@
     "text_ssim": 0.8108,
     "wall": 7267,
     "block": 4.656,
-    "block_hands": 2.096
+    "block_hands": 2.096,
+    "blur": 6.702,
+    "blur_hands": 7.163
    },
    {
     "w": 576,
@@ -34,7 +36,9 @@
     "text_ssim": 0.8728,
     "wall": 7206,
     "block": 6.316,
-    "block_hands": 2.734
+    "block_hands": 2.734,
+    "blur": 6.949,
+    "blur_hands": 7.522
    },
    {
     "w": 864,
@@ -51,7 +55,9 @@
     "text_ssim": 0.9464,
     "wall": 7303,
     "block": 5.844,
-    "block_hands": 2.688
+    "block_hands": 2.688,
+    "blur": 7.233,
+    "blur_hands": 7.794
    },
    {
     "w": 960,
@@ -68,7 +74,9 @@
     "text_ssim": 0.9727,
     "wall": 7378,
     "block": 4.931,
-    "block_hands": 2.63
+    "block_hands": 2.63,
+    "blur": 7.281,
+    "blur_hands": 7.857
    }
   ]
  },
@@ -90,7 +98,9 @@
     "text_ssim": 0.8115,
     "wall": 7077,
     "block": 2.013,
-    "block_hands": 1.521
+    "block_hands": 1.521,
+    "blur": 6.445,
+    "blur_hands": 6.833
    },
    {
     "w": 576,
@@ -107,7 +117,9 @@
     "text_ssim": 0.8804,
     "wall": 7121,
     "block": 3.283,
-    "block_hands": 1.895
+    "block_hands": 1.895,
+    "blur": 6.559,
+    "blur_hands": 7.022
    },
    {
     "w": 864,
@@ -124,7 +136,9 @@
     "text_ssim": 0.9604,
     "wall": 7225,
     "block": 5.856,
-    "block_hands": 2.507
+    "block_hands": 2.507,
+    "blur": 6.717,
+    "blur_hands": 7.247
    },
    {
     "w": 960,
@@ -141,7 +155,9 @@
     "text_ssim": 0.9862,
     "wall": 7234,
     "block": 5.78,
-    "block_hands": 2.665
+    "block_hands": 2.665,
+    "blur": 6.733,
+    "blur_hands": 7.276
    }
   ]
  },
@@ -163,7 +179,9 @@
     "text_ssim": 0.9106,
     "wall": 25965,
     "block": 5.082,
-    "block_hands": 2.345
+    "block_hands": 2.345,
+    "blur": 7.725,
+    "blur_hands": 8.399
    },
    {
     "w": 960,
@@ -180,7 +198,9 @@
     "text_ssim": 0.9111,
     "wall": 25371,
     "block": 4.228,
-    "block_hands": 2.175
+    "block_hands": 2.175,
+    "blur": 7.541,
+    "blur_hands": 8.135
    },
    {
     "w": 1280,
@@ -197,7 +217,9 @@
     "text_ssim": 0.9496,
     "wall": 26332,
     "block": 4.971,
-    "block_hands": 2.426
+    "block_hands": 2.426,
+    "blur": 8.039,
+    "blur_hands": 8.792
    },
    {
     "w": 1280,
@@ -214,7 +236,9 @@
     "text_ssim": 0.951,
     "wall": 25671,
     "block": 4.187,
-    "block_hands": 2.398
+    "block_hands": 2.398,
+    "blur": 7.754,
+    "blur_hands": 8.45
    },
    {
     "w": 1616,
@@ -231,7 +255,9 @@
     "text_ssim": 0.971,
     "wall": 26695,
     "block": 5.004,
-    "block_hands": 2.56
+    "block_hands": 2.56,
+    "blur": 8.213,
+    "blur_hands": 8.948
    },
    {
     "w": 1616,
@@ -248,7 +274,9 @@
     "text_ssim": 0.9754,
     "wall": 26051,
     "block": 4.7,
-    "block_hands": 2.49
+    "block_hands": 2.49,
+    "blur": 7.89,
+    "blur_hands": 8.585
    },
    {
     "w": 1920,
@@ -265,7 +293,9 @@
     "text_ssim": 0.9855,
     "wall": 27202,
     "block": 5.057,
-    "block_hands": 2.777
+    "block_hands": 2.777,
+    "blur": 8.32,
+    "blur_hands": 9.003
    },
    {
     "w": 1920,
@@ -282,7 +312,9 @@
     "text_ssim": 0.9891,
     "wall": 26539,
     "block": 5.347,
-    "block_hands": 2.759
+    "block_hands": 2.759,
+    "blur": 7.953,
+    "blur_hands": 8.632
    }
   ]
  },
@@ -304,7 +336,9 @@
     "text_ssim": 0.9122,
     "wall": 28288,
     "block": 2.874,
-    "block_hands": 1.699
+    "block_hands": 1.699,
+    "blur": 7.366,
+    "blur_hands": 7.876
    },
    {
     "w": 960,
@@ -321,7 +355,9 @@
     "text_ssim": 0.9116,
     "wall": 25653,
     "block": 2.481,
-    "block_hands": 1.657
+    "block_hands": 1.657,
+    "blur": 7.276,
+    "blur_hands": 7.735
    },
    {
     "w": 1280,
@@ -338,7 +374,9 @@
     "text_ssim": 0.9522,
     "wall": 26502,
     "block": 3.179,
-    "block_hands": 1.958
+    "block_hands": 1.958,
+    "blur": 7.479,
+    "blur_hands": 8.073
    },
    {
     "w": 1280,
@@ -355,7 +393,9 @@
     "text_ssim": 0.9522,
     "wall": 25764,
     "block": 2.786,
-    "block_hands": 1.913
+    "block_hands": 1.913,
+    "blur": 7.366,
+    "blur_hands": 7.9
    },
    {
     "w": 1616,
@@ -372,7 +412,9 @@
     "text_ssim": 0.9755,
     "wall": 26936,
     "block": 3.493,
-    "block_hands": 2.126
+    "block_hands": 2.126,
+    "blur": 7.608,
+    "blur_hands": 8.233
    },
    {
     "w": 1616,
@@ -389,7 +431,9 @@
     "text_ssim": 0.9765,
     "wall": 26031,
     "block": 2.94,
-    "block_hands": 2.029
+    "block_hands": 2.029,
+    "blur": 7.461,
+    "blur_hands": 8.033
    },
    {
     "w": 1920,
@@ -406,7 +450,9 @@
     "text_ssim": 0.9935,
     "wall": 27203,
     "block": 4.079,
-    "block_hands": 2.347
+    "block_hands": 2.347,
+    "blur": 7.661,
+    "blur_hands": 8.306
    },
    {
     "w": 1920,
@@ -423,7 +469,9 @@
     "text_ssim": 0.9944,
     "wall": 26102,
     "block": 3.664,
-    "block_hands": 2.261
+    "block_hands": 2.261,
+    "blur": 7.513,
+    "blur_hands": 8.103
    }
   ]
  },
@@ -445,7 +493,9 @@
     "text_ssim": 0.9953,
     "wall": 27281,
     "block": 3.088,
-    "block_hands": 1.991
+    "block_hands": 1.991,
+    "blur": 7.362,
+    "blur_hands": 7.899
    },
    {
     "w": 2560,
@@ -462,7 +512,9 @@
     "text_ssim": 0.998,
     "wall": 37438,
     "block": 3.093,
-    "block_hands": 2.176
+    "block_hands": 2.176,
+    "blur": 7.393,
+    "blur_hands": 7.928
    },
    {
     "w": 3840,
@@ -479,7 +531,9 @@
     "text_ssim": 0.9984,
     "wall": 54120,
     "block": 4.424,
-    "block_hands": 2.762
+    "block_hands": 2.762,
+    "blur": 7.463,
+    "blur_hands": 7.986
    }
   ]
  },
@@ -501,7 +555,9 @@
     "text_ssim": 0.996,
     "wall": 27846,
     "block": 3.045,
-    "block_hands": 1.916
+    "block_hands": 1.916,
+    "blur": 7.217,
+    "blur_hands": 7.689
    },
    {
     "w": 2560,
@@ -518,7 +574,9 @@
     "text_ssim": 0.9986,
     "wall": 42685,
     "block": 2.325,
-    "block_hands": 1.92
+    "block_hands": 1.92,
+    "blur": 7.233,
+    "blur_hands": 7.714
    },
    {
     "w": 3840,
@@ -535,7 +593,9 @@
     "text_ssim": 0.9993,
     "wall": 68404,
     "block": 4.032,
-    "block_hands": 2.666
+    "block_hands": 2.666,
+    "blur": 7.278,
+    "blur_hands": 7.73
    }
   ]
  }

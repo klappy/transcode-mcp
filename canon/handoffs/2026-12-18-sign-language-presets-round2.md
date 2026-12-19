@@ -169,6 +169,19 @@ Only 1024k changes, from 50 to 25 fps. Caution: frames-present scoring can never
 
 Reading: blocking rises with size at a fixed bitrate and falls with bitrate, and 25 fps is slightly cleaner than 50 fps at every size; the measure is orderly, not noisy, on these 30 cells. The rule's picks at 128k, 256k and 512k are among the blockiest cells of their lanes, because the rule favours the size that keeps the label readable. Picks not changed: blocking is not yet part of the rule (operator's decision). Limits: measured at encode size, so it does not see how blocks look after upscaling to the screen; x264's deblocking filter was left at its default. For the dense round, run `lane-block.py` after `lane-report.py`.
 
+**Blur as a fourth line (operator: "the lower resolution ones don't seem to have as much of the macro blocking... They're a little fuzzier"; "I need those four numbers plotted").** `lane-block.py` now also runs FFmpeg `blurdetect` (no reference) after scaling each encode to the lane's viewing size, whole frame and hands area. Baselines on the hands area: 6.58 at the 960×544 view, 7.56 at the 1920×1080 view. Hands blur, × original:
+
+| Lane | Cells (height@fps: ×) |
+| --- | --- |
+| 128k | 240 1.09, 320 1.14, 480 1.18, 544 1.19 |
+| 256k | 240 1.04, 320 1.07, 480 1.10, 544 1.11 |
+| 512k | 544: 1.11/1.08 (50/25), 720: 1.16/1.12, 912: 1.18/1.14, 1088: 1.19/1.14 |
+| 1024k | 544: 1.04/1.02, 720: 1.07/1.05, 912: 1.09/1.06, 1088: 1.10/1.07 |
+| 2048k | 1088 1.05, 1440 1.05, 2160 1.06 |
+| 4096k | all 1.02 |
+
+**Finding: this measure does not see the fuzziness the operator saw.** It ranks the smaller sizes as *sharper* on the hands at every bitrate; it is tracking the smoothing from starved bits, which grows with picture size, not the loss of fine detail from fewer pixels. A second attempt, Sobel edge energy on the hands area relative to the original, gave the same ordering (small sizes at 102 to 109% of the original, 1088p at 95 to 98%), probably because the hands area has little fine detail and the scaler adds edge contrast; that script was not kept. The score that does fall with size is text VMAF on the label. A proper resolution-loss measure for the hands is an open item. Blur is plotted as asked, on the same inverted right axis as blocking. No pick changes. The first chain (candidate, control, tuned; 90 cells) finished at 21:14 EST and its results files are refreshed in `experiments/video-sign-settings/results/`; the dense round is running.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
