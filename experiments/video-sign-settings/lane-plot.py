@@ -29,6 +29,8 @@ def main():
     os.makedirs(os.path.join(out, 'samples'), exist_ok=True)
     lanes = json.load(open(lanes_path))
     data, total = [], 0
+    crops_path = os.path.join(out, 'crops', 'crops.json')
+    crops = json.load(open(crops_path)) if os.path.exists(crops_path) else {}  # written by lane-crops.py
     for kbps in sorted(lanes, key=int):
         cells = sorted(lanes[kbps]['cells'], key=lambda c: (c['h'], c['fps']))
         ok = [c for c in cells if c['gate']] or cells
@@ -51,6 +53,7 @@ def main():
                 parts = dict(f=c['sign_pf'], t=c['text_pf'], b=max(0, 100 - (c['block_x'] - 1) * 100), r=max(0, 100 - (c['blur_x'] - 1) * 100), m=c['sign'])
                 c['comb'] = round(sum(parts[k] * WEIGHTS[k] for k in WEIGHTS) / sum(WEIGHTS.values()), 1)
                 c['surv'] = {n: bool(c['gate'] and c['sign_pf'] >= F and c['text_pf'] >= T and c['block_x'] <= B and c['blur_x'] <= R) for n, (F, T, B, R) in BANDS.items()}
+            c['crops'] = crops.get(f"{c['kbps']}k-{c['w']}x{c['h']}-{c['fps']}fps")
             c.update(sample=sample, pick=c is pick, pick_pf=c is pick_pf, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
     page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))

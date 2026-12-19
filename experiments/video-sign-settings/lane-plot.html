@@ -47,6 +47,22 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 .sl label{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
 .sl output{font-variant-numeric:tabular-nums;font-weight:700}
 .sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ink)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.steps a{color:var(--text)}
+.why4{display:flex;flex-direction:column;gap:12px}
+.m .hd{display:flex;align-items:baseline;gap:8px}
+.m .hd b{font-size:22px;font-variant-numeric:tabular-nums;min-width:34px}
+.m .hd .nm{font-weight:700}
+.m .hd i{width:10px;height:10px;border-radius:50%;align-self:center}
+.m p{font-size:12px;color:var(--mut);margin:2px 0 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair.wide{grid-template-columns:1fr}
+.pair figure{margin:0}
+.tile{position:relative;overflow:hidden;border-radius:6px;background:#000;aspect-ratio:384/288}
+.tile.text{aspect-ratio:480/108}
+.tile img{position:absolute;left:0;width:125%;height:auto;display:block}
+.tile.text img{width:100%}
+.pair figcaption{font-size:11px;color:var(--mut);margin-top:2px}
 #picks{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:640px){#picks{grid-template-columns:1fr 1fr}}
 @media (min-width:980px){#picks{grid-template-columns:1fr 1fr 1fr}}
@@ -102,8 +118,21 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 <p class="mut" id="sub"></p>
 </header>
 
+<section aria-labelledby="h-start">
+<h2 id="h-start">Start here</h2>
+<div class="card">
+<ol class="steps">
+<li><b>Look at the winners.</b> There is one per bitrate, already chosen with starting settings. <a href="#h-picks">Jump to the winners</a>.</li>
+<li><b>Check each number with your eyes.</b> Under every score is a crop of this encode beside the original, so you can see why it got that number.</li>
+<li><b>If a winner looks wrong, change the rules.</b> Reorder the priorities or slide a threshold right to raise the bar. The winners update at once.</li>
+<li><b>Tap “Compare with next”</b> to see a winner against its runner-up in a split view you can zoom.</li>
+<li><b>When you are happy,</b> read me the “Your settings” line and I will record it.</li>
+</ol>
+</div>
+</section>
+
 <section aria-labelledby="h-choices">
-<h2 id="h-choices">1 · Your priorities and thresholds</h2>
+<h2 id="h-choices">The rules: your priorities and thresholds</h2>
 <div class="card stack">
   <div>
     <div class="q">Priorities, most important first</div>
@@ -133,12 +162,12 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </section>
 
 <section aria-labelledby="h-picks">
-<h2 id="h-picks">2 · Winners</h2>
+<h2 id="h-picks">Winners</h2>
 <div id="picks"></div>
 </section>
 
 <section aria-labelledby="h-lane" id="lane-section">
-<h2 id="h-lane">3 · Lane detail</h2>
+<h2 id="h-lane">All encodes in one lane</h2>
 <div class="card stack">
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
@@ -225,6 +254,30 @@ function stat(label, val, color, ok) {
   const d = el('div', { class: 'stat' }); const bar = el('i'); bar.style.background = color; const b = el('b', {}, val); if (!ok) b.style.color = 'var(--warn)';
   d.append(bar, b, el('span', {}, label)); return d;
 }
+const WHY = [
+  ['f', 'Fingers', '--fing', c => c.sign_pf, 'How close the signer looks to the original, 0 to 100. Look at finger edges and the gaps between fingers.', 'hands'],
+  ['t', 'Text', '--text', c => c.text_pf, 'How close the verse label looks to the original. Look at whether the letters are crisp or smudged.', 'text'],
+  ['b', 'Clean hands', '--blk', c => inv(c.block_x), 'How free the hands are of square blocks. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
+  ['r', 'Sharpness', '--blr', c => inv(c.blur_x), 'How little the hands are smeared compared with the original. Look at skin texture and the edges of the hand.', 'hands']];
+function why(c) {
+  const box = el('div', { class: 'why4' });
+  for (const [k, label, col, get, help, kind] of WHY) {
+    const m = el('div', { class: 'm' }), hd = el('div', { class: 'hd' }), dot = el('i'); dot.style.background = `var(${col})`;
+    hd.append(dot, el('b', {}, get(c).toFixed(0)), el('span', { class: 'nm' }, label)); m.append(hd, el('p', {}, help));
+    const cr = c.crops && c.crops[k];
+    if (cr) {
+      const pair = el('div', { class: 'pair' + (kind === 'text' ? ' wide' : '') });
+      [`This encode, ${name(c)}`, 'Original'].forEach((cap, n) => {
+        const f = el('figure'), fr = el('div', { class: 'tile ' + kind }), im = el('img', { src: c.crops.sheet, loading: 'lazy', alt: `${label}: ${cap}` });
+        im.style.top = `${-(WHY.findIndex(w => w[0] === k) * 2 + n) * (kind === 'text' ? 288 / 108 : 1) * 100}%`;
+        fr.append(im); f.append(fr, el('figcaption', {}, cap)); pair.append(f);
+      });
+      m.append(pair, el('p', {}, `A typical frame for this score, ${cr.t.toFixed(1)} s into the clip.`));
+    }
+    box.append(m);
+  }
+  return box;
+}
 function renderPicks() {
   const host = $('picks'); host.innerHTML = '';
   for (const lane of DATA.lanes) {
@@ -233,9 +286,7 @@ function renderPicks() {
     card.append(top);
     if (w) {
       card.append(el('div', { class: 'win' }, name(w)));
-      const st = el('div', { class: 'stats' });
-      st.append(stat('Fingers', w.sign_pf.toFixed(0), 'var(--fing)', true), stat('Text', w.text_pf.toFixed(0), 'var(--text)', true), stat('Clean hands', inv(w.block_x).toFixed(0), 'var(--blk)', true), stat('Sharpness', inv(w.blur_x).toFixed(0), 'var(--blr)', true));
-      card.append(st);
+      card.append(why(w));
       const nx = r[1]; card.append(el('p', { class: 'mut' }, nx ? `Next best: ${name(nx)}, ${(comb(w) - comb(nx)).toFixed(1)} behind${comb(w) - comb(nx) < 1 ? ' (a tie on one clip)' : ''}.` : 'The only cell that passes.'));
       const acts = el('div', { class: 'acts' });
       const p = el('button', { class: 'btn pri' }, 'Play'); p.onclick = () => { S.slot = 'A'; load(w); };
