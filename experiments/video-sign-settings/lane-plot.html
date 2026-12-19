@@ -143,6 +143,11 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </div>
 </section>
 
+<section aria-labelledby="h-clip" id="clip-section" hidden>
+<h2 id="h-clip">Source clip</h2>
+<div class="card stack"><div class="seg" id="seg-clip" role="group" aria-label="Source clip"></div><p class="floorline" id="clipline"></p></div>
+</section>
+
 <section aria-labelledby="h-choices">
 <h2 id="h-choices">The rules: your priorities and thresholds</h2>
 <div class="card stack">
@@ -208,6 +213,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 
 <script>
 const DATA = /*DATA*/;
+DATA.lanes = DATA.clips[0].lanes;
 /*SPLITJS*/
 const $ = id => document.getElementById(id);
 const el = (t, a = {}, txt) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
@@ -216,7 +222,7 @@ const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.
 const FLOORS = { none: [0, 0, 0, 0], lenient: [65, 50, 20, 80], middle: [80, 70, 40, 85], strict: [85, 80, 60, 90] };
 const RANKW = [40, 25, 15, 10, 10];
 const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Clean hands', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
-const S = { ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
+const S = { clip: 0, ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
@@ -331,6 +337,18 @@ function laneBox(lane) {
 }
 const snap = () => ({ thr: [...S.thr], order: [...S.order], ov: JSON.stringify(S.ov), win: Object.fromEntries(DATA.lanes.map(l => [l.kbps, ranked(l)[0] || null])) });
 const changed = () => S.base && (S.base.thr.some((v, i) => v !== S.thr[i]) || S.base.order.some((v, i) => v !== S.order[i]) || S.base.ov !== JSON.stringify(S.ov));
+function renderClip() {
+  if (DATA.clips.length < 2) return; $('clip-section').hidden = false;
+  const sg = $('seg-clip'); sg.innerHTML = '';
+  DATA.clips.forEach((c, i) => { const b = el('button', { 'aria-pressed': i === S.clip }, c.name); b.onclick = () => { S.clip = i; DATA.lanes = c.lanes; S.base = null; S.A = S.B = null; pauseAll(); $('vids').innerHTML = ''; render(); renderDock(false); }; sg.append(b); });
+  const same = DATA.clips[0].lanes.filter(l => { const o = DATA.clips[1].lanes.find(x => x.kbps === l.kbps), a = ranked(l)[0], b = o && ranked(o)[0]; return a && b && a.h === b.h && a.fps === b.fps; }).length;
+  $('clipline').textContent = `The same encodes were made from each clip. With your settings the two clips agree on the winner at ${same} of ${DATA.clips[0].lanes.length} bitrates. Each winner card also names the other clip’s winner.`;
+}
+function otherLine(lane) {
+  if (DATA.clips.length < 2) return null;
+  const parts = DATA.clips.filter((c, i) => i !== S.clip).map(c => { const o = c.lanes.find(x => x.kbps === lane.kbps), w = o && ranked(o)[0]; return `${c.name}: ${w ? name(w) : 'nothing passes'}`; });
+  return el('p', { class: 'mut' }, `Winner on the other clip: ${parts.join('; ')}.`);
+}
 function renderPicks() {
   const host = $('picks'); host.innerHTML = '';
   if (!S.base) S.base = snap();
@@ -347,8 +365,10 @@ function renderPicks() {
     const was = S.base.win[lane.kbps];
     const top = el('div', { class: 'top' }); top.append(el('span', { class: 'lane' }, `${lane.kbps} kbps`), el('span', { class: 'mut' }, `${r.length} of ${lane.cells.length} pass`));
     card.append(top);
+    const ol = otherLine(lane);
     if (w) {
       card.append(el('div', { class: 'win' }, name(w)));
+      if (ol) card.append(ol);
       if (changed()) {
         const d = el('div', { class: 'delta' });
         if (was === w) d.append(el('span', {}, 'Same winner as before your change.'));
@@ -369,6 +389,7 @@ function renderPicks() {
       card.append(acts);
     } else {
       card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'), laneBox(lane));
+      if (ol) card.append(ol);
       if (changed() && was) card.append(el('p', { class: 'mut' }, `Before your change the winner was ${name(was)}.`));
       const best = lane.cells.filter(c => c.gate).sort((a, b) => comb(b) - comb(a))[0];
       card.append(el('p', { class: 'mut' }, `Closest: ${name(best)}, fails on ${fails(best).join(', ')}.`));
@@ -457,13 +478,13 @@ $('play').onclick = () => { const vs = vids(); if (!vs.length) return; $('vids')
 $('restart').onclick = () => vids().forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
 $('split').onclick = () => { if (!S.A && !S.B) { $('slotA').textContent = 'A: tap a dot or a row first'; return; } const a = S.A || S.B, b = S.B || S.A; pauseAll(); openSplit(a.sample, full(a), b.sample, full(b)); };
 
-function render() { renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); }
-$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of one 30-second clip, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode.`;
+function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); }
+$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode.`;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
-  const m = h.match(/^pick-(\d+)k$/), all = DATA.lanes.flatMap(l => l.cells);
+  const m = h.match(/^pick-(\d+)k$/), all = DATA.clips.flatMap(c => c.lanes).flatMap(l => l.cells);
   const c = m ? (laneOf(+m[1]) ? ranked(laneOf(+m[1]))[0] : null) : all.find(c => idOf(c) === h);
-  if (c) { S.lane = c.kbps; render(); S.slot = 'A'; load(c); }
+  if (c) { const ci = DATA.clips.findIndex(k => k.lanes.some(l => l.cells.includes(c))); if (ci !== S.clip) { S.clip = ci; DATA.lanes = DATA.clips[ci].lanes; S.base = null; } S.lane = c.kbps; render(); S.slot = 'A'; load(c); }
 }
 buildControls(); render(); renderDock(); route();
 addEventListener('hashchange', route);

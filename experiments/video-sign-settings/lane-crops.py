@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pixel-peep crops that explain each cell's four scores, each beside the matching crop of the original.
 
-Usage: lane-crops.py --lanes LANES.json --ffmpeg FFMPEG --refs DIR --out PAGE_DIR [--jobs 6] PAIR_DIR...
+Usage: lane-crops.py --lanes LANES.json --ffmpeg FFMPEG --refs DIR --out PAGE_DIR [--jobs 6] [--prefix ID-] PAIR_DIR...
 
 For every cell, per-frame scores are taken on every 10th source frame (150 of the 1500): VMAF of the signer
 box and of the 4x label crop at the lane's view size (frames present), blockdetect of the hands area at the
@@ -16,6 +16,7 @@ import json, os, re, statistics, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 arg = lambda n, d=None: sys.argv[sys.argv.index('--' + n) + 1] if '--' + n in sys.argv else d
 FF, OUT, REFS = arg('ffmpeg'), arg('out'), arg('refs')
+PRE = arg('prefix', '')  # e.g. 'rev7-' for a second clip in the same page folder
 STEP, REF_FPS = 10, 50
 SIGN = 'crop=iw*0.6:ih*0.9:iw*0.2:ih*0.1'
 LABEL = dict(x=0.75, y=0.03, w=0.25, h=0.1)
@@ -74,7 +75,7 @@ def main():
     lanes = json.load(open(arg('lanes')))
     dirs = [d for d in sys.argv[1:] if os.path.isdir(os.path.join(d, 'enc'))]
     cd = os.path.join(OUT, 'crops'); os.makedirs(cd, exist_ok=True)
-    cache_f = os.path.join(cd, 'per-frame.json'); cache = json.load(open(cache_f)) if os.path.exists(cache_f) else {}
+    cache_f = os.path.join(cd, f'per-frame{PRE and "-" + PRE.strip("-")}.json'); cache = json.load(open(cache_f)) if os.path.exists(cache_f) else {}
     if 'hands' not in cache:
         cache['hands'] = hand_windows(os.path.join(REFS, 'u50_1080.mkv')); json.dump(cache, open(cache_f, 'w'))
     hands = cache['hands']
@@ -84,7 +85,7 @@ def main():
         for c in lane['cells']:
             name = f"x264-candidate_{c['w']}x{c['h']}@{c['fps']}fps@{c['kbps']}k.mp4"
             enc = next(p for p in (os.path.join(d, 'enc', name) for d in dirs) if os.path.exists(p))
-            cells.append((f"{c['kbps']}k-{c['w']}x{c['h']}-{c['fps']}fps", enc, view, c))
+            cells.append((PRE + f"{c['kbps']}k-{c['w']}x{c['h']}-{c['fps']}fps", enc, view, c))
 
     def score(job):
         cid, enc, view, c = job
@@ -113,7 +114,7 @@ def main():
                     e_vf = f"crop=iw*{cw / W:.5f}:ih*{ch / H:.5f}:iw*{cx / W:.5f}:ih*{cy / H:.5f},scale={cw * z}:{ch * z}:flags=neighbor"
                 else:
                     e_vf = f"scale={W}:{H}:flags=lanczos,{box},scale=iw*{z}:ih*{z}:flags=neighbor"
-            img, src = f'crops/{cid}-{k}.jpg', f'crops/src-{H}-{n}-{tag}.jpg'
+            img, src = f'crops/{cid}-{k}.jpg', f'crops/src-{PRE}{H}-{n}-{tag}.jpg'
             grab(enc, n, c['fps'], e_vf, os.path.join(OUT, img))
             grab(ref, n, REF_FPS, f"{box},scale=iw*{z}:ih*{z}:flags=neighbor", os.path.join(OUT, src))
             out[k] = dict(img=img, src=src, frame=n, t=round(n / REF_FPS, 1), val=round(vals[i], 2))
@@ -129,9 +130,9 @@ def main():
         out['sheet'] = f'crops/sheet-{cid}.jpg'
     with ThreadPoolExecutor(int(arg('jobs', '6'))) as ex:
         list(ex.map(sheet, res.items()))
-    json.dump(res, open(os.path.join(cd, 'crops.json'), 'w'), indent=1)
-    size = sum(os.path.getsize(os.path.join(cd, f)) for f in os.listdir(cd) if f.startswith('sheet-'))
-    print(f'{len(res)} cells, {sum(1 for f in os.listdir(cd) if f.startswith("sheet-"))} sheets, {size / 1e6:.1f} MB')
+    json.dump(res, open(os.path.join(cd, f'crops{PRE and "-" + PRE.strip("-")}.json'), 'w'), indent=1)
+    size = sum(os.path.getsize(os.path.join(cd, f)) for f in os.listdir(cd) if f.startswith('sheet-' + PRE))
+    print(f'{len(res)} cells, {sum(1 for f in os.listdir(cd) if f.startswith("sheet-" + PRE))} sheets, {size / 1e6:.1f} MB')
 
 
 main()
