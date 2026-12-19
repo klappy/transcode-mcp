@@ -80,6 +80,7 @@ p{margin:6px 0}.mut{color:var(--mut);font-size:13px}
 button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;display:none;z-index:5;max-width:240px;line-height:1.35}
+.picks{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;margin:0 0 12px}.picks a{color:var(--pick);border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;text-decoration:none;font-weight:600}
 .empty{color:var(--mut);font-size:13px;padding:4px}
 </style>
 </head>
@@ -94,6 +95,7 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <span><svg width="34" height="14"><line x1="1" x2="33" y1="7" y2="7" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/></svg> 25 fps</span>
 <span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--pick)" stroke-width="2"/></svg> rule's pick</span>
 </div>
+<p id="picks" class="picks"></p>
 <div class="grid" id="grid"></div>
 <section id="player" aria-label="Sample player">
 <div class="bar">
@@ -173,6 +175,16 @@ $('clearB').onclick = () => { cur.B = null; $('slotB').hidden = true; $('slotB')
 function setMode(m) { mode = m; $('modeA').setAttribute('aria-pressed', m === 'A'); $('modeB').setAttribute('aria-pressed', m === 'B'); $('slotA').classList.toggle('active', m === 'A'); $('slotB').classList.toggle('active', m === 'B'); }
 $('modeA').onclick = () => setMode('A'); $('modeB').onclick = () => setMode('B');
 for (const lane of DATA.lanes) $('grid').append(panel(lane));
+// Views by hash: #pick-512k opens that lane's pick; #512k-1616x912-50fps opens one cell.
+const all = DATA.lanes.flatMap(l => l.cells), idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
+const picks = $('picks'); picks.append('Rule’s pick per lane:');
+for (const l of DATA.lanes) { const c = l.cells.find(c => c.pick), a = document.createElement('a'); a.href = `#pick-${l.kbps}k`; a.textContent = `${l.kbps}k: ${c.h}p @ ${c.fps}`; picks.append(a); }
+function route() {
+  const h = location.hash.slice(1), m = /^pick-(\d+)k$/.exec(h);
+  const c = m ? DATA.lanes.find(l => l.kbps === +m[1])?.cells.find(c => c.pick) : all.find(c => idOf(c) === h);
+  if (c && cur.A !== c) { setMode('A'); load(c); $('player').scrollIntoView({ block: 'end' }); }
+}
+addEventListener('hashchange', route); route();
 </script>
 </body>
 </html>
