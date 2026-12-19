@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sign-language bitrate lanes</title>
-<meta name="claude:search" content="Decision page for sign-language video encodes. Choose quality floors and whether the verse label or blocking matters more, see the winning picture size and frame rate at each bitrate from 128k to 4096k, inspect each lane's chart of fingers, text, blocking and blur scores, and compare any two encodes in a split view with zoom.">
+<meta name="claude:search" content="Decision page for sign-language video encodes. Choose quality floors and whether the verse label or blocking matters more, see the winning picture size and frame rate at each bitrate from 128k to 4096k, inspect each lane's chart of fingers, text, clean-hands and sharpness scores, and compare any two encodes in a split view with zoom.">
 <style>
 /* Layout idea: one phone-width column that reads top to bottom as the decision: choices, picks, lane detail; the player docks at the bottom. */
 :root{
@@ -111,7 +111,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
     <p class="floorline" id="weightline" style="margin-top:6px"></p>
   </div>
   <div>
-    <div class="q">Thresholds: drop any encode that misses one</div>
+    <div class="q">Thresholds: slide right to raise the bar</div>
     <div class="seg" id="seg-floor" role="group" aria-label="Threshold presets"></div>
     <div id="sliders" class="stack" style="gap:10px;margin-top:10px"></div>
   </div>
@@ -143,8 +143,8 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
   <svg id="chart" role="img" aria-label="Scores by picture size"></svg>
-  <p class="mut">Left axis: fingers and text, 0 to 100. Right axis: blocking and blur as a multiple of the original; higher on the chart is cleaner. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
-  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocking</th><th>Blur</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
+  <p class="mut">All four lines are scores from 0 to 100; higher is better. Clean hands is 100 when the hands are as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
+  <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Clean hands</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 </main>
@@ -169,10 +169,11 @@ const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
 const el = (t, a = {}, txt) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-const FLOORS = { none: [0, 0, 2.0, 1.30], lenient: [65, 50, 1.8, 1.20], middle: [80, 70, 1.6, 1.15], strict: [85, 80, 1.4, 1.10] };
+// All four thresholds are higher-is-better scores, 0 to 100. Clean hands = 100 - (blocking x original - 1) * 100; sharpness likewise from blur.
+const FLOORS = { none: [0, 0, 0, 0], lenient: [65, 50, 20, 80], middle: [80, 70, 40, 85], strict: [85, 80, 60, 90] };
 const RANKW = [40, 25, 15, 10, 10];
-const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Blocking', '--blk'], r: ['Blur', '--blr'], m: ['Motion', '--mut'] };
-const S = { order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 1.8, 1.20], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
+const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Clean hands', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
+const S = { order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
@@ -181,14 +182,14 @@ const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: inv(c.block_x), r
 function fails(c) {
   const r = []; if (!c.gate) r.push('over bitrate');
   const f = S.thr;
-  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (c.block_x > f[2]) r.push('blocking'); if (c.blur_x > f[3]) r.push('blur');
+  if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (inv(c.block_x) < f[2]) r.push('clean hands'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
   return r;
 }
 const ranked = lane => lane.cells.filter(c => !fails(c).length).sort((a, b) => comb(b) - comb(a));
 const laneOf = k => DATA.lanes.find(l => l.kbps === k);
 
 const presetOf = () => Object.keys(FLOORS).find(k => FLOORS[k].every((v, i) => Math.abs(v - S.thr[i]) < 1e-9));
-const SL = [['Fingers at least', '--fing', 0, 100, 1, v => v.toFixed(0), 0], ['Text at least', '--text', 0, 100, 1, v => v.toFixed(0), 0], ['Blocking at most', '--blk', 1, 2, 0.05, v => v >= 2 ? 'off' : v.toFixed(2) + '×'], ['Blur at most', '--blr', 1, 1.3, 0.01, v => v >= 1.3 ? 'off' : v.toFixed(2) + '×']];
+const SL = [['Fingers at least', '--fing', 0, 100, 1, v => v.toFixed(0), 0], ['Text at least', '--text', 0, 100, 1, v => v.toFixed(0), 0], ['Clean hands at least', '--blk', 0, 100, 1, v => v.toFixed(0)], ['Sharpness at least', '--blr', 0, 100, 1, v => v.toFixed(0)]];
 function buildControls() {
   const host = $('sliders');
   SL.forEach(([label, col, min, max, step, fmt], i) => {
@@ -214,10 +215,10 @@ function renderChoices() {
   $('weightline').textContent = 'The winner in each lane is the passing encode with the best weighted average. Weights go by position: 40, 25, 15, 10, 10.';
   SL.forEach((x, i) => { $('thr' + i).value = S.thr[i]; $('thr' + i + 'o').textContent = x[5](S.thr[i]); });
   const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k);
-  $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, blocking ≤ ${SL[2][5](S.thr[2])}, blur ≤ ${SL[3][5](S.thr[3])}.`;
+  $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}.`;
   $('basis-pf').setAttribute('aria-pressed', S.basis === 'pf'); $('basis-mo').setAttribute('aria-pressed', S.basis === 'mo');
 }
-function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, blocking ≤ ${SL[2][5](S.thr[2])}, blur ≤ ${SL[3][5](S.thr[3])}.`; renderPicks(); renderChart(); renderTable(); }
+function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}.`; renderPicks(); renderChart(); renderTable(); }
 $('basis-pf').onclick = () => { S.basis = 'pf'; render(); }; $('basis-mo').onclick = () => { S.basis = 'mo'; render(); };
 
 function stat(label, val, color, ok) {
@@ -233,7 +234,7 @@ function renderPicks() {
     if (w) {
       card.append(el('div', { class: 'win' }, name(w)));
       const st = el('div', { class: 'stats' });
-      st.append(stat('Fingers', w.sign_pf.toFixed(0), 'var(--fing)', true), stat('Text', w.text_pf.toFixed(0), 'var(--text)', true), stat('Blocking', w.block_x.toFixed(2) + '×', 'var(--blk)', true), stat('Blur', w.blur_x.toFixed(2) + '×', 'var(--blr)', true));
+      st.append(stat('Fingers', w.sign_pf.toFixed(0), 'var(--fing)', true), stat('Text', w.text_pf.toFixed(0), 'var(--text)', true), stat('Clean hands', inv(w.block_x).toFixed(0), 'var(--blk)', true), stat('Sharpness', inv(w.blur_x).toFixed(0), 'var(--blr)', true));
       card.append(st);
       const nx = r[1]; card.append(el('p', { class: 'mut' }, nx ? `Next best: ${name(nx)}, ${(comb(w) - comb(nx)).toFixed(1)} behind${comb(w) - comb(nx) < 1 ? ' (a tie on one clip)' : ''}.` : 'The only cell that passes.'));
       const acts = el('div', { class: 'acts' });
@@ -252,7 +253,7 @@ function renderPicks() {
   }
 }
 
-const SERIES = [['sign', 'Fingers', '--fing'], ['text', 'Text', '--text'], ['block', 'Blocking', '--blk'], ['blur', 'Blur', '--blr']];
+const SERIES = [['sign', 'Fingers', '--fing'], ['text', 'Text', '--text'], ['block', 'Clean hands', '--blk'], ['blur', 'Sharpness', '--blr']];
 function renderTabs() {
   const t = $('lane-tabs'); t.innerHTML = '';
   for (const l of DATA.lanes) { const b = el('button', { class: 'chip', 'aria-pressed': l.kbps === S.lane }, `${l.kbps}k`); b.onclick = () => { S.lane = l.kbps; render(); }; t.append(b); }
@@ -263,12 +264,11 @@ function renderTabs() {
 function val(c, k) { return k === 'sign' ? (S.basis === 'pf' ? c.sign_pf : c.sign) : k === 'text' ? (S.basis === 'pf' ? c.text_pf : c.text) : k === 'block' ? inv(c.block_x) : inv(c.blur_x); }
 function renderChart() {
   const lane = laneOf(S.lane), svg = $('chart'); svg.innerHTML = '';
-  const W = Math.max(300, svg.clientWidth || svg.parentElement.clientWidth - 28), H = W < 520 ? 290 : 340, L = 28, R = 34, T = 10, B = 34;
+  const W = Math.max(300, svg.clientWidth || svg.parentElement.clientWidth - 28), H = W < 520 ? 290 : 340, L = 28, R = 12, T = 10, B = 34;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
   const sizes = [...new Set(lane.cells.map(c => c.h))].sort((a, b) => a - b);
   const x = h => L + (W - L - R) * (sizes.length === 1 ? 0.5 : sizes.indexOf(h) / (sizes.length - 1)), y = v => T + (H - T - B) * (1 - v / 100);
   for (const v of [0, 25, 50, 75, 100]) { svg.append(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--line)' }), sv('text', { x: L - 5, y: y(v) + 4, 'text-anchor': 'end' }, v)); }
-  for (const [v, t] of [[100, '1.0×'], [50, '1.5×'], [0, '2.0×']]) { const tx = sv('text', { x: W - R + 5, y: y(v) + 4 }, t); tx.style.fill = 'var(--blk)'; svg.append(tx); }
   const win = ranked(lane)[0], gap = sizes.length > 1 ? (W - L - R) / (sizes.length - 1) : W, step = Math.ceil(40 / gap);
   sizes.forEach((h, i) => { const isWin = win && win.h === h; if (i % step && !isWin && i !== sizes.length - 1) return; if (!isWin && win && Math.abs(sizes.indexOf(win.h) - i) < step && i % step === 0 && i !== sizes.indexOf(win.h)) return; const t = sv('text', { x: x(h), y: H - 12, 'text-anchor': 'middle' }, `${h}p`); if (isWin) { t.style.fill = 'var(--accent)'; t.style.fontWeight = 700; } svg.append(t); });
   if (win) svg.append(sv('line', { x1: x(win.h), x2: x(win.h), y1: T, y2: H - B, stroke: 'var(--accent)', 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }));
@@ -302,7 +302,7 @@ function renderTable() {
   for (const c of rows) {
     const f = fails(c), tr = el('tr', { class: (f.length ? 'out' : '') + (c === win ? ' win' : ''), tabindex: 0 });
     const first = el('td', {}, name(c)); if (f.length) { const w = el('span', { class: 'why' }, f.join(', ')); first.append(w); }
-    tr.append(first, el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, c.block_x.toFixed(2) + '×'), el('td', {}, c.blur_x.toFixed(2) + '×'), el('td', {}, Math.round(c.got)));
+    tr.append(first, el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, inv(c.block_x).toFixed(0)), el('td', {}, inv(c.blur_x).toFixed(0)), el('td', {}, Math.round(c.got)));
     tr.onclick = () => load(c); tr.onkeydown = e => { if (e.key === 'Enter') load(c); };
     tb.append(tr);
   }
@@ -323,7 +323,7 @@ function renderDock(showVideos) {
     if (!box) { box = el('div', { 'data-box': s }); const v = el('video', { 'data-slot': s, playsinline: '', controls: '' }); v.muted = true; v.loop = true; v.preload = 'auto'; box.append(v, el('div', { class: 'nums' })); s === 'A' ? host.prepend(box) : host.append(box); }
     const v = box.querySelector('video'), c = S[s];
     if (v.dataset.src !== c.sample) { v.dataset.src = c.sample; v.src = c.sample; }
-    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocking ${c.block_x.toFixed(2)}× · blur ${c.blur_x.toFixed(2)}× · ${(c.bytes / 1e6).toFixed(1)} MB`;
+    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · clean hands ${inv(c.block_x).toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
   }
 }
 $('slotA').onclick = () => { S.slot = 'A'; renderDock(); }; $('slotB').onclick = () => { S.slot = 'B'; renderDock(); };
