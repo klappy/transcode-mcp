@@ -77,7 +77,7 @@ Plans: `experiments/video-sign-settings/head-to-head-x264-pair-bottom.json`, `-p
 - **Queued for later (operator): low-bandwidth colour tricks.** At the bottom lanes, spend much less on colour and see whether fingers and text get clearer: stronger chroma-qp-offset than 6, and less chroma detail. Colour is reduced, never removed: no grayscale. Not part of the current run.
 - **Level.** 3840×2160 at 50 fps needs H.264 Level 5.2, added to the policy for this cell; not every phone decodes it.
 
-**Bottom pair, candidate settings, viewed at 960×544** (30 s, 25 fps, all within the rate gate; `results/2026-12-18-lanes-bottom-x264-candidate.json`, report built by `lane-report.py`). "Per-frame" is VMAF on the frames the encode has; the plain score frame-doubles against the 50 fps reference and so charges for dropped motion.
+**Bottom pair, candidate settings, viewed at 960×544** (30 s, 25 fps, all within the rate gate; `results/2026-12-18-lanes-x264-candidate.json`, report built by `lane-report.py`). "Per-frame" is VMAF on the frames the encode has; the plain score frame-doubles against the 50 fps reference and so charges for dropped motion.
 
 | Lane | Size | Fingers VMAF | per-frame | SSIM | Text VMAF | SSIM |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -93,6 +93,41 @@ Plans: `experiments/video-sign-settings/head-to-head-x264-pair-bottom.json`, `-p
 Reading: the size barely moves the fingers score within a lane (about 3 points), but it decides the text: the label is unreadable at 240p and 320p and readable from 480p. Provisional picks by rule (best fingers among cells within 5 points of the best text): 864×480 at 128k, 960×544 at 256k. At 128k the stills show smeared fingers in fast motion at every size; that lane may not meet the fingers priority at all. To be confirmed by eye.
 
 First middle-pair rows show the frame-doubled score costing 25 fps about 20 points against 50 fps at the same size and bitrate (960×544 at 512k: 75.6 at 50 fps, 55.7 at 25 fps), so the 50-versus-25 choice must be read with the per-frame score and by eye, not from the plain score alone.
+
+**Middle and top pairs, candidate settings, viewed at 1920×1080.** Fingers and text are VMAF; "per-frame" as above.
+
+| Lane | Size, fps | Fingers | per-frame | Text | Note |
+| --- | --- | --- | --- | --- | --- |
+| 512k | 960×544, 50 | 75.6 | 75.6 | 20.2 | |
+| 512k | 960×544, 25 | 55.7 | 83.0 | 20.9 | |
+| 512k | 1280×720, 50 | 76.0 | 76.0 | 50.6 | |
+| 512k | 1280×720, 25 | 56.9 | 84.4 | 53.5 | |
+| 512k | 1616×912, 50 | 73.6 | 73.6 | 68.4 | |
+| 512k | 1616×912, 25 | 56.6 | 83.7 | 74.4 | |
+| 512k | 1920×1088, 50 | 69.8 | 69.8 | 80.6 | 538.8 kbps, outside the rate gate |
+| 512k | 1920×1088, 25 | 55.3 | 81.6 | 86.6 | rule pick |
+| 1024k | 960×544, 50 | 85.5 | 85.5 | 21.3 | |
+| 1024k | 960×544, 25 | 60.3 | 90.9 | 21.4 | |
+| 1024k | 1280×720, 50 | 87.9 | 87.9 | 54.7 | |
+| 1024k | 1280×720, 25 | 62.3 | 93.6 | 54.9 | |
+| 1024k | 1616×912, 50 | 88.2 | 88.2 | 75.7 | |
+| 1024k | 1616×912, 25 | 63.0 | 94.4 | 77.3 | |
+| 1024k | 1920×1088, 50 | 87.3 | 87.3 | 89.0 | rule pick |
+| 1024k | 1920×1088, 25 | 62.8 | 94.1 | 91.4 | |
+| 2048k | 1920×1088, 50 | 95.1 | | 92.3 | rule pick |
+| 2048k | 2560×1440, 50 | 94.4 | | 94.7 | |
+| 2048k | 3840×2160, 50 | 90.8 | | 95.0 | |
+| 4096k | 1920×1088, 50 | 98.3 | | 93.4 | rule pick |
+| 4096k | 2560×1440, 50 | 98.2 | | 95.9 | |
+| 4096k | 3840×2160, 50 | 97.3 | | 96.7 | |
+
+Reading:
+
+- The text score depends on the viewing size. A 960×544 encode's label scores 90 on a 960×544 view and 20 on a 1920×1080 view. Lane picks are therefore tied to the screen assumed; the bottom pair was read at 960×544, the others at 1920×1080.
+- At 1024k and above, 1920×1088 at 50 fps holds fingers and text together; larger sizes add a little text and cost a little on fingers at a 1080p view. On a 3840×2160 view the order changes: text from a 1088p encode scores 39, from 2160p 92 to 95, with fingers within 4 points.
+- 512k is the contested lane. 50 fps keeps motion but text is only readable at sizes where fingers drop to 70 to 74; 25 fps has sharper frames (per-frame 82 to 84) and better text, at the cost of motion. The rule picks 1920×1088 at 25 fps on text alone; that conflicts with the operator's smoothness concern and needs eyes.
+- Half rate: per-frame fingers scores are 6 to 8 points above 50 fps at the same size and bitrate; frame-doubled scores are about 20 to 25 below.
+- 3840×2160 at 50 fps (Level 5.2) encoded and decoded; encode wall time 54 to 68 s for 30 s at the 6-core cap, against 27 s for 1088p.
 
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
