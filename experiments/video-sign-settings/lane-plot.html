@@ -63,6 +63,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 .tile img{position:absolute;left:0;width:125%;height:auto;display:block}
 .tile.text img{width:100%}
 .pair figcaption{font-size:11px;color:var(--mut);margin-top:2px}
+.lanebox{display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:13px}
+.ovline{padding:8px;border-radius:8px;background:var(--warn-bg);color:var(--ink)}
+.lanebox details{background:var(--bg);border-radius:8px;padding:2px 10px}
+.lanebox .sl{margin:6px 0}
 .beat{font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:0 0 8px;padding:8px;background:var(--bg);border-radius:8px}
 .basebar{position:sticky;top:0;z-index:4;margin-bottom:10px;border-color:var(--ink);display:flex;flex-direction:column;gap:8px}
 .basebar[hidden]{display:none}
@@ -132,7 +136,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 <ol class="steps">
 <li><b>Look at the winners.</b> There is one per bitrate, already chosen with starting settings. <a href="#h-picks">Jump to the winners</a>.</li>
 <li><b>Check each number with your eyes.</b> Under every score is a crop of this encode beside the original, so you can see why it got that number.</li>
-<li><b>If a number is not good enough, raise its bar.</b> Each score says how many encodes beat it and has a button to raise that bar. The cards then show what the new winner gained and lost, with an Undo.</li>
+<li><b>If a number is not good enough, raise its bar.</b> Each score says how many encodes beat it and has a button to raise that bar for that bitrate only. The card then shows what the new winner gained and lost, with an Undo. The sliders in “The rules” set the general thresholds for every bitrate.</li>
 <li><b>Tap “Compare with next”</b> to see a winner against its runner-up in a split view you can zoom.</li>
 <li><b>When you are happy,</b> read me the “Your settings” line and I will record it.</li>
 </ol>
@@ -153,6 +157,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
     <div id="sliders" class="stack" style="gap:10px;margin-top:10px"></div>
   </div>
   <p class="floorline" id="summary"></p>
+  <button class="btn" id="resetall" hidden>Remove all single-bitrate thresholds</button>
   <details>
     <summary>More options</summary>
     <div class="stack" style="margin-top:6px">
@@ -211,15 +216,20 @@ const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.
 const FLOORS = { none: [0, 0, 0, 0], lenient: [65, 50, 20, 80], middle: [80, 70, 40, 85], strict: [85, 80, 60, 90] };
 const RANKW = [40, 25, 15, 10, 10];
 const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Clean hands', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
-const S = { order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
+const S = { ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
 const inv = x => Math.max(0, Math.min(100, 100 - (x - 1) * 100));
 const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: inv(c.block_x), r: inv(c.blur_x), m: c.sign }; return S.order.reduce((s, k, i) => s + v[k] * RANKW[i], 0) / 100; };
+const thrFor = k => S.thr.map((v, i) => (S.ov[k] && S.ov[k][i] != null) ? S.ov[k][i] : v);
+const TN = ['fingers', 'text', 'clean hands', 'sharpness'];
+const ovList = (k, withGen) => (S.ov[k] || []).map((v, i) => v != null ? `${TN[i]} ≥ ${v}` + (withGen ? ` (general ${S.thr[i]})` : '') : null).filter(Boolean);
+function setOv(k, i, v) { S.ov[k] = S.ov[k] || [null, null, null, null]; S.ov[k][i] = v === S.thr[i] ? null : v; if (S.ov[k].every(x => x == null)) delete S.ov[k]; }
+const settingsLine = () => { const o = DATA.lanes.filter(l => S.ov[l.kbps]).map(l => `${l.kbps}k ${ovList(l.kbps).join(', ')}`); return `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}` + (o.length ? `. Only for one bitrate: ${o.join('; ')}.` : '.'); };
 function fails(c) {
   const r = []; if (!c.gate) r.push('over bitrate');
-  const f = S.thr;
+  const f = thrFor(c.kbps);
   if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (inv(c.block_x) < f[2]) r.push('clean hands'); if (inv(c.blur_x) < f[3]) r.push('sharpness');
   return r;
 }
@@ -253,11 +263,13 @@ function renderChoices() {
   $('weightline').textContent = 'The winner in each lane is the passing encode with the best weighted average. Weights go by position: 40, 25, 15, 10, 10.';
   SL.forEach((x, i) => { $('thr' + i).value = S.thr[i]; $('thr' + i + 'o').textContent = x[5](S.thr[i]); });
   const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k);
-  $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}.`;
+  $('summary').textContent = settingsLine();
+  $('resetall').hidden = !Object.keys(S.ov).length;
   $('basis-pf').setAttribute('aria-pressed', S.basis === 'pf'); $('basis-mo').setAttribute('aria-pressed', S.basis === 'mo');
 }
-function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}.`; renderPicks(); renderChart(); renderTable(); }
-$('undo').onclick = () => { S.thr = [...S.base.thr]; S.order = [...S.base.order]; render(); };
+function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = settingsLine(); renderPicks(); renderChart(); renderTable(); }
+$('undo').onclick = () => { S.thr = [...S.base.thr]; S.order = [...S.base.order]; S.ov = JSON.parse(S.base.ov); render(); };
+$('resetall').onclick = () => { S.ov = {}; render(); };
 $('keep').onclick = () => { S.base = null; render(); };
 $('basis-pf').onclick = () => { S.basis = 'pf'; render(); }; $('basis-mo').onclick = () => { S.basis = 'mo'; render(); };
 
@@ -281,8 +293,8 @@ function why(c) {
     if (!better.length) bt.append(el('span', {}, `Best ${label.toLowerCase()} score in this lane.`));
     else {
       bt.append(el('span', {}, `${better.length} of ${lane.cells.length} encodes here score higher on ${label.toLowerCase()} (best ${Math.max(...better.map(get)).toFixed(0)}). ${pass === 0 ? 'None of them passes' : pass === 1 ? '1 of them passes' : pass + ' of them pass'} your thresholds as set.`));
-      const b = el('button', { class: 'btn' }, `Raise the ${label.toLowerCase()} bar to ${Math.min(100, Math.floor(mine) + 1)}`);
-      b.onclick = () => { S.thr[ti] = Math.min(100, Math.floor(mine) + 1); S.focus = c.kbps; render(); const t = $('pick-' + c.kbps); if (t) t.scrollIntoView({ block: 'start' }); };
+      const b = el('button', { class: 'btn' }, `Raise the ${label.toLowerCase()} bar to ${Math.min(100, Math.floor(mine) + 1)} for ${c.kbps}k only`);
+      b.onclick = () => { setOv(c.kbps, ti, Math.min(100, Math.floor(mine) + 1)); render(); const t = $('pick-' + c.kbps); if (t) t.scrollIntoView({ block: 'start' }); };
       bt.append(b);
     }
     m.append(bt);
@@ -300,8 +312,25 @@ function why(c) {
   }
   return box;
 }
-const snap = () => ({ thr: [...S.thr], order: [...S.order], win: Object.fromEntries(DATA.lanes.map(l => [l.kbps, ranked(l)[0] || null])) });
-const changed = () => S.base && (S.base.thr.some((v, i) => v !== S.thr[i]) || S.base.order.some((v, i) => v !== S.order[i]));
+function laneBox(lane) {
+  const k = lane.kbps, box = el('div', { class: 'lanebox' }), ov = ovList(k, true);
+  if (ov.length) {
+    const p = el('div', { class: 'ovline' }); p.append(el('b', {}, `Only for ${k}k: `), ov.join(', ') + '.');
+    const r = el('button', { class: 'btn' }, `Reset ${k}k to the general thresholds`); r.onclick = () => { delete S.ov[k]; render(); };
+    box.append(p, r);
+  }
+  const d = el('details'); if (S.open[k]) d.open = true; d.addEventListener('toggle', () => { S.open[k] = d.open; });
+  d.append(el('summary', {}, `Thresholds for ${k}k only`));
+  const t = thrFor(k);
+  SL.forEach(([label], i) => {
+    const row = el('div', { class: 'sl' }), l = el('label', {}, label), o = el('output', {}, String(t[i])), inp = el('input', { type: 'range', min: 0, max: 100, step: 1, 'aria-label': `${label}, ${k}k only` });
+    inp.value = t[i]; inp.addEventListener('input', () => { o.textContent = inp.value; }); inp.addEventListener('change', () => { setOv(k, i, +inp.value); render(); });
+    row.append(l, o, inp); d.append(row);
+  });
+  box.append(d); return box;
+}
+const snap = () => ({ thr: [...S.thr], order: [...S.order], ov: JSON.stringify(S.ov), win: Object.fromEntries(DATA.lanes.map(l => [l.kbps, ranked(l)[0] || null])) });
+const changed = () => S.base && (S.base.thr.some((v, i) => v !== S.thr[i]) || S.base.order.some((v, i) => v !== S.order[i]) || S.base.ov !== JSON.stringify(S.ov));
 function renderPicks() {
   const host = $('picks'); host.innerHTML = '';
   if (!S.base) S.base = snap();
@@ -309,6 +338,7 @@ function renderPicks() {
   if (changed()) {
     const ch = SL.map((x, i) => S.thr[i] !== S.base.thr[i] ? `${x[0].replace(' at least', '').toLowerCase()} ${S.base.thr[i]} → ${S.thr[i]}` : null).filter(Boolean);
     if (S.base.order.some((v, i) => v !== S.order[i])) ch.push('priority order');
+    for (const l of DATA.lanes) if (JSON.stringify(S.ov[l.kbps] || null) !== JSON.stringify(JSON.parse(S.base.ov)[l.kbps] || null)) ch.push(`${l.kbps}k only: ${ovList(l.kbps).join(', ') || 'back to the general thresholds'}`);
     $('basetext').textContent = `You changed: ${ch.join(', ')}. Each card shows what that cost or gained against the earlier winner.`;
   }
   for (const lane of DATA.lanes) {
@@ -329,7 +359,7 @@ function renderPicks() {
         }
         card.append(d);
       }
-      card.append(why(w));
+      card.append(laneBox(lane), why(w));
       const nx = r[1]; card.append(el('p', { class: 'mut' }, nx ? `Next best: ${name(nx)}, ${(comb(w) - comb(nx)).toFixed(1)} behind${comb(w) - comb(nx) < 1 ? ' (a tie on one clip)' : ''}.` : 'The only cell that passes.'));
       const acts = el('div', { class: 'acts' });
       const p = el('button', { class: 'btn pri' }, 'Play'); p.onclick = () => { S.slot = 'A'; load(w); };
@@ -338,7 +368,7 @@ function renderPicks() {
       const ch = el('button', { class: 'btn' }, 'Chart'); ch.onclick = () => { S.lane = lane.kbps; render(); $('lane-section').scrollIntoView({ behavior: 'smooth' }); }; acts.append(ch);
       card.append(acts);
     } else {
-      card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'));
+      card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'), laneBox(lane));
       if (changed() && was) card.append(el('p', { class: 'mut' }, `Before your change the winner was ${name(was)}.`));
       const best = lane.cells.filter(c => c.gate).sort((a, b) => comb(b) - comb(a))[0];
       card.append(el('p', { class: 'mut' }, `Closest: ${name(best)}, fails on ${fails(best).join(', ')}.`));
