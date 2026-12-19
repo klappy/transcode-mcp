@@ -129,6 +129,8 @@ Reading:
 - Half rate: per-frame fingers scores are 6 to 8 points above 50 fps at the same size and bitrate; frame-doubled scores are about 20 to 25 below.
 - 3840×2160 at 50 fps (Level 5.2) encoded and decoded; encode wall time 54 to 68 s for 30 s at the 6-core cap, against 27 s for 1088p.
 
+**Plot with samples (operator request).** `lane-plot.py` builds an interactive page from `results/2026-12-18-lanes-x264-candidate.json`: one panel per lane, x = resolution, y = VMAF, fingers and text series, solid for 50 fps and dashed for 25 fps, the rule's pick ringed. Each dot plays a sample of that cell's encode; two cells can be loaded side by side. The lanes file holds 30 cells for the candidate settings (8 bottom, 16 middle, 6 top), not 39. Samples are the first 10 s of each exact encode, cut by stream copy with no re-encode (each encode has a single keyframe, at the start, so a copy must start there); 39.1 MB in all. The videos are not in the repository: they are third-party footage and this repository is public, so the page and samples were put in a private artifact of the operator's, and a local copy is at `~/ISLV-YouTube/review/lane-plot-2026-12-18/`. Not verified: playback inside the hosted page (it needs the operator's sign-in), and whether a given phone decodes the 2560×1440 and 3840×2160 samples at 50 fps (H.264 Level 5.1 and 5.2).
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
