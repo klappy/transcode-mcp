@@ -28,6 +28,8 @@ def main():
         ok = [c for c in cells if c['gate']] or cells
         best_text = max(c['text'] for c in ok)
         pick = max((c for c in ok if c['text'] >= best_text - 5), key=lambda c: c['sign'])
+        best_text_pf = max(c['text_pf'] for c in ok)
+        pick_pf = max((c for c in ok if c['text_pf'] >= best_text_pf - 5), key=lambda c: c['sign_pf'])
         for c in cells:
             name = f"{variant}_{c['w']}x{c['h']}@{c['fps']}fps@{c['kbps']}k.mp4"
             src = next(p for p in (os.path.join(f, 'enc', name) for f in folders) if os.path.exists(p))
@@ -36,7 +38,7 @@ def main():
             if not os.path.exists(dst):
                 subprocess.run([ff, '-v', 'error', '-y', '-i', src, '-t', str(SAMPLE_SECONDS), '-c', 'copy', '-an', '-movflags', '+faststart', dst], check=True)
             total += os.path.getsize(dst)
-            c.update(sample=sample, pick=c is pick, bytes=os.path.getsize(dst))
+            c.update(sample=sample, pick=c is pick, pick_pf=c is pick_pf, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
     page = TEMPLATE.replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))
     open(os.path.join(out, 'index.html'), 'w').write(page)
@@ -95,6 +97,7 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <span><svg width="34" height="14"><line x1="1" x2="33" y1="7" y2="7" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/></svg> 25 fps</span>
 <span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--pick)" stroke-width="2"/></svg> rule's pick</span>
 </div>
+<div class="bar"><span class="mut">Score:</span><button id="scorePf" aria-pressed="true">Frames present</button><button id="scoreMo" aria-pressed="false">With motion penalty</button></div>
 <p id="picks" class="picks"></p>
 <div class="grid" id="grid"></div>
 <section id="player" aria-label="Sample player">
@@ -116,12 +119,13 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 const DATA = /*DATA*/;
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
-$('sub').textContent = `${DATA.variant} settings, H.264 two-pass, video only. Each panel is one target bitrate; y is VMAF (0 to 100). A 25 fps score is measured against the 50 fps original with frames held twice, so it is charged for dropped motion. Samples are the first ${DATA.seconds} s of each exact encode.`;
-let mode = 'A';
+$('sub').textContent = `${DATA.variant} settings, H.264 two-pass, video only. Each panel is one target bitrate; y is VMAF (0 to 100). “Frames present” scores each encode only on the frames it has; “With motion penalty” holds each 25 fps frame twice against the 50 fps original, so it is charged for dropped motion. The two are the same at 50 fps. Samples are the first ${DATA.seconds} s of each exact encode.`;
+let mode = 'A', SCORE = 'pf';
+const K = key => SCORE === 'pf' ? key + '_pf' : key, P = c => SCORE === 'pf' ? c.pick_pf : c.pick;
 const cur = { A: null, B: null };
 const label = c => `${c.w}×${c.h} · ${c.fps} fps · ${c.kbps}k`;
-const numbers = c => `Fingers <b>${c.sign.toFixed(1)}</b> (per-frame ${c.sign_pf.toFixed(1)}, SSIM ${c.sign_ssim.toFixed(3)}) · Text <b>${c.text.toFixed(1)}</b> (SSIM ${c.text_ssim.toFixed(3)}) · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${c.pick ? ' · rule’s pick' : ''}`;
-const tipText = c => `${label(c)}\nFingers ${c.sign.toFixed(1)} (per-frame ${c.sign_pf.toFixed(1)})\nText ${c.text.toFixed(1)}\n${c.got} kbps${c.gate ? '' : ', over rate'}${c.pick ? '\nRule’s pick' : ''}`;
+const numbers = c => `Fingers: frames present <b>${c.sign_pf.toFixed(1)}</b>, with motion penalty <b>${c.sign.toFixed(1)}</b>, SSIM ${c.sign_ssim.toFixed(3)} · Text: <b>${c.text_pf.toFixed(1)}</b> / ${c.text.toFixed(1)}, SSIM ${c.text_ssim.toFixed(3)} · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${P(c) ? ' · rule’s pick' : ''}`;
+const tipText = c => `${label(c)}\nFingers: ${c.sign_pf.toFixed(1)} frames present, ${c.sign.toFixed(1)} with motion penalty\nText: ${c.text_pf.toFixed(1)} / ${c.text.toFixed(1)}\n${c.got} kbps${c.gate ? '' : ', over rate'}${P(c) ? '\nRule’s pick' : ''}`;
 
 function panel(lane) {
   const W = 360, H = 250, L = 30, R = 10, T = 8, B = 30;
@@ -136,13 +140,13 @@ function panel(lane) {
   for (const s of sizes) svg.append(el('text', { x: x(s.h), y: H - 10, 'text-anchor': 'middle', class: 'axis' }, `${s.h}p`));
   for (const fps of [50, 25]) for (const [key, col] of [['sign', 'var(--fing)'], ['text', 'var(--text)']]) {
     const cs = lane.cells.filter(c => c.fps === fps).sort((a, b) => a.h - b.h);
-    if (cs.length > 1) svg.append(el('polyline', { points: cs.map(c => `${x(c.h)},${y(c[key])}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': fps === 25 ? '5 4' : '' }));
+    if (cs.length > 1) svg.append(el('polyline', { points: cs.map(c => `${x(c.h)},${y(c[K(key)])}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': fps === 25 ? '5 4' : '' }));
   }
   for (const c of lane.cells) for (const [key, col] of [['sign', 'var(--fing)'], ['text', 'var(--text)']]) {
     const off = lane.cells.some(o => o.h === c.h && o.fps !== c.fps) ? (c.fps === 50 ? -5 : 5) : 0;
-    const cx = x(c.h) + off, cy = y(c[key]);
-    const g = el('g', { class: 'dot', tabindex: 0, role: 'button', 'aria-label': `${key === 'sign' ? 'Fingers' : 'Text'} ${c[key].toFixed(1)}, ${label(c)}. Play sample.` });
-    if (c.pick) g.append(el('circle', { cx, cy, r: 9, fill: 'none', stroke: 'var(--pick)', 'stroke-width': 2 }));
+    const cx = x(c.h) + off, cy = y(c[K(key)]);
+    const g = el('g', { class: 'dot', tabindex: 0, role: 'button', 'aria-label': `${key === 'sign' ? 'Fingers' : 'Text'} ${c[K(key)].toFixed(1)}, ${label(c)}. Play sample.` });
+    if (P(c)) g.append(el('circle', { cx, cy, r: 9, fill: 'none', stroke: 'var(--pick)', 'stroke-width': 2 }));
     g.append(key === 'sign' ? el('circle', { cx, cy, r: 5, fill: c.fps === 25 ? 'var(--card)' : col, stroke: col, 'stroke-width': 2 })
       : el('rect', { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: c.fps === 25 ? 'var(--card)' : col, stroke: col, 'stroke-width': 2 }));
     g.append(el('circle', { cx, cy, r: 14, class: 'hit' }));
@@ -174,14 +178,18 @@ $('restart').onclick = () => vids().forEach(v => { v.currentTime = 0; v.play().c
 $('clearB').onclick = () => { cur.B = null; $('slotB').hidden = true; $('slotB').innerHTML = ''; $('slots').classList.add('single'); setMode('A'); };
 function setMode(m) { mode = m; $('modeA').setAttribute('aria-pressed', m === 'A'); $('modeB').setAttribute('aria-pressed', m === 'B'); $('slotA').classList.toggle('active', m === 'A'); $('slotB').classList.toggle('active', m === 'B'); }
 $('modeA').onclick = () => setMode('A'); $('modeB').onclick = () => setMode('B');
-for (const lane of DATA.lanes) $('grid').append(panel(lane));
+const draw = () => { $('grid').innerHTML = ''; for (const lane of DATA.lanes) $('grid').append(panel(lane)); };
+draw();
 // Views by hash: #pick-512k opens that lane's pick; #512k-1616x912-50fps opens one cell.
 const all = DATA.lanes.flatMap(l => l.cells), idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
-const picks = $('picks'); picks.append('Rule’s pick per lane:');
-for (const l of DATA.lanes) { const c = l.cells.find(c => c.pick), a = document.createElement('a'); a.href = `#pick-${l.kbps}k`; a.textContent = `${l.kbps}k: ${c.h}p @ ${c.fps}`; picks.append(a); }
+const picks = $('picks');
+function drawPicks() { picks.innerHTML = ''; picks.append('Rule’s pick per lane:'); for (const l of DATA.lanes) { const c = l.cells.find(P), a = document.createElement('a'); a.href = `#pick-${l.kbps}k`; a.textContent = `${l.kbps}k: ${c.h}p @ ${c.fps}`; picks.append(a); } }
+drawPicks();
+function setScore(m) { SCORE = m; $('scorePf').setAttribute('aria-pressed', m === 'pf'); $('scoreMo').setAttribute('aria-pressed', m === 'mo'); draw(); drawPicks(); }
+$('scorePf').onclick = () => setScore('pf'); $('scoreMo').onclick = () => setScore('mo');
 function route() {
   const h = location.hash.slice(1), m = /^pick-(\d+)k$/.exec(h);
-  const c = m ? DATA.lanes.find(l => l.kbps === +m[1])?.cells.find(c => c.pick) : all.find(c => idOf(c) === h);
+  const c = m ? DATA.lanes.find(l => l.kbps === +m[1])?.cells.find(P) : all.find(c => idOf(c) === h);
   if (c && cur.A !== c) { setMode('A'); load(c); $('player').scrollIntoView({ block: 'end' }); }
 }
 addEventListener('hashchange', route); route();
