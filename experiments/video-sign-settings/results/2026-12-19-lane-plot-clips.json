@@ -1,0 +1,46 @@
+[
+ {
+  "id": "rev7",
+  "name": "Revelation 7",
+  "lanes": "results/2026-12-19-lanes-x264-candidate-rev7.json",
+  "folders": [
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-bottom-rev7-2026-12-19",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-middle-rev7-2026-12-19",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-top-rev7-2026-12-19",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-bottom-rev7-2026-12-19",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-middle-rev7-2026-12-19",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-top-rev7-2026-12-19"
+  ],
+  "block": [
+   1.733,
+   1.928,
+   2.227
+  ],
+  "blur": [
+   6.597,
+   7.664
+  ]
+ },
+ {
+  "id": "",
+  "name": "Daniel 1",
+  "lanes": "results/2026-12-18-lanes-x264-candidate.json",
+  "folders": [
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-bottom-2026-12-18",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-middle-2026-12-18",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-pair-top-2026-12-18",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-bottom-2026-12-18",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-middle-2026-12-18",
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-dense-top-2026-12-18"
+  ],
+  "block": [
+   1.551,
+   1.674,
+   1.926
+  ],
+  "blur": [
+   6.583,
+   7.557
+  ]
+ }
+]

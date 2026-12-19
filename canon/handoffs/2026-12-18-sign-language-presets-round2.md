@@ -239,6 +239,33 @@ Trend reading: near each winner the combined score is nearly flat (128k: 544p 63
 
 **Source survey (operator, 2026-12-19: "see if there's a way for us to find a video that seems cleaner than the one we're using").** New `source-survey.py`, run on the 51 masters already on the machine (13 Daniel, 37 New Testament, 1 dictionary); nothing new was downloaded. Per video: 9 frames over 16 s from the middle, signer box, luma PSNR of a half-size round trip at native size and from a 1080-high copy, blockdetect and blurdetect. Results: `experiments/video-sign-settings/results/2026-12-19-source-survey.tsv`. 48 of 51 are 3840×2160 at 60 fps (37 VP9 at 4.8 to 14 Mbps, 11 AV1 at 3.7 to 6.2 Mbps); 3 are 1080p only. Standard verse-layout videos cluster at 48 to 54 dB for the native round trip (Daniel 1: 50.0), so none carries much detail above 1080p. Outliers are different layouts, checked by eye on one frame each: the two book introductions (32.4 and 38.7 dB) and Revelation 19 (43.3) have rendered text inside the box, and the dictionary entry (45.8, 14 Mbps) has a painted background. The rendered text is crisp at 1:1, so the edit is a real 4K composite; the signer footage is the soft part. Lowest among standard-layout videos: Revelation 7 (44.9 dB, 11.1 Mbps), Acts 1 (47.3), Daniel 2 (47.9). Daniel 1 has the lowest blockdetect value of the verse videos (1.725). Limits: 9 frames from one window per video; the round-trip figure also moves with motion and framing, so differences of a point or two are not meaningful; cause of the softness (camera, keying, YouTube encode) not established.
 
+### 2026-12-19: Revelation 7 as a second source clip; three-view plot page
+
+Asked for in the user's words: "Try Revelation 7", then "We plot and chart everything again. Averages of the two video, or toggle between them."
+
+- Clip: `Revelation_Chapter_7` master (3840x2160 VP9 60 fps, 11.1 Mbps), 30 s from 1:00, de-duplicated to 50 fps with `decimate=cycle=6` exactly as Daniel 1.
+- Run: the same six lane plans, x264 candidate settings only, 102 encodes, 128k to 4096k at 25 and 50 fps, six cores at nice 19. 102 ok, 0 failed. Encoding 09:58 to 12:52 EST, scoring to 14:22.
+- Results: `results/2026-12-19-h2h-x264-{pair,dense}-{bottom,middle,top}-rev7.jsonl`, lanes in `results/2026-12-19-lanes-x264-candidate-rev7.json`, page config in `results/2026-12-19-lane-plot-clips.json`.
+- This clip's own unencoded baselines (hands area): blockdetect 1.733 / 1.928 / 2.227 at 544p / 1080p / 2160p (Daniel 1: 1.551 / 1.674 / 1.926); blurdetect 6.597 / 7.664 at the 960 and 1920 views (Daniel 1: 6.583 / 7.557). Clean-hands and sharpness scores are relative to each clip's own baseline.
+- Page: `lane-plot.py --clips` builds three views, "Average of both" (same encode's scores averaged; within-rate only if within rate on both clips), "Daniel 1", "Revelation 7". Winners, hero numbers, charts, table and per-bitrate thresholds follow the selected view. In the average view the sample and crops shown are Revelation 7's.
+
+Winners with the default rules (lenient thresholds, order fingers, text, clean hands, sharpness, motion):
+
+| Bitrate | Daniel 1 | Revelation 7 | Average of both |
+|---|---|---|---|
+| 128k | 544p25 | 400p25 | 432p25 |
+| 256k | 544p25 | 432p25 | 432p25 |
+| 512k | 1088p25 | 1088p25 | 1088p25 |
+| 1024k | 1088p25 | 1264p25 | 1008p25 |
+| 2048k | 1264p50 | 1264p50 | 1264p50 |
+| 4096k | 1264p50 | 1440p50 | 1264p50 |
+
+Reading: the clips agree outright at 512k and 2048k. Where they differ the margins are small: the runner-up is within 0.5 points of the winner's combined score in most lanes (for example 1024k average: 1008p25 85.7 vs 1088p25 85.7; 512k Revelation 7: 1088p25 75.1 vs 1264p25 75.1). The one real shift is at 128k and 256k, where Revelation 7 prefers a smaller frame than Daniel 1 (400p to 432p instead of 544p). At 128k only 2 of 22 Revelation 7 encodes pass the lenient thresholds against 4 for Daniel 1, and its label score is lower (59 vs 77 for the winners).
+
+Checked on a local copy: three views switch, 0 broken images, no console errors, 375 px wide with no sideways scroll, a Revelation 7 sample plays, a 128k-only threshold override changed 128k (4 to 1 passing) and left 256k alone. Not checked: the hosted page (needs the owner's sign-in), iPhone Safari.
+
+Next source named by the user: "Dictionary clip will be the third follow up." Not started.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
