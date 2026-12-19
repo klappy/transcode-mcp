@@ -1,0 +1,260 @@
+---
+title: "Sign-Language Presets Round 2 — Corrected Scoring, Settings Re-Screen, and the x264 Macro Head-to-Head"
+date: 2026-12-18
+status: working
+mode: handoff
+derives_from: canon/handoffs/2026-12-18-sign-language-presets-session.md
+complements:
+  - canon/planning/2026-12-17-sign-language-video-presets.md
+  - experiments/video-sign-settings/README.md
+---
+
+# Sign-Language Presets Round 2 — Corrected Scoring, Settings Re-Screen, and the x264 Macro Head-to-Head
+
+> Second session on 2026-12-18. It found a scoring bug that depressed every VMAF number from the first session, re-ran the settings screen with corrected scoring, and started the macro head-to-head (resolution × frame rate × bitrate) on x264. The recommended candidate from the first session holds up.
+
+## Corrections to the first session's record
+
+1. **Frame pairing.** Matroska rounds timestamps to 1 ms, so libvmaf paired about one frame in three with the previous reference frame. Scores were about 16 points low on the signer (control 68.9 then, 84.77 corrected). The runner now pairs frames by index (`settb`, `setpts=N`, `trim=end_frame`). Do not quote absolute numbers from the first session's tables.
+2. **The source is 50 fps.** Every sixth frame of the 60 fps upload is a duplicate, and the duplicate's position shifts at edit points. De-duplicated 50 fps references are built with `decimate=cycle=6`.
+3. **Combination merge bug.** Later overrides reset preset, tune and ROI to the control. The first session's "veryslow" combinations ran at medium, and `tune=animation` was dropped. Fixed and tested.
+4. **HEVC.** "About equal to x264" came from preset medium only. At preset slower, HEVC is clearly ahead (below).
+5. **Review clip.** `daniel1_960x544_60fps_450k_signtuned.mp4` and its side-by-side were encoded with default AQ and keyint 250, not the candidate. They are not valid as labelled.
+
+## Corrected settings screen
+
+30 s of Daniel 1, 960×544, 60 fps, 450k, two-pass capped VBR (peak 2×, buffer 4×). 273 rows, 271 scored. Differences are VMAF versus plain preset medium (signer 84.77, signer p5 81.26, label 82.07). Run-to-run noise is about ±0.3. Raw rows: `experiments/video-sign-settings/results/2026-12-18-r2-screen-960x544-60fps-450k.jsonl`.
+
+| Settings | Signer | Signer p5 | Label |
+| --- | ---: | ---: | ---: |
+| Candidate: aq-strength 0.2, qcomp 0.4, chroma-qp-offset 6, ref 0.2 s | +2.68 | +2.34 | +8.46 |
+| Candidate + psy-rd 0.5:0.15 with chroma-qp-offset 7 | +3.20 | +2.98 | +9.09 |
+| Candidate + preset slower | +3.16 | +2.89 | +9.04 |
+| Candidate + preset veryslow | +3.36 | +3.04 | +8.35 |
+| tune animation + veryslow + qcomp 0.4 + chroma-qp-offset 6 | +3.66 | +3.23 | +8.21 |
+| Candidate + label ROI −6 QP, background +2 | +2.71 | +2.42 | +10.96 |
+| HEVC Main10 medium (comparison) | +0.99 | −1.08 | +1.81 |
+| HEVC Main10 slower (comparison) | +5.81 | +5.93 | +3.69 |
+| AV1 SVT preset 6, 10-bit, one pass, no peak cap, 469 kbps (comparison) | +8.19 | +7.62 | +13.96 |
+
+Hurts: aq-strength 1.5 (−3.0 signer), preset veryfast on the candidate (−2.7, −5.0 p5), trellis 0, 8x8dct 0, bframes 0, `area` scaler (−13.8 label), mbtree 0 (−13.2 label), qcomp 0.8 (−8.0 label). Signer ROI boosts of 3–10 QP leave the signer unchanged and drain the label.
+
+## Conflicts and interactions
+
+- `aq-mode=0` with mbtree on becomes `aq-mode=1` strength 0 (confirmed in the stream's settings string).
+- FFmpeg drops `addroi` regions when `aq-mode=0`.
+- psy-rd ≥ 0.25 lowers chroma-qp-offset by 2, psy-trellis by a further 1–2; pin the effective value when comparing psy settings.
+- `ref` is clamped by the level's picture buffer (6 at 1616×912 Level 4.2).
+- x265 documents `qcomp` 0.5–1.0. Two HEVC "sign-like" rows passed 0.4 and failed to open the encoder. The diagnosis is untested.
+
+## Caveats
+
+- One clip, one operating point. No corrected 2-minute confirmation yet.
+- Encode times in the screen mix uncapped (first 100 rows) and 6-core-capped rows, and include lossless decode and scaling.
+- VMAF is not trained on sign language. No signer review has been done.
+- Only x264 rows record the encoder's effective settings. AV1's rate-control mode is inferred from the arguments.
+
+## Macro head-to-head (in progress)
+
+Plans: `experiments/video-sign-settings/head-to-head-x264-pair-bottom.json`, `-pair-middle.json`, `-pair-top.json`; runner `head-to-head-v2.mjs` (accepts per-lane cell lists and keeps every encode). The design is the operator's, given by voice on 2026-12-18:
+
+- **Lanes.** The target bitrate is the locked variable. Each rung of a doubling ladder (128k to 4096k) is a lane, video only. Each lane finds the highest quality that holds its bitrate.
+- **Two, two and two.** The six lanes are grouped in pairs. The bottom pair tests the lowest options, the middle pair the middle, the top pair the top, "and let there be some overlap". Above some size only the full frame rate is used. The cut points below are a reading of those words, not the operator's own numbers:
+
+  | Pair | Lanes | Sizes | Frame rates |
+  | --- | --- | --- | --- |
+  | Bottom | 128k, 256k | 432×240, 576×320, 864×480, 960×544 | 25 |
+  | Middle | 512k, 1024k | 960×544, 1280×720, 1616×912, 1920×1080 | 50, 25 |
+  | Top | 2048k, 4096k | 1920×1080, 2560×1440, 3840×2160 | 50 |
+
+  30 cells per setting, 90 encodes. Overlap at 960×544 and 1920×1080.
+- **Priorities (operator).** Fingers and on-screen text: "See the fingers and the text. Those are our priorities." A lane winner needs both readable, not only a good overall score. The deliverable is one graph per lane with signer and label quality for each size and frame rate, plus still frames of hands and label from each winner, checked by eye.
+- **Scores.** Primary: VMAF (Netflix, FFmpeg's built-in default model; version not pinned by the runner) on the signer box and on the 4× label crop; CAMBI (Netflix) for banding. Secondary, by operator request so that not everything rests on one measure: SSIM on the same regions, computed afterwards from the kept encodes. There is no separate hands region; the signer box stands in for it.
+- **Settings.** The candidate from the first session runs first in every pair, then the control, then the round-2 refinement as an extra. H.264 only.
+- **Sources.** Bottom pair: the 1616×912 lossless excerpt, views 1616×912 and 960×544. Middle and top pairs: a 3840×2160 lossless excerpt of the same 30 s (Daniel 1 master, SHA-256 `327be740…`, from 60 s, de-duplicated to 50 fps), views 1920×1080 + 960×544 and 3840×2160 + 1920×1080. Scores are comparable within a pair; across pairs only at a shared view, and the bottom pair's references were derived separately.
+- **1080p is 1920×1088 (operator).** Every size lands on whole 16×16 macroblocks; 1080 does not, so the rung is encoded as 1920×1088 with sample aspect ratio 136:135, which displays at exactly 16:9 (the same ratio the 960×544 rung already carries). It is scored at the 1920×1080 view. The size tables above read 1920×1088 wherever they say 1920×1080.
+- **Clip length (operator).** 30 seconds for the lane tests. All excerpts already were; nothing changed.
+- **Queued for later (operator): low-bandwidth colour tricks.** At the bottom lanes, spend much less on colour and see whether fingers and text get clearer: stronger chroma-qp-offset than 6, and less chroma detail. Colour is reduced, never removed: no grayscale. Not part of the current run.
+- **Level.** 3840×2160 at 50 fps needs H.264 Level 5.2, added to the policy for this cell; not every phone decodes it.
+
+**Bottom pair, candidate settings, viewed at 960×544** (30 s, 25 fps, all within the rate gate; `results/2026-12-18-lanes-x264-candidate.json`, report built by `lane-report.py`). "Per-frame" is VMAF on the frames the encode has; the plain score frame-doubles against the 50 fps reference and so charges for dropped motion.
+
+| Lane | Size | Fingers VMAF | per-frame | SSIM | Text VMAF | SSIM |
+| --- | --- | --- | --- | --- | --- | --- |
+| 128k | 432×240 | 50.9 | 69.8 | 0.951 | 14.9 | 0.811 |
+| 128k | 576×320 | 52.5 | 71.4 | 0.954 | 41.6 | 0.873 |
+| 128k | 864×480 | 51.2 | 69.0 | 0.953 | 72.1 | 0.946 |
+| 128k | 960×544 | 49.7 | 66.7 | 0.951 | 76.6 | 0.973 |
+| 256k | 432×240 | 58.7 | 82.2 | 0.966 | 15.4 | 0.812 |
+| 256k | 576×320 | 61.4 | 85.4 | 0.971 | 42.1 | 0.880 |
+| 256k | 864×480 | 62.6 | 86.6 | 0.973 | 80.2 | 0.960 |
+| 256k | 960×544 | 62.5 | 86.2 | 0.973 | 89.9 | 0.986 |
+
+Reading: the size barely moves the fingers score within a lane (about 3 points), but it decides the text: the label is unreadable at 240p and 320p and readable from 480p. Provisional picks by rule (best fingers among cells within 5 points of the best text): 864×480 at 128k, 960×544 at 256k. At 128k the stills show smeared fingers in fast motion at every size; that lane may not meet the fingers priority at all. To be confirmed by eye.
+
+First middle-pair rows show the frame-doubled score costing 25 fps about 20 points against 50 fps at the same size and bitrate (960×544 at 512k: 75.6 at 50 fps, 55.7 at 25 fps), so the 50-versus-25 choice must be read with the per-frame score and by eye, not from the plain score alone.
+
+**Middle and top pairs, candidate settings, viewed at 1920×1080.** Fingers and text are VMAF; "per-frame" as above.
+
+| Lane | Size, fps | Fingers | per-frame | Text | Note |
+| --- | --- | --- | --- | --- | --- |
+| 512k | 960×544, 50 | 75.6 | 75.6 | 20.2 | |
+| 512k | 960×544, 25 | 55.7 | 83.0 | 20.9 | |
+| 512k | 1280×720, 50 | 76.0 | 76.0 | 50.6 | |
+| 512k | 1280×720, 25 | 56.9 | 84.4 | 53.5 | |
+| 512k | 1616×912, 50 | 73.6 | 73.6 | 68.4 | |
+| 512k | 1616×912, 25 | 56.6 | 83.7 | 74.4 | |
+| 512k | 1920×1088, 50 | 69.8 | 69.8 | 80.6 | 538.8 kbps, outside the rate gate |
+| 512k | 1920×1088, 25 | 55.3 | 81.6 | 86.6 | rule pick |
+| 1024k | 960×544, 50 | 85.5 | 85.5 | 21.3 | |
+| 1024k | 960×544, 25 | 60.3 | 90.9 | 21.4 | |
+| 1024k | 1280×720, 50 | 87.9 | 87.9 | 54.7 | |
+| 1024k | 1280×720, 25 | 62.3 | 93.6 | 54.9 | |
+| 1024k | 1616×912, 50 | 88.2 | 88.2 | 75.7 | |
+| 1024k | 1616×912, 25 | 63.0 | 94.4 | 77.3 | |
+| 1024k | 1920×1088, 50 | 87.3 | 87.3 | 89.0 | rule pick |
+| 1024k | 1920×1088, 25 | 62.8 | 94.1 | 91.4 | |
+| 2048k | 1920×1088, 50 | 95.1 | | 92.3 | rule pick |
+| 2048k | 2560×1440, 50 | 94.4 | | 94.7 | |
+| 2048k | 3840×2160, 50 | 90.8 | | 95.0 | |
+| 4096k | 1920×1088, 50 | 98.3 | | 93.4 | rule pick |
+| 4096k | 2560×1440, 50 | 98.2 | | 95.9 | |
+| 4096k | 3840×2160, 50 | 97.3 | | 96.7 | |
+
+Reading:
+
+- The text score depends on the viewing size. A 960×544 encode's label scores 90 on a 960×544 view and 20 on a 1920×1080 view. Lane picks are therefore tied to the screen assumed; the bottom pair was read at 960×544, the others at 1920×1080.
+- At 1024k and above, 1920×1088 at 50 fps holds fingers and text together; larger sizes add a little text and cost a little on fingers at a 1080p view. On a 3840×2160 view the order changes: text from a 1088p encode scores 39, from 2160p 92 to 95, with fingers within 4 points.
+- 512k is the contested lane. 50 fps keeps motion but text is only readable at sizes where fingers drop to 70 to 74; 25 fps has sharper frames (per-frame 82 to 84) and better text, at the cost of motion. The rule picks 1920×1088 at 25 fps on text alone; that conflicts with the operator's smoothness concern and needs eyes.
+- Half rate: per-frame fingers scores are 6 to 8 points above 50 fps at the same size and bitrate; frame-doubled scores are about 20 to 25 below.
+- 3840×2160 at 50 fps (Level 5.2) encoded and decoded; encode wall time 54 to 68 s for 30 s at the 6-core cap, against 27 s for 1088p.
+
+**Plot with samples (operator request).** `lane-plot.py` builds an interactive page from `results/2026-12-18-lanes-x264-candidate.json`: one panel per lane, x = resolution, y = VMAF, fingers and text series, solid for 50 fps and dashed for 25 fps, the rule's pick ringed. Each dot plays a sample of that cell's encode; two cells can be loaded side by side. The lanes file holds 30 cells for the candidate settings (8 bottom, 16 middle, 6 top), not 39. Samples are the first 10 s of each exact encode, cut by stream copy with no re-encode (each encode has a single keyframe, at the start, so a copy must start there); 39.1 MB in all. The videos are not in the repository: they are third-party footage and this repository is public, so the page and samples were put in a private artifact of the operator's, and a local copy is at `~/ISLV-YouTube/review/lane-plot-2026-12-18/`. Not verified: playback inside the hosted page (it needs the operator's sign-in), and whether a given phone decodes the 2560×1440 and 3840×2160 samples at 50 fps (H.264 Level 5.1 and 5.2).
+
+**Dense round (operator: "we need more transcodes to really see the trend lines").** Candidate settings only, 72 new cells on top of the first 30, 102 in all. Plans: `head-to-head-x264-dense-{bottom,middle,top}.json`, which list only the new cells. The size list is the assistant's choice: every size a whole number of macroblocks near 16:9.
+
+| Pair | Lanes | Sizes (heights) | Frame rates | New cells |
+| --- | --- | --- | --- | --- |
+| Bottom | 128k, 256k | 192, 240, 288, 320, 368, 400, 432, 480, 544, 608, 720 | 25 and, new, 50 | 36 |
+| Middle | 512k, 1024k | 432, 480, 544, 608, 672, 720, 816, 912, 1008, 1088, 1264 | 50, 25 | 28 |
+| Top | 2048k, 4096k | 912, 1008, 1088, 1264, 1440, 1808, 2160 | 50 | 8 |
+
+50 fps in the bottom pair goes beyond the first round's reading of the operator's design; it is there to show the 50-versus-25 trend, not as a recommendation. Queued behind the control and tuned runs.
+
+**512k showcase (operator: "intuition tells me that using extra frames makes things blurrier. I need to see those side by side").** `lane-showcase.py` builds a page for one lane: 25 against 50 fps at the same size (1280×720, 1616×912, 1920×1088) played in step, with slow motion and frame stepping, each cell's scores, and matched stills of the hands area beside the original. Still frames are the four highest-motion even frames of the first 10 s (30, 102, 170, 334), skipping a wipe transition near frame 284. The operator's intuition matches the per-frame score: at the same bitrate each 25 fps frame is sharper (per-frame fingers 82 to 84 against 70 to 76 at 50 fps); the whole-clip score favours 50 fps only because it charges 25 fps for the motion it drops. Private page; local copy at `~/ISLV-YouTube/review/showcase-512k-2026-12-18/`.
+
+**Scoring split (operator's concern, relayed from the call: judge only the frames that are there).** Two scores per cell: "frames present" (VMAF against the matching source frames only; for 25 fps, every second 50 fps frame) and "with motion penalty" (the runner's frame-doubled score). They are identical at 50 fps. Both were already measured for all 30 candidate cells (`sign_pf`, `text_pf` in the lanes file); no re-encode or rescore was needed. The plot page now defaults to frames present, with a switch to the other. Picks under each, same rule:
+
+| Lane | With motion penalty | Frames present |
+| --- | --- | --- |
+| 128k | 864×480, 25 | 864×480, 25 (fingers 69.0, text 72.3) |
+| 256k | 960×544, 25 | 960×544, 25 (86.2, 90.1) |
+| 512k | 1920×1088, 25 | 1920×1088, 25 (81.6, 86.8) |
+| 1024k | 1920×1088, 50 | **1920×1088, 25** (94.1, 91.6) |
+| 2048k | 1920×1088, 50 | 1920×1088, 50 (95.1, 92.3) |
+| 4096k | 1920×1088, 50 | 1920×1088, 50 (98.3, 93.4) |
+
+Only 1024k changes, from 50 to 25 fps. Caution: frames-present scoring can never favour 50 fps at equal bitrate, because it gives no credit for motion; where both rates were tested it picks 25 fps by construction. Whether 25 fps reads well for signing is a judgement for the eye, and the top pair has no 25 fps cells to compare. Making frames present the primary score rests on a relayed one-word answer from the call and should be confirmed by the operator.
+
+**Blocking as a third line (operator, on the 512k showcase: "clearly there's a lot of macro blocking"; "that needs to be a third line we plot").** `lane-block.py` runs FFmpeg `blockdetect` (no reference) on each encode at its own size, per frame, averaged over the clip: whole frame, and the hands area cropped on 16-pixel boundaries. Unencoded baselines (whole / hands): 544p 2.54 / 1.55, 1080p 2.71 / 1.67, 2160p 3.13 / 1.93. The plot shows hands blocking as a multiple of the baseline at that size (interpolated by height), on an inverted right axis. Hands blocking, × original, candidate cells:
+
+| Lane | Cells (height@fps: ×) |
+| --- | --- |
+| 128k | 240@25 1.35, 320@25 1.76, 480@25 1.73, 544@25 1.70 |
+| 256k | 240@25 0.98, 320@25 1.22, 480@25 1.62, 544@25 1.72 |
+| 512k | 544: 1.51/1.40 (50/25), 720: 1.52/1.51, 912: 1.57/1.52, 1088: 1.66/1.65 |
+| 1024k | 544: 1.10/1.07, 720: 1.23/1.20, 912: 1.30/1.24, 1088: 1.40/1.35 |
+| 2048k | 1088 1.19, 1440 1.24, 2160 1.43 |
+| 4096k | 1088 1.14, 1440 1.09, 2160 1.38 |
+
+Reading: blocking rises with size at a fixed bitrate and falls with bitrate, and 25 fps is slightly cleaner than 50 fps at every size; the measure is orderly, not noisy, on these 30 cells. The rule's picks at 128k, 256k and 512k are among the blockiest cells of their lanes, because the rule favours the size that keeps the label readable. Picks not changed: blocking is not yet part of the rule (operator's decision). Limits: measured at encode size, so it does not see how blocks look after upscaling to the screen; x264's deblocking filter was left at its default. For the dense round, run `lane-block.py` after `lane-report.py`.
+
+**Blur as a fourth line (operator: "the lower resolution ones don't seem to have as much of the macro blocking... They're a little fuzzier"; "I need those four numbers plotted").** `lane-block.py` now also runs FFmpeg `blurdetect` (no reference) after scaling each encode to the lane's viewing size, whole frame and hands area. Baselines on the hands area: 6.58 at the 960×544 view, 7.56 at the 1920×1080 view. Hands blur, × original:
+
+| Lane | Cells (height@fps: ×) |
+| --- | --- |
+| 128k | 240 1.09, 320 1.14, 480 1.18, 544 1.19 |
+| 256k | 240 1.04, 320 1.07, 480 1.10, 544 1.11 |
+| 512k | 544: 1.11/1.08 (50/25), 720: 1.16/1.12, 912: 1.18/1.14, 1088: 1.19/1.14 |
+| 1024k | 544: 1.04/1.02, 720: 1.07/1.05, 912: 1.09/1.06, 1088: 1.10/1.07 |
+| 2048k | 1088 1.05, 1440 1.05, 2160 1.06 |
+| 4096k | all 1.02 |
+
+**Finding: this measure does not see the fuzziness the operator saw.** It ranks the smaller sizes as *sharper* on the hands at every bitrate; it is tracking the smoothing from starved bits, which grows with picture size, not the loss of fine detail from fewer pixels. A second attempt, Sobel edge energy on the hands area relative to the original, gave the same ordering (small sizes at 102 to 109% of the original, 1088p at 95 to 98%), probably because the hands area has little fine detail and the scaler adds edge contrast; that script was not kept. The score that does fall with size is text VMAF on the label. A proper resolution-loss measure for the hands is an open item. Blur is plotted as asked, on the same inverted right axis as blocking. No pick changes. The first chain (candidate, control, tuned; 90 cells) finished at 21:14 EST and its results files are refreshed in `experiments/video-sign-settings/results/`; the dense round is running.
+
+**Recast picks: floors plus a combined score (operator: "Can we recast our picks based on those new averages?"; "we may need to pick priorities and thresholds. And discard anything below certain bands. But make sure half frame rate isn't scored on missing frames"; "Or scored with missing frames as a lower priority weighted item in the average. Hands, text, blocks, sharpness as our priorities or a different order?").** Fingers and text are scored on frames present. Combined score = weighted average, weights fingers 40, text 25, blocking 15, blur 10, fingers with motion penalty 10; blocking and blur enter as 100 − (× original − 1) × 100. Three floor sets offered, none locked (fingers ≥ / text ≥ / blocking ≤ / blur ≤): strict 85 / 80 / 1.4× / 1.10×; middle 80 / 70 / 1.6× / 1.15×; lenient 65 / 50 / 1.8× / 1.20×. All weights and floors are the agent's proposals. Winners among survivors, 30 candidate cells:
+
+| Lane | Earlier pick | Strict | Middle | Lenient | No floors |
+| --- | --- | --- | --- | --- | --- |
+| 128k | 480p25 | nothing survives | nothing survives | 544p25 (of 2) | 544p25 |
+| 256k | 544p25 | nothing survives | nothing survives | 544p25 (of 2) | 544p25 |
+| 512k | 1088p25 | nothing survives | 912p25 (only survivor) | 1088p25 (of 5) | 1088p25 |
+| 1024k | 1088p25 | 1088p25 (only survivor) | 1088p25 (of 4) | 1088p25 (of 6) | 1088p25 |
+| 2048k | 1088p50 | 1088p50 (of 2) | 1088p50 (of 3) | 1088p50 | 1088p50 |
+| 4096k | 1088p50 | 1440p50 (of 3) | 1440p50 | 1440p50 | 1440p50 |
+
+Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips 256k lenient to 480p25, 512k lenient to 912p25, and 1024k middle and lenient to 912p25. Fingers 50 / motion 5 flips 512k lenient to 912p25. Fingers 30 / text 30 / motion 15 flips nothing. So 512k (912p against 1088p) and 1024k are decided by how much blocking matters against label readability; the bottom two and top two lanes are stable. At 128k and 256k the binding limit is blocking (1.6 to 1.76× at the sizes where the label is readable) and, at 128k, fingers (67 to 71). The plot page has a Combined option and a floors selector that greys discarded cells.
+
+**Split view (operator: "Can we have a Split View 50/50 on the AB viewing test?").** `split-view.js`, shared by both page builders: the two clips are stacked on one 16:9 frame at the same display size, A left of a draggable divider and B right of it, played in step, with pause, half and quarter speed, frame stepping, restart and a 50/50 reset. On the plot page it compares the loaded A and B; on the 512k showcase each size has a "Split view 25 | 50" button. Side by side stays available.
+
+**Zoom in the split view (operator: "I just need a way to zoom and pixel peep during").** The split view now zooms 1× to 16×: wheel or trackpad, two-finger pinch, drag to pan, buttons for 1×, 2×, 4×, 8× and "Hands". Both clips share one zoom and position, the divider is dragged by its handle, and pixels are shown unsmoothed when zoomed (`image-rendering: pixelated`). On the plot page it opens with one clip loaded (zoom only) or two (compare). Checked on desktop and phone-width viewports with wheel, drag and buttons; pinch and iPhone Safari's handling of unsmoothed video are untested.
+
+**Settings comparison, first run complete (90 cells: 30 sizes/rates × candidate, control, tuned extra; 0 failed).** Mean over each lane's cells; fingers / text are VMAF with motion penalty (bottom pair at the 960×544 view, others at 1920×1080).
+
+| Lane | Cells | Control (plain medium) | Candidate (canon) | Tuned extra (not canon) |
+| --- | --- | --- | --- | --- |
+| 128k | 4 | 46.7 / 42.9 | 51.1 / 51.3 | 52.9 / 52.5 |
+| 256k | 4 | 59.2 / 52.2 | 61.3 / 56.9 | 62.2 / 57.2 |
+| 512k | 8 | 60.0 / 48.6 | 64.9 / 56.9 | 66.7 / 58.1 |
+| 1024k | 8 | 72.3 / 56.8 | 74.7 / 60.7 | 75.6 / 61.2 |
+| 2048k | 3 | 90.9 / 89.5 | 93.4 / 94.0 | 94.3 / 94.3 |
+| 4096k | 3 | 97.0 / 93.3 | 97.9 / 95.3 | 98.2 / 95.5 |
+
+Ranking by value: (1) candidate over control is the large step, +1 to +5 fingers and +2 to +8 text in every lane at the same encode time (24.6 s against 24.3 s mean wall per cell at 6 threads); the gain is largest at 128k and 512k and shrinks as bitrate rises. (2) Tuned extra over candidate adds +0.3 to +1.8 fingers and +0.2 to +1.2 text for about 11% more encode time (27.3 s); consistent in sign across all six lanes but small. Rate gate: control missed in 2 cells, candidate in 1 (512k 1088p50), tuned in none. These are means across sizes within a lane, single clip, 30 s; not yet rescored on frames present, blocking or blur.
+
+**Dense round complete (72 new candidate cells, 0 failed; 102 on the plot).** Finished 22:58 EST; scored with VMAF both ways, SSIM, blocking and blur; samples for every cell on the plot page. Rate-gate misses at 128k: 320p50, 368p50, 400p50, 432p50, 480p50, 544p50, 608p25, 608p50, 720p25 at 128k; 608p50 and 720p50 at 256k; 1088p50 and 1264p50 at 512k. So 128k cannot hold 50 fps above 288p, nor 25 fps above 544p. Combined-score winners (weights 40/25/15/10/10) with survivors in brackets:
+
+| Lane | Strict | Middle | Lenient | No floors | If blocking outweighs text |
+| --- | --- | --- | --- | --- | --- |
+| 128k | none | none | 544p25 (4) | 544p25 | 432p25 (lenient) |
+| 256k | none | 432p25 (1) | 544p25 (12) | 544p25 | 400p25 (lenient) |
+| 512k | none | 912p25 (1) | 1088p25 (10) | 1088p25 | 912p25 |
+| 1024k | 1088p25 (5) | 1088p25 (8) | 1088p25 (12) | 1088p25 | 1008p25 |
+| 2048k | 1264p50 (5) | 1264p50 (7) | 1264p50 (7) | 1264p50 | 1008p50 |
+| 4096k | 1264p50 (6) | 1264p50 (7) | 1264p50 (7) | 1264p50 | 1008p50 |
+
+Trend reading: near each winner the combined score is nearly flat (128k: 544p 63.4, 432p 63.4, 480p 63.0; 512k: 1088p 73.7, 912p 73.6, 1008p 73.5; 1024k: 1088p 85.9, 1008p 85.8, 1264p 85.3; 2048k: 1264p 92.9, 1008p 92.8, 1088p 92.3), so neighbouring sizes are ties on one 30 s clip and the choice between them is set by the text-against-blocking priority, not by measurement. Fingers (frames present) peak at smaller sizes than text does in every lane; text keeps rising with size until the rate gate. New at the top: 1264p beats both 1088p and 1440p at 2048k and 4096k. At 50 fps the bottom lanes score well below 25 fps on frames present, as expected.
+
+**Plot page redesigned (operator, 2026-12-19: "Yes, redesign the page").** The template moved out of `lane-plot.py` into `lane-plot.html`. The page now reads as the decision, phone first: (1) the two choices, floors (none, lenient, middle, strict) and what ranks after fingers (readable label or clean hands), which recompute everything in the page; (2) a pick card per lane with the winner, its four numbers, how many cells pass, the next best and its margin, and Play / Compare with next (opens the split view with zoom) / Chart; (3) one lane chart at a time with lane tabs, line toggles and thinned size labels, plus a table of every cell with the floor it fails; a bottom dock holds A and B and the split view. It opens on lenient floors with label first, as a starting view and not a decision. Checked locally at 375 px and desktop width.
+
+**Priorities and thresholds set on the page (operator, 2026-12-19: "I want a clear and easy way to arrange my priorities and thresholds. With that the new winners should emerge and be showcased.").** The first section of the plot page is now a five-row priority list (fingers, text, blocking, blur, motion) reordered with up and down buttons, with weights by position 40, 25, 15, 10, 10, and four threshold sliders (fingers at least, text at least, blocking at most, blur at most) with None / Lenient / Middle / Strict presets. Winners per lane recompute as they change; a "Your settings" line states the current order and thresholds in words so they can be read back for the record. Settings are not saved between visits. The operator's chosen order and thresholds are still to be recorded here once given.
+
+**Thresholds all run the same way (operator, 2026-12-19: "as I move blocking, it does the opposite... you can't raise the bar moving left").** On the page, blocking and blur are now shown as higher-is-better scores from 0 to 100: clean hands = 100 − (blocking × original − 1) × 100, sharpness = 100 − (blur × original − 1) × 100, the same mapping the combined score already used. All four sliders are "at least", and moving right always drops more encodes. Presets in the new scale (fingers / text / clean hands / sharpness): lenient 65 / 50 / 20 / 80, middle 80 / 70 / 40 / 85, strict 85 / 80 / 60 / 90, which are the earlier 1.8×, 1.6×, 1.4× and 1.20×, 1.15×, 1.10× limits. Cards, table, chart and the settings line use the same names; the chart's second axis is gone. The stored data keeps the raw × original values.
+
+**Crops that explain each number (operator, 2026-12-19: "make every hero number explain itself with a pixel-peep crop ... each beside the matching source crop").** New `lane-crops.py`. For each of the 102 cells it takes per-frame scores on every 10th source frame (150 frames): region VMAF for the signer box and the label at view size, blockdetect on the hands at the encode's own size, blurdetect on the hands at view size. For each score the crop shown is the sampled frame nearest that cell's median, skipping frames where a skin-colour search finds no hands. The hands window is 20% of the frame width, 4:3, placed by that search on the original. Fingers and sharpness crops are the encode scaled to view size as scored; the clean-hands crop is the encode's own pixels enlarged with nearest neighbour; the text crop is the label box. One sheet image per cell (8 tiles), kept out of the repo with the samples. Ran at 6 jobs, one thread each, nice 19. Limits: per-frame scores are on a 1-in-10 sample, so "typical" is the median of the sample; the hands window sometimes includes the chin; sheets are JPEG, so they add slight compression of their own. The page also gained a "Start here" list of five steps at the top.
+
+**Who beats the winner, and what raising a bar costs (operator, 2026-12-19: "Can you tell me how many of them got a better score than what this winner got on the fingers? ... if I do that, then I can actually see ... it makes the other things worse").** Under each score on a winner card the page now says how many encodes in that lane score higher on that one measure, the best such score, and how many of those pass the thresholds as set. A button raises that threshold to one point above the winner's score. Once any setting differs from the starting point, a bar at the top of the winners says what changed, each card shows the earlier winner and the difference on all four scores, and Undo restores the starting point; "Keep these" makes the current settings the new starting point. Thresholds apply to every lane, so raising one for a lane can leave another lane with nothing passing; the cards show that.
+
+**Thresholds per bitrate (operator, 2026-12-19: "each bit rate needs its own temporary threshold overrides").** The sliders in the rules section are now the general thresholds. Each lane card can hold its own values for any of the four: the raise-the-bar buttons set them for that lane only, and a "Thresholds for this bitrate only" panel on the card has four sliders. A card with its own values says so ("Only for 512k: fingers ≥ 82 (general 65)") and has a reset; the rules section has a remove-all. The "Your settings" line lists them. Undo and the trade-off deltas cover them too. Also recorded the same day: the YouTube master for Daniel 1 is format 315, 3840×2160 VP9 at 60 fps and about 7.3 Mbps; a half-size round trip of the signer box loses little at 2160 (48.6 dB luma PSNR) against 42.7 dB at 1080, so it carries little detail above 1080p.
+
+**Source survey (operator, 2026-12-19: "see if there's a way for us to find a video that seems cleaner than the one we're using").** New `source-survey.py`, run on the 51 masters already on the machine (13 Daniel, 37 New Testament, 1 dictionary); nothing new was downloaded. Per video: 9 frames over 16 s from the middle, signer box, luma PSNR of a half-size round trip at native size and from a 1080-high copy, blockdetect and blurdetect. Results: `experiments/video-sign-settings/results/2026-12-19-source-survey.tsv`. 48 of 51 are 3840×2160 at 60 fps (37 VP9 at 4.8 to 14 Mbps, 11 AV1 at 3.7 to 6.2 Mbps); 3 are 1080p only. Standard verse-layout videos cluster at 48 to 54 dB for the native round trip (Daniel 1: 50.0), so none carries much detail above 1080p. Outliers are different layouts, checked by eye on one frame each: the two book introductions (32.4 and 38.7 dB) and Revelation 19 (43.3) have rendered text inside the box, and the dictionary entry (45.8, 14 Mbps) has a painted background. The rendered text is crisp at 1:1, so the edit is a real 4K composite; the signer footage is the soft part. Lowest among standard-layout videos: Revelation 7 (44.9 dB, 11.1 Mbps), Acts 1 (47.3), Daniel 2 (47.9). Daniel 1 has the lowest blockdetect value of the verse videos (1.725). Limits: 9 frames from one window per video; the round-trip figure also moves with motion and framing, so differences of a point or two are not meaningful; cause of the softness (camera, keying, YouTube encode) not established.
+
+Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
+
+Operator rules for the matrix (2026-12-18):
+
+- **Video only.** The signed message is visual and the tracks carry no music, so every encode has no audio stream. Checked: every encode command in both runners passes `-an`; the lossless references, the current output and all eight review clips have zero audio streams. Achieved bitrate is file bytes over duration, so it counts video plus MP4 container overhead and nothing else.
+- **Frame-rate floor.** Highest score alone would favour very low frame rates, so the minimum is half the source's real frame rate. The source is really 50 fps, so the floor is 25 fps. The matrix holds 50 and 25 only.
+- **Pacing.** 50 and 25 fps divide the true cadence evenly. 60 fps keeps the upload's duplicated sixth frame, and 30 fps (every other frame of that) advances by 2, 2, 1, 2, 2 source frames; both pace motion unevenly. This follows from the duplicate pattern measured in this session; it has not been judged by eye. The lane design drops 60 and 30 fps.
+
+Frame-rate conversion bug found and fixed (2026-12-18, before any half-rate result was reported): with this FFmpeg 9.0 build, the `-r` output option passes the first four source frames and only then starts dropping, so a half-rate encode ran three source frames late against its reference (source frames 0, 1, 2, 3, 5, 7, … instead of 0, 2, 4, …). The 432×240, 25 fps, 128k signer score read 5.6 because of it; with the `fps` filter it reads 32.2. Encode commands now set the rate with `fps=N` in the filter chain. Only half-rate encodes were affected; the 60 fps settings screen was not. First-session 30 fps numbers used a different pipeline and were not rechecked.
+
+How half rate is scored: a 25 fps encode is frame-doubled and compared with the 50 fps reference, so every second frame is a held frame compared with a reference frame that has moved on. The score therefore charges 25 fps for lost motion as well as crediting it for sharper frames. That is a crude stand-in for smoothness and must be confirmed by eye.
+
+Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `encodeWallMs`.
+
+## Process notes
+
+- The operator's research report on x264 settings (five research rounds: x264 docs and source, forum lore, metrics, sign-language literature, x265) is in the repo at `research/sign-language-video/2026-12-18-x264-settings-for-sign-language-video.md`. The catalog and the candidate derive from it and from the first screen.
+- Operator rule from 2026-12-18: every research or test round is committed and pushed when it finishes, at least the journal.
+- Encoding on the Mac mini is capped at 6 of 12 cores, lowest priority.

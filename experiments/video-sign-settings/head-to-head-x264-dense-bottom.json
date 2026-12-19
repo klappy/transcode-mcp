@@ -1,0 +1,226 @@
+{
+ "about": "Dense round of the x264 lane head-to-head (operator, 2026-12-18: 'we need more transcodes to really see the trend lines'). Candidate settings only. Adds resolution steps between the first round's sizes and one or two steps past each pair's ends; every size is a whole number of 16x16 macroblocks near 16:9 (FFmpeg sets the sample aspect ratio so it displays at 16:9). This file lists only the cells the first round did not already encode; read it together with the matching head-to-head-x264-pair-*.json. The size list is the assistant's choice, not the operator's. Bottom pair (128k, 256k): 192p to 720p, 25 fps plus the 50 fps the first round left out; source and views as the first round.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   1616,
+   912
+  ],
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 128,
+   "sizes": [
+    [
+     336,
+     192
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     1088,
+     608
+    ],
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 128,
+   "sizes": [
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     864,
+     480
+    ],
+    [
+     960,
+     544
+    ],
+    [
+     1088,
+     608
+    ],
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    50
+   ]
+  },
+  {
+   "kbps": 256,
+   "sizes": [
+    [
+     336,
+     192
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     1088,
+     608
+    ],
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 256,
+   "sizes": [
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     864,
+     480
+    ],
+    [
+     960,
+     544
+    ],
+    [
+     1088,
+     608
+    ],
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    50
+   ]
+  }
+ ]
+}

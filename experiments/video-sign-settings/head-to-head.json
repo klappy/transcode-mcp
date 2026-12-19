@@ -1,0 +1,28 @@
+{
+  "about": "Head-to-head plan for head-to-head.mjs. Every variant runs in every matrix cell and every curve point; cells shared by both run once. Variants are ordered cheapest first. H.264 is the delivery codec; HEVC and AV1 are comparison rows only. x264-tuned matches combos-tuned.json. The HEVC sign-like rows use qcomp 0.5 because x265 documents 0.5 as its minimum; qcomp 0.4 failed to open the encoder on 2026-12-18.",
+  "seconds": 30,
+  "matrix": { "sizes": [[960, 544], [1280, 720], [1616, 912]], "fps": [60, 50, 30, 25], "kbps": [300, 450, 700] },
+  "curve": { "size": [960, 544], "fps": 60, "kbps": [250, 300, 380, 450, 550, 700] },
+  "views": [[1616, 912], [960, 544]],
+  "families": [
+    { "name": "60", "refFps": 60, "fps": [60, 30] },
+    { "name": "50", "refFps": 50, "fps": [50, 25] }
+  ],
+  "variants": [
+    { "name": "x264-control", "codec": "h264" },
+    { "name": "x264-tuned", "codec": "h264", "x264": [
+      { "key": "preset", "value": "slower" },
+      { "key": "aq-strength", "value": 0.2 },
+      { "key": "qcomp", "value": 0.4 },
+      { "key": "ref", "value": 0.2 },
+      { "key": "psy-rd", "value": "0.5,0.15" },
+      { "key": "chroma-qp-offset", "value": 7 }
+    ] },
+    { "name": "hevc-main10-medium", "codec": "hevc", "args": ["-c:v", "libx265", "-preset", "medium", "-pix_fmt", "yuv420p10le"] },
+    { "name": "av1-svt-preset6-10bit", "codec": "av1", "passes": 1, "args": ["-c:v", "libsvtav1", "-preset", "6", "-pix_fmt", "yuv420p10le", "-g", "{keyint}"] },
+    { "name": "hevc-main10-slower", "codec": "hevc", "args": ["-c:v", "libx265", "-preset", "slower", "-pix_fmt", "yuv420p10le"] },
+    { "name": "hevc-main10-slower-flat", "codec": "hevc", "args": ["-c:v", "libx265", "-preset", "slower", "-pix_fmt", "yuv420p10le"], "params": "no-sao=1:aq-mode=3:aq-strength=0.6:deblock=-1,-1:tskip=1" },
+    { "name": "hevc-main10-slower-signlike", "codec": "hevc", "args": ["-c:v", "libx265", "-preset", "slower", "-pix_fmt", "yuv420p10le"], "params": "aq-mode=1:aq-strength=0.2:qcomp=0.5:cbqpoffs=4:crqpoffs=4:no-sao=1:tskip=1" },
+    { "name": "hevc-main-slower-signlike", "codec": "hevc", "args": ["-c:v", "libx265", "-preset", "slower", "-pix_fmt", "yuv420p"], "params": "aq-mode=1:aq-strength=0.2:qcomp=0.5:cbqpoffs=4:crqpoffs=4:no-sao=1:tskip=1" }
+  ]
+}

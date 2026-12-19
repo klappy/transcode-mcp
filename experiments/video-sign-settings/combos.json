@@ -1,0 +1,10 @@
+[
+  [{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.4}],
+  [{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.4},{"key":"chroma-qp-offset","value":6}],
+  [{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.4},{"key":"chroma-qp-offset","value":6},{"key":"ref","value":0.2}],
+  [{"key":"preset","value":"veryslow"},{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.4},{"key":"chroma-qp-offset","value":6}],
+  [{"key":"preset","value":"veryslow"},{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.4},{"key":"chroma-qp-offset","value":6},{"key":"psy-rd","value":"0.0,0.0"}],
+  [{"key":"preset","value":"veryslow"},{"key":"aq-strength","value":0.2},{"key":"qcomp","value":0.5},{"key":"chroma-qp-offset","value":6}],
+  [{"key":"preset","value":"veryslow"},{"key":"aq-strength","value":0},{"key":"qcomp","value":0.3},{"key":"chroma-qp-offset","value":6}],
+  [{"key":"tune","value":"animation"},{"key":"preset","value":"veryslow"},{"key":"qcomp","value":0.4},{"key":"chroma-qp-offset","value":6}]
+]
