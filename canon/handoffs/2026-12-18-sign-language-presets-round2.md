@@ -156,6 +156,19 @@ Reading:
 
 Only 1024k changes, from 50 to 25 fps. Caution: frames-present scoring can never favour 50 fps at equal bitrate, because it gives no credit for motion; where both rates were tested it picks 25 fps by construction. Whether 25 fps reads well for signing is a judgement for the eye, and the top pair has no 25 fps cells to compare. Making frames present the primary score rests on a relayed one-word answer from the call and should be confirmed by the operator.
 
+**Blocking as a third line (operator, on the 512k showcase: "clearly there's a lot of macro blocking"; "that needs to be a third line we plot").** `lane-block.py` runs FFmpeg `blockdetect` (no reference) on each encode at its own size, per frame, averaged over the clip: whole frame, and the hands area cropped on 16-pixel boundaries. Unencoded baselines (whole / hands): 544p 2.54 / 1.55, 1080p 2.71 / 1.67, 2160p 3.13 / 1.93. The plot shows hands blocking as a multiple of the baseline at that size (interpolated by height), on an inverted right axis. Hands blocking, × original, candidate cells:
+
+| Lane | Cells (height@fps: ×) |
+| --- | --- |
+| 128k | 240@25 1.35, 320@25 1.76, 480@25 1.73, 544@25 1.70 |
+| 256k | 240@25 0.98, 320@25 1.22, 480@25 1.62, 544@25 1.72 |
+| 512k | 544: 1.51/1.40 (50/25), 720: 1.52/1.51, 912: 1.57/1.52, 1088: 1.66/1.65 |
+| 1024k | 544: 1.10/1.07, 720: 1.23/1.20, 912: 1.30/1.24, 1088: 1.40/1.35 |
+| 2048k | 1088 1.19, 1440 1.24, 2160 1.43 |
+| 4096k | 1088 1.14, 1440 1.09, 2160 1.38 |
+
+Reading: blocking rises with size at a fixed bitrate and falls with bitrate, and 25 fps is slightly cleaner than 50 fps at every size; the measure is orderly, not noisy, on these 30 cells. The rule's picks at 128k, 256k and 512k are among the blockiest cells of their lanes, because the rule favours the size that keeps the label readable. Picks not changed: blocking is not yet part of the rule (operator's decision). Limits: measured at encode size, so it does not see how blocks look after upscaling to the screen; x264's deblocking filter was left at its default. For the dense round, run `lane-block.py` after `lane-report.py`.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):

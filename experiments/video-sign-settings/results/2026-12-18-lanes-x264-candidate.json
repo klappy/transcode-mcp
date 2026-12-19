@@ -15,7 +15,9 @@
     "text_pf": 14.99,
     "sign_ssim": 0.9509,
     "text_ssim": 0.8108,
-    "wall": 7267
+    "wall": 7267,
+    "block": 4.656,
+    "block_hands": 2.096
    },
    {
     "w": 576,
@@ -30,7 +32,9 @@
     "text_pf": 41.74,
     "sign_ssim": 0.954,
     "text_ssim": 0.8728,
-    "wall": 7206
+    "wall": 7206,
+    "block": 6.316,
+    "block_hands": 2.734
    },
    {
     "w": 864,
@@ -45,7 +49,9 @@
     "text_pf": 72.32,
     "sign_ssim": 0.9527,
     "text_ssim": 0.9464,
-    "wall": 7303
+    "wall": 7303,
+    "block": 5.844,
+    "block_hands": 2.688
    },
    {
     "w": 960,
@@ -60,7 +66,9 @@
     "text_pf": 76.74,
     "sign_ssim": 0.9505,
     "text_ssim": 0.9727,
-    "wall": 7378
+    "wall": 7378,
+    "block": 4.931,
+    "block_hands": 2.63
    }
   ]
  },
@@ -80,7 +88,9 @@
     "text_pf": 15.47,
     "sign_ssim": 0.9663,
     "text_ssim": 0.8115,
-    "wall": 7077
+    "wall": 7077,
+    "block": 2.013,
+    "block_hands": 1.521
    },
    {
     "w": 576,
@@ -95,7 +105,9 @@
     "text_pf": 42.23,
     "sign_ssim": 0.9707,
     "text_ssim": 0.8804,
-    "wall": 7121
+    "wall": 7121,
+    "block": 3.283,
+    "block_hands": 1.895
    },
    {
     "w": 864,
@@ -110,7 +122,9 @@
     "text_pf": 80.4,
     "sign_ssim": 0.9733,
     "text_ssim": 0.9604,
-    "wall": 7225
+    "wall": 7225,
+    "block": 5.856,
+    "block_hands": 2.507
    },
    {
     "w": 960,
@@ -125,7 +139,9 @@
     "text_pf": 90.09,
     "sign_ssim": 0.9733,
     "text_ssim": 0.9862,
-    "wall": 7234
+    "wall": 7234,
+    "block": 5.78,
+    "block_hands": 2.665
    }
   ]
  },
@@ -145,7 +161,9 @@
     "text_pf": 20.21,
     "sign_ssim": 0.9771,
     "text_ssim": 0.9106,
-    "wall": 25965
+    "wall": 25965,
+    "block": 5.082,
+    "block_hands": 2.345
    },
    {
     "w": 960,
@@ -160,7 +178,9 @@
     "text_pf": 21.02,
     "sign_ssim": 0.9807,
     "text_ssim": 0.9111,
-    "wall": 25371
+    "wall": 25371,
+    "block": 4.228,
+    "block_hands": 2.175
    },
    {
     "w": 1280,
@@ -175,7 +195,9 @@
     "text_pf": 50.62,
     "sign_ssim": 0.9772,
     "text_ssim": 0.9496,
-    "wall": 26332
+    "wall": 26332,
+    "block": 4.971,
+    "block_hands": 2.426
    },
    {
     "w": 1280,
@@ -190,7 +212,9 @@
     "text_pf": 53.7,
     "sign_ssim": 0.9815,
     "text_ssim": 0.951,
-    "wall": 25671
+    "wall": 25671,
+    "block": 4.187,
+    "block_hands": 2.398
    },
    {
     "w": 1616,
@@ -205,7 +229,9 @@
     "text_pf": 68.37,
     "sign_ssim": 0.9751,
     "text_ssim": 0.971,
-    "wall": 26695
+    "wall": 26695,
+    "block": 5.004,
+    "block_hands": 2.56
    },
    {
     "w": 1616,
@@ -220,7 +246,9 @@
     "text_pf": 74.68,
     "sign_ssim": 0.9808,
     "text_ssim": 0.9754,
-    "wall": 26051
+    "wall": 26051,
+    "block": 4.7,
+    "block_hands": 2.49
    },
    {
     "w": 1920,
@@ -235,7 +263,9 @@
     "text_pf": 80.59,
     "sign_ssim": 0.9715,
     "text_ssim": 0.9855,
-    "wall": 27202
+    "wall": 27202,
+    "block": 5.057,
+    "block_hands": 2.777
    },
    {
     "w": 1920,
@@ -250,7 +280,9 @@
     "text_pf": 86.78,
     "sign_ssim": 0.9792,
     "text_ssim": 0.9891,
-    "wall": 26539
+    "wall": 26539,
+    "block": 5.347,
+    "block_hands": 2.759
    }
   ]
  },
@@ -270,7 +302,9 @@
     "text_pf": 21.34,
     "sign_ssim": 0.985,
     "text_ssim": 0.9122,
-    "wall": 28288
+    "wall": 28288,
+    "block": 2.874,
+    "block_hands": 1.699
    },
    {
     "w": 960,
@@ -285,7 +319,9 @@
     "text_pf": 21.6,
     "sign_ssim": 0.9872,
     "text_ssim": 0.9116,
-    "wall": 25653
+    "wall": 25653,
+    "block": 2.481,
+    "block_hands": 1.657
    },
    {
     "w": 1280,
@@ -300,7 +336,9 @@
     "text_pf": 54.66,
     "sign_ssim": 0.9864,
     "text_ssim": 0.9522,
-    "wall": 26502
+    "wall": 26502,
+    "block": 3.179,
+    "block_hands": 1.958
    },
    {
     "w": 1280,
@@ -315,7 +353,9 @@
     "text_pf": 55.07,
     "sign_ssim": 0.9889,
     "text_ssim": 0.9522,
-    "wall": 25764
+    "wall": 25764,
+    "block": 2.786,
+    "block_hands": 1.913
    },
    {
     "w": 1616,
@@ -330,7 +370,9 @@
     "text_pf": 75.7,
     "sign_ssim": 0.9865,
     "text_ssim": 0.9755,
-    "wall": 26936
+    "wall": 26936,
+    "block": 3.493,
+    "block_hands": 2.126
    },
    {
     "w": 1616,
@@ -345,7 +387,9 @@
     "text_pf": 77.56,
     "sign_ssim": 0.9893,
     "text_ssim": 0.9765,
-    "wall": 26031
+    "wall": 26031,
+    "block": 2.94,
+    "block_hands": 2.029
    },
    {
     "w": 1920,
@@ -360,7 +404,9 @@
     "text_pf": 89.01,
     "sign_ssim": 0.9859,
     "text_ssim": 0.9935,
-    "wall": 27203
+    "wall": 27203,
+    "block": 4.079,
+    "block_hands": 2.347
    },
    {
     "w": 1920,
@@ -375,7 +421,9 @@
     "text_pf": 91.57,
     "sign_ssim": 0.9892,
     "text_ssim": 0.9944,
-    "wall": 26102
+    "wall": 26102,
+    "block": 3.664,
+    "block_hands": 2.261
    }
   ]
  },
@@ -395,7 +443,9 @@
     "text_pf": 92.26,
     "sign_ssim": 0.9923,
     "text_ssim": 0.9953,
-    "wall": 27281
+    "wall": 27281,
+    "block": 3.088,
+    "block_hands": 1.991
    },
    {
     "w": 2560,
@@ -410,7 +460,9 @@
     "text_pf": 94.66,
     "sign_ssim": 0.9917,
     "text_ssim": 0.998,
-    "wall": 37438
+    "wall": 37438,
+    "block": 3.093,
+    "block_hands": 2.176
    },
    {
     "w": 3840,
@@ -425,7 +477,9 @@
     "text_pf": 95.04,
     "sign_ssim": 0.9884,
     "text_ssim": 0.9984,
-    "wall": 54120
+    "wall": 54120,
+    "block": 4.424,
+    "block_hands": 2.762
    }
   ]
  },
@@ -445,7 +499,9 @@
     "text_pf": 93.44,
     "sign_ssim": 0.9956,
     "text_ssim": 0.996,
-    "wall": 27846
+    "wall": 27846,
+    "block": 3.045,
+    "block_hands": 1.916
    },
    {
     "w": 2560,
@@ -460,7 +516,9 @@
     "text_pf": 95.89,
     "sign_ssim": 0.9954,
     "text_ssim": 0.9986,
-    "wall": 42685
+    "wall": 42685,
+    "block": 2.325,
+    "block_hands": 1.92
    },
    {
     "w": 3840,
@@ -475,7 +533,9 @@
     "text_pf": 96.65,
     "sign_ssim": 0.9947,
     "text_ssim": 0.9993,
-    "wall": 68404
+    "wall": 68404,
+    "block": 4.032,
+    "block_hands": 2.666
    }
   ]
  }

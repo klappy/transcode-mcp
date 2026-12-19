@@ -66,7 +66,7 @@ const $ = id => document.getElementById(id), mk = (t, c, x) => { const e = docum
 $('h').textContent = `${D.lane}k: 25 fps against 50 fps, same size, same bitrate`;
 $('sub').textContent = `Each pair is the same picture size at ${D.lane} kbps. 25 fps spends the bits on half as many frames, so each frame is sharper; 50 fps keeps all the motion. The fingers score is VMAF against the 50 fps original: for 25 fps each frame is held twice, so the score is charged for the motion it drops. "Per-frame" scores only the frames the encode has. Viewed at ${D.view.replace('x', '×')}. Videos are the first 10 s of each exact encode.`;
 const cell = (h, f) => D.cells.find(c => c.h === h && c.fps === f);
-const nums = c => `Fingers <b>${c.sign.toFixed(1)}</b> · per-frame <b>${c.sign_pf.toFixed(1)}</b> · Text <b>${c.text.toFixed(1)}</b> · ${c.got} kbps` + (c.gate ? '' : ' <span class="warn">over budget (outside ±5%)</span>');
+const nums = c => `Fingers <b>${c.sign.toFixed(1)}</b> · per-frame <b>${c.sign_pf.toFixed(1)}</b> · Text <b>${c.text.toFixed(1)}</b>${c.block_hands ? ` · Blocking, hands <b>${c.block_hands.toFixed(2)}</b> (original 1.67)` : ''} · ${c.got} kbps` + (c.gate ? '' : ' <span class="warn">over budget (outside ±5%)</span>');
 for (const h of D.heights) {
   const a = cell(h, 25), b = cell(h, 50), sec = mk('section');
   sec.append(mk('h2', '', `${a.w}×${a.h}`));
