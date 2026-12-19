@@ -63,6 +63,14 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 .tile img{position:absolute;left:0;width:125%;height:auto;display:block}
 .tile.text img{width:100%}
 .pair figcaption{font-size:11px;color:var(--mut);margin-top:2px}
+.beat{font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:0 0 8px;padding:8px;background:var(--bg);border-radius:8px}
+.basebar{position:sticky;top:0;z-index:4;margin-bottom:10px;border-color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.basebar[hidden]{display:none}
+.delta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;padding:8px;border-radius:8px;background:var(--accent-bg)}
+.delta b{flex-basis:100%}
+.dl{padding:3px 8px;border-radius:999px;background:var(--card);font-variant-numeric:tabular-nums;font-weight:600}
+.dl.up{color:var(--accent)}.dl.dn{color:var(--warn)}
+.pick{scroll-margin-top:150px}
 #picks{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:640px){#picks{grid-template-columns:1fr 1fr}}
 @media (min-width:980px){#picks{grid-template-columns:1fr 1fr 1fr}}
@@ -124,7 +132,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 <ol class="steps">
 <li><b>Look at the winners.</b> There is one per bitrate, already chosen with starting settings. <a href="#h-picks">Jump to the winners</a>.</li>
 <li><b>Check each number with your eyes.</b> Under every score is a crop of this encode beside the original, so you can see why it got that number.</li>
-<li><b>If a winner looks wrong, change the rules.</b> Reorder the priorities or slide a threshold right to raise the bar. The winners update at once.</li>
+<li><b>If a number is not good enough, raise its bar.</b> Each score says how many encodes beat it and has a button to raise that bar. The cards then show what the new winner gained and lost, with an Undo.</li>
 <li><b>Tap “Compare with next”</b> to see a winner against its runner-up in a split view you can zoom.</li>
 <li><b>When you are happy,</b> read me the “Your settings” line and I will record it.</li>
 </ol>
@@ -163,6 +171,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 
 <section aria-labelledby="h-picks">
 <h2 id="h-picks">Winners</h2>
+<div class="card basebar" id="basebar" hidden><p id="basetext"></p><div class="acts"><button class="btn pri" id="undo">Undo changes</button><button class="btn" id="keep">Keep these as the new starting point</button></div></div>
 <div id="picks"></div>
 </section>
 
@@ -248,6 +257,8 @@ function renderChoices() {
   $('basis-pf').setAttribute('aria-pressed', S.basis === 'pf'); $('basis-mo').setAttribute('aria-pressed', S.basis === 'mo');
 }
 function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, clean hands ≥ ${S.thr[2]}, sharpness ≥ ${S.thr[3]}.`; renderPicks(); renderChart(); renderTable(); }
+$('undo').onclick = () => { S.thr = [...S.base.thr]; S.order = [...S.base.order]; render(); };
+$('keep').onclick = () => { S.base = null; render(); };
 $('basis-pf').onclick = () => { S.basis = 'pf'; render(); }; $('basis-mo').onclick = () => { S.basis = 'mo'; render(); };
 
 function stat(label, val, color, ok) {
@@ -264,6 +275,17 @@ function why(c) {
   for (const [k, label, col, get, help, kind] of WHY) {
     const m = el('div', { class: 'm' }), hd = el('div', { class: 'hd' }), dot = el('i'); dot.style.background = `var(${col})`;
     hd.append(dot, el('b', {}, get(c).toFixed(0)), el('span', { class: 'nm' }, label)); m.append(hd, el('p', {}, help));
+    const ti = WHY.findIndex(w => w[0] === k), lane = laneOf(c.kbps), mine = get(c);
+    const better = lane.cells.filter(x => x.gate && get(x) > mine + 1e-9), pass = better.filter(x => !fails(x).length).length;
+    const bt = el('div', { class: 'beat' });
+    if (!better.length) bt.append(el('span', {}, `Best ${label.toLowerCase()} score in this lane.`));
+    else {
+      bt.append(el('span', {}, `${better.length} of ${lane.cells.length} encodes here score higher on ${label.toLowerCase()} (best ${Math.max(...better.map(get)).toFixed(0)}). ${pass === 0 ? 'None of them passes' : pass === 1 ? '1 of them passes' : pass + ' of them pass'} your thresholds as set.`));
+      const b = el('button', { class: 'btn' }, `Raise the ${label.toLowerCase()} bar to ${Math.min(100, Math.floor(mine) + 1)}`);
+      b.onclick = () => { S.thr[ti] = Math.min(100, Math.floor(mine) + 1); S.focus = c.kbps; render(); const t = $('pick-' + c.kbps); if (t) t.scrollIntoView({ block: 'start' }); };
+      bt.append(b);
+    }
+    m.append(bt);
     const cr = c.crops && c.crops[k];
     if (cr) {
       const pair = el('div', { class: 'pair' + (kind === 'text' ? ' wide' : '') });
@@ -278,14 +300,35 @@ function why(c) {
   }
   return box;
 }
+const snap = () => ({ thr: [...S.thr], order: [...S.order], win: Object.fromEntries(DATA.lanes.map(l => [l.kbps, ranked(l)[0] || null])) });
+const changed = () => S.base && (S.base.thr.some((v, i) => v !== S.thr[i]) || S.base.order.some((v, i) => v !== S.order[i]));
 function renderPicks() {
   const host = $('picks'); host.innerHTML = '';
+  if (!S.base) S.base = snap();
+  const bar = $('basebar'); bar.hidden = !changed();
+  if (changed()) {
+    const ch = SL.map((x, i) => S.thr[i] !== S.base.thr[i] ? `${x[0].replace(' at least', '').toLowerCase()} ${S.base.thr[i]} → ${S.thr[i]}` : null).filter(Boolean);
+    if (S.base.order.some((v, i) => v !== S.order[i])) ch.push('priority order');
+    $('basetext').textContent = `You changed: ${ch.join(', ')}. Each card shows what that cost or gained against the earlier winner.`;
+  }
   for (const lane of DATA.lanes) {
     const r = ranked(lane), w = r[0], card = el('div', { class: 'card pick' + (w ? '' : ' none') });
+    card.id = 'pick-' + lane.kbps;
+    const was = S.base.win[lane.kbps];
     const top = el('div', { class: 'top' }); top.append(el('span', { class: 'lane' }, `${lane.kbps} kbps`), el('span', { class: 'mut' }, `${r.length} of ${lane.cells.length} pass`));
     card.append(top);
     if (w) {
       card.append(el('div', { class: 'win' }, name(w)));
+      if (changed()) {
+        const d = el('div', { class: 'delta' });
+        if (was === w) d.append(el('span', {}, 'Same winner as before your change.'));
+        else if (!was) d.append(el('span', {}, 'Nothing passed before your change.'));
+        else {
+          d.append(el('b', {}, `Was ${name(was)}. Against it:`));
+          for (const [, label, , get] of WHY) { const v = Math.round(get(w)) - Math.round(get(was)); const s = el('span', { class: 'dl ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') }, `${label} ${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v)}`); d.append(s); }
+        }
+        card.append(d);
+      }
       card.append(why(w));
       const nx = r[1]; card.append(el('p', { class: 'mut' }, nx ? `Next best: ${name(nx)}, ${(comb(w) - comb(nx)).toFixed(1)} behind${comb(w) - comb(nx) < 1 ? ' (a tie on one clip)' : ''}.` : 'The only cell that passes.'));
       const acts = el('div', { class: 'acts' });
@@ -296,6 +339,7 @@ function renderPicks() {
       card.append(acts);
     } else {
       card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'));
+      if (changed() && was) card.append(el('p', { class: 'mut' }, `Before your change the winner was ${name(was)}.`));
       const best = lane.cells.filter(c => c.gate).sort((a, b) => comb(b) - comb(a))[0];
       card.append(el('p', { class: 'mut' }, `Closest: ${name(best)}, fails on ${fails(best).join(', ')}.`));
       const acts = el('div', { class: 'acts' }); const ch = el('button', { class: 'btn' }, 'Chart'); ch.onclick = () => { S.lane = lane.kbps; render(); $('lane-section').scrollIntoView({ behavior: 'smooth' }); }; acts.append(ch); card.append(acts);
