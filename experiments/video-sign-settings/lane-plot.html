@@ -36,6 +36,17 @@ p{margin:0}.mut{color:var(--mut);font-size:13px}
 button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;display:flex;align-items:center}
 .floorline{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.prio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:p}
+.prio li{counter-increment:p;display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 10px;min-height:48px}
+.prio li::before{content:counter(p);font-weight:700;color:var(--mut);width:14px}
+.prio .nm{flex:1;font-weight:600;display:flex;align-items:center;gap:8px}
+.prio .wt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:400}
+.prio button{width:44px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
+.prio button:disabled{opacity:.3;cursor:default}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.sl label{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.sl output{font-variant-numeric:tabular-nums;font-weight:700}
+.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ink)}
 #picks{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:640px){#picks{grid-template-columns:1fr 1fr}}
 @media (min-width:980px){#picks{grid-template-columns:1fr 1fr 1fr}}
@@ -80,7 +91,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 #vids.one{grid-template-columns:1fr}
 #vids video{width:100%;max-height:26vh;background:#000;border-radius:8px;display:block}
 #vids .nums{font-size:12px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
-#vids[hidden]{display:none}
+#vids[hidden],#ctl[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -92,21 +103,19 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </header>
 
 <section aria-labelledby="h-choices">
-<h2 id="h-choices">1 · Your two choices</h2>
+<h2 id="h-choices">1 · Your priorities and thresholds</h2>
 <div class="card stack">
   <div>
-    <div class="q">How strict are the quality floors?</div>
-    <div class="seg" id="seg-floor" role="group" aria-label="Quality floors"></div>
-    <p class="floorline" id="floorline" style="margin-top:6px"></p>
-  </div>
-  <div>
-    <div class="q">After fingers, what matters more?</div>
-    <div class="seg" id="seg-prio" role="group" aria-label="Priority after fingers">
-      <button id="prio-text" aria-pressed="true">Readable verse label</button>
-      <button id="prio-block" aria-pressed="false">Clean hands (less blocking)</button>
-    </div>
+    <div class="q">Priorities, most important first</div>
+    <ol id="prio" class="prio"></ol>
     <p class="floorline" id="weightline" style="margin-top:6px"></p>
   </div>
+  <div>
+    <div class="q">Thresholds: drop any encode that misses one</div>
+    <div class="seg" id="seg-floor" role="group" aria-label="Threshold presets"></div>
+    <div id="sliders" class="stack" style="gap:10px;margin-top:10px"></div>
+  </div>
+  <p class="floorline" id="summary"></p>
   <details>
     <summary>More options</summary>
     <div class="stack" style="margin-top:6px">
@@ -116,7 +125,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
           <button id="basis-pf" aria-pressed="true">Frames present</button>
           <button id="basis-mo" aria-pressed="false">With motion penalty</button>
         </div>
-        <p class="floorline" style="margin-top:6px">Frames present scores an encode only on the frames it has. With motion penalty holds each 25 fps frame twice against the 50 fps original. They are the same at 50 fps. Picks always use frames present, with the motion score as the smallest weight.</p>
+        <p class="floorline" style="margin-top:6px">Frames present scores an encode only on the frames it has. With motion penalty holds each 25 fps frame twice against the 50 fps original. They are the same at 50 fps. Fingers and text in the picks always use frames present; Motion in the priority list is the fingers score with the penalty.</p>
       </div>
     </div>
   </details>
@@ -124,7 +133,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </section>
 
 <section aria-labelledby="h-picks">
-<h2 id="h-picks">2 · Pick per lane</h2>
+<h2 id="h-picks">2 · Winners</h2>
 <div id="picks"></div>
 </section>
 
@@ -134,7 +143,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
   <svg id="chart" role="img" aria-label="Scores by picture size"></svg>
-  <p class="mut">Left axis: fingers and text, 0 to 100. Right axis: blocking and blur as a multiple of the original; higher on the chart is cleaner. Solid is 50 fps, dashed is 25 fps. Faded dots fail the floors. Tap a dot or a row to play it.</p>
+  <p class="mut">Left axis: fingers and text, 0 to 100. Right axis: blocking and blur as a multiple of the original; higher on the chart is cleaner. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
   <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocking</th><th>Blur</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
@@ -146,7 +155,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
     <button class="btn slotbtn" id="slotB" aria-pressed="false">B: tap here, then pick</button>
   </div>
   <div id="vids" class="one" hidden></div>
-  <div class="row">
+  <div class="row" id="ctl" hidden>
     <button class="btn pri" id="split">Split view + zoom</button>
     <button class="btn" id="play">Play / pause</button>
     <button class="btn" id="restart">Restart</button>
@@ -160,36 +169,55 @@ const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
 const el = (t, a = {}, txt) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-const FLOORS = { none: null, strict: [85, 80, 1.4, 1.10], middle: [80, 70, 1.6, 1.15], lenient: [65, 50, 1.8, 1.20] };
-const WEIGHTS = { text: { f: 40, t: 25, b: 15, r: 10, m: 10 }, block: { f: 40, t: 15, b: 25, r: 10, m: 10 } };
-const S = { floor: 'lenient', prio: 'text', basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
+const FLOORS = { none: [0, 0, 2.0, 1.30], lenient: [65, 50, 1.8, 1.20], middle: [80, 70, 1.6, 1.15], strict: [85, 80, 1.4, 1.10] };
+const RANKW = [40, 25, 15, 10, 10];
+const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Blocking', '--blk'], r: ['Blur', '--blr'], m: ['Motion', '--mut'] };
+const S = { order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 1.8, 1.20], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
 const inv = x => Math.max(0, Math.min(100, 100 - (x - 1) * 100));
-const comb = c => { const w = WEIGHTS[S.prio]; return (c.sign_pf * w.f + c.text_pf * w.t + inv(c.block_x) * w.b + inv(c.blur_x) * w.r + c.sign * w.m) / 100; };
+const comb = c => { const v = { f: c.sign_pf, t: c.text_pf, b: inv(c.block_x), r: inv(c.blur_x), m: c.sign }; return S.order.reduce((s, k, i) => s + v[k] * RANKW[i], 0) / 100; };
 function fails(c) {
   const r = []; if (!c.gate) r.push('over bitrate');
-  const f = FLOORS[S.floor]; if (!f) return r;
+  const f = S.thr;
   if (c.sign_pf < f[0]) r.push('fingers'); if (c.text_pf < f[1]) r.push('text'); if (c.block_x > f[2]) r.push('blocking'); if (c.blur_x > f[3]) r.push('blur');
   return r;
 }
 const ranked = lane => lane.cells.filter(c => !fails(c).length).sort((a, b) => comb(b) - comb(a));
 const laneOf = k => DATA.lanes.find(l => l.kbps === k);
 
-function seg(host, opts, get, set) {
-  host.innerHTML = '';
-  for (const [v, label] of opts) { const b = el('button', { 'aria-pressed': get() === v }, label); b.onclick = () => { set(v); render(); }; host.append(b); }
+const presetOf = () => Object.keys(FLOORS).find(k => FLOORS[k].every((v, i) => Math.abs(v - S.thr[i]) < 1e-9));
+const SL = [['Fingers at least', '--fing', 0, 100, 1, v => v.toFixed(0), 0], ['Text at least', '--text', 0, 100, 1, v => v.toFixed(0), 0], ['Blocking at most', '--blk', 1, 2, 0.05, v => v >= 2 ? 'off' : v.toFixed(2) + '×'], ['Blur at most', '--blr', 1, 1.3, 0.01, v => v >= 1.3 ? 'off' : v.toFixed(2) + '×']];
+function buildControls() {
+  const host = $('sliders');
+  SL.forEach(([label, col, min, max, step, fmt], i) => {
+    const d = el('div', { class: 'sl' }), l = el('label', { for: 'thr' + i }), sw = el('span', { class: 'sw' }); sw.style.background = `var(${col})`; l.append(sw, label);
+    const o = el('output', { id: 'thr' + i + 'o', for: 'thr' + i }), inp = el('input', { type: 'range', id: 'thr' + i, min, max, step });
+    inp.addEventListener('input', () => { S.thr[i] = +inp.value; renderLive(); });
+    d.append(l, o, inp); host.append(d);
+  });
+  const sg = $('seg-floor');
+  for (const [k, label] of [['none', 'None'], ['lenient', 'Lenient'], ['middle', 'Middle'], ['strict', 'Strict']]) { const b = el('button', { id: 'pre-' + k }, label); b.onclick = () => { S.thr = [...FLOORS[k]]; render(); }; sg.append(b); }
 }
 function renderChoices() {
-  seg($('seg-floor'), [['none', 'None'], ['lenient', 'Lenient'], ['middle', 'Middle'], ['strict', 'Strict']], () => S.floor, v => S.floor = v);
-  const f = FLOORS[S.floor];
-  $('floorline').textContent = f ? `Keeps a cell only if fingers ≥ ${f[0]}, text ≥ ${f[1]}, blocking ≤ ${f[2]}× the original and blur ≤ ${f[3].toFixed(2)}×.` : 'No floors: every cell that holds its bitrate stays in.';
-  $('prio-text').setAttribute('aria-pressed', S.prio === 'text'); $('prio-block').setAttribute('aria-pressed', S.prio === 'block');
-  const w = WEIGHTS[S.prio]; $('weightline').textContent = `Combined score weights: fingers ${w.f}, text ${w.t}, blocking ${w.b}, blur ${w.r}, motion ${w.m}.`;
+  const ol = $('prio'); ol.innerHTML = '';
+  S.order.forEach((k, i) => {
+    const li = el('li'), nm = el('span', { class: 'nm' }), sw = el('span', { class: 'sw' }); sw.style.background = `var(${METRICS[k][1]})`;
+    nm.append(sw, METRICS[k][0], el('span', { class: 'wt' }, `weight ${RANKW[i]}`));
+    const up = el('button', { 'aria-label': `Move ${METRICS[k][0]} up` }, '↑'), dn = el('button', { 'aria-label': `Move ${METRICS[k][0]} down` }, '↓');
+    up.disabled = i === 0; dn.disabled = i === S.order.length - 1;
+    const mv = d => { const o = S.order; [o[i], o[i + d]] = [o[i + d], o[i]]; render(); };
+    up.onclick = () => mv(-1); dn.onclick = () => mv(1);
+    li.append(nm, up, dn); ol.append(li);
+  });
+  $('weightline').textContent = 'The winner in each lane is the passing encode with the best weighted average. Weights go by position: 40, 25, 15, 10, 10.';
+  SL.forEach((x, i) => { $('thr' + i).value = S.thr[i]; $('thr' + i + 'o').textContent = x[5](S.thr[i]); });
+  const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k);
+  $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, blocking ≤ ${SL[2][5](S.thr[2])}, blur ≤ ${SL[3][5](S.thr[3])}.`;
   $('basis-pf').setAttribute('aria-pressed', S.basis === 'pf'); $('basis-mo').setAttribute('aria-pressed', S.basis === 'mo');
 }
-$('prio-text').onclick = () => { S.prio = 'text'; render(); }; $('prio-block').onclick = () => { S.prio = 'block'; render(); };
+function renderLive() { SL.forEach((x, i) => { $('thr' + i + 'o').textContent = x[5](S.thr[i]); }); const p = presetOf(); for (const k of Object.keys(FLOORS)) $('pre-' + k).setAttribute('aria-pressed', p === k); $('summary').textContent = `Your settings: ${S.order.map(k => METRICS[k][0].toLowerCase()).join(' > ')}; fingers ≥ ${S.thr[0]}, text ≥ ${S.thr[1]}, blocking ≤ ${SL[2][5](S.thr[2])}, blur ≤ ${SL[3][5](S.thr[3])}.`; renderPicks(); renderChart(); renderTable(); }
 $('basis-pf').onclick = () => { S.basis = 'pf'; render(); }; $('basis-mo').onclick = () => { S.basis = 'mo'; render(); };
 
 function stat(label, val, color, ok) {
@@ -215,7 +243,7 @@ function renderPicks() {
       const ch = el('button', { class: 'btn' }, 'Chart'); ch.onclick = () => { S.lane = lane.kbps; render(); $('lane-section').scrollIntoView({ behavior: 'smooth' }); }; acts.append(ch);
       card.append(acts);
     } else {
-      card.append(el('div', { class: 'win' }, 'Nothing passes these floors'));
+      card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'));
       const best = lane.cells.filter(c => c.gate).sort((a, b) => comb(b) - comb(a))[0];
       card.append(el('p', { class: 'mut' }, `Closest: ${name(best)}, fails on ${fails(best).join(', ')}.`));
       const acts = el('div', { class: 'acts' }); const ch = el('button', { class: 'btn' }, 'Chart'); ch.onclick = () => { S.lane = lane.kbps; render(); $('lane-section').scrollIntoView({ behavior: 'smooth' }); }; acts.append(ch); card.append(acts);
@@ -287,6 +315,7 @@ function renderDock(showVideos) {
   for (const s of ['A', 'B']) { const b = $('slot' + s); b.textContent = S[s] ? `${s}: ${full(S[s])}` : (s === 'A' ? 'A: tap a dot or a row' : 'B: tap here, then pick'); b.setAttribute('aria-pressed', S.slot === s); }
   const host = $('vids'); if (showVideos != null) host.hidden = !showVideos || !(S.A || S.B);
   $('hide').textContent = host.hidden ? 'Show videos' : 'Hide videos';
+  $('ctl').hidden = !(S.A || S.B);
   host.classList.toggle('one', !(S.A && S.B));
   for (const s of ['A', 'B']) {
     let box = host.querySelector(`[data-box="${s}"]`);
@@ -311,7 +340,7 @@ function route() {
   const c = m ? (laneOf(+m[1]) ? ranked(laneOf(+m[1]))[0] : null) : all.find(c => idOf(c) === h);
   if (c) { S.lane = c.kbps; render(); S.slot = 'A'; load(c); }
 }
-render(); renderDock(); route();
+buildControls(); render(); renderDock(); route();
 addEventListener('hashchange', route);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderChart, 120); });
 </script>
