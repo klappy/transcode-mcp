@@ -32,7 +32,7 @@ def main():
         for n in FRAMES:
             still(ff, enc, f"select='eq(n\\,{n // (50 // c['fps'])})',scale={w}:{h}:flags=lanczos,{CROP}", os.path.join(out, 'stills', f'{name}-{n}.jpg'))
         c['name'] = name
-    page = TEMPLATE.replace('/*DATA*/', json.dumps(dict(lane=int(lane), view=view, heights=heights, frames=FRAMES, cells=cells)))
+    page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(lane=int(lane), view=view, heights=heights, frames=FRAMES, cells=cells)))
     open(os.path.join(out, 'index.html'), 'w').write(page)
     print(len(cells), 'cells', sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs) // 1000, 'KB')
 
@@ -65,6 +65,7 @@ const D = /*DATA*/;
 const $ = id => document.getElementById(id), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 $('h').textContent = `${D.lane}k: 25 fps against 50 fps, same size, same bitrate`;
 $('sub').textContent = `Each pair is the same picture size at ${D.lane} kbps. 25 fps spends the bits on half as many frames, so each frame is sharper; 50 fps keeps all the motion. The fingers score is VMAF against the 50 fps original: for 25 fps each frame is held twice, so the score is charged for the motion it drops. "Per-frame" scores only the frames the encode has. Viewed at ${D.view.replace('x', '×')}. Videos are the first 10 s of each exact encode.`;
+/*SPLITJS*/
 const cell = (h, f) => D.cells.find(c => c.h === h && c.fps === f);
 const nums = c => `Fingers <b>${c.sign.toFixed(1)}</b> · per-frame <b>${c.sign_pf.toFixed(1)}</b> · Text <b>${c.text.toFixed(1)}</b>${c.block_hands ? ` · Blocking, hands <b>${c.block_hands.toFixed(2)}</b> (original 1.67)` : ''}${c.blur_hands ? ` · Blur, hands <b>${c.blur_hands.toFixed(2)}</b> (original 7.56)` : ''} · ${c.got} kbps` + (c.gate ? '' : ' <span class="warn">over budget (outside ±5%)</span>');
 for (const h of D.heights) {
@@ -83,6 +84,7 @@ for (const h of D.heights) {
   speeds[0].setAttribute('aria-pressed', true);
   const step = d => { vids.forEach(v => v.pause()); play.textContent = 'Play'; const t = Math.max(0, Math.round(vids[0].currentTime * 25 + d) / 25); vids.forEach(v => v.currentTime = t + 0.001); };
   btn('◀ Step back', () => step(-1)); btn('Step ▶', () => step(1)); btn('Restart', () => { vids.forEach(v => v.currentTime = 0); });
+  btn('Split view 25 | 50', () => { vids.forEach(v => v.pause()); play.textContent = 'Play'; openSplit(`samples/${a.name}.mp4`, `25 fps · ${a.w}×${a.h}`, `samples/${b.name}.mp4`, `50 fps · ${b.w}×${b.h}`); });
   sec.append(bar, pair);
   sec.append(mk('p', 'mut', 'Matched stills of the hands: original, 25 fps, 50 fps. Tap to open full size.'));
   for (const n of D.frames) {

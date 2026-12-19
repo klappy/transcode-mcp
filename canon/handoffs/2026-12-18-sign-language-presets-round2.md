@@ -195,6 +195,8 @@ Reading: blocking rises with size at a fixed bitrate and falls with bitrate, and
 
 Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips 256k lenient to 480p25, 512k lenient to 912p25, and 1024k middle and lenient to 912p25. Fingers 50 / motion 5 flips 512k lenient to 912p25. Fingers 30 / text 30 / motion 15 flips nothing. So 512k (912p against 1088p) and 1024k are decided by how much blocking matters against label readability; the bottom two and top two lanes are stable. At 128k and 256k the binding limit is blocking (1.6 to 1.76× at the sizes where the label is readable) and, at 128k, fingers (67 to 71). The plot page has a Combined option and a floors selector that greys discarded cells.
 
+**Split view (operator: "Can we have a Split View 50/50 on the AB viewing test?").** `split-view.js`, shared by both page builders: the two clips are stacked on one 16:9 frame at the same display size, A left of a draggable divider and B right of it, played in step, with pause, half and quarter speed, frame stepping, restart and a 50/50 reset. On the plot page it compares the loaded A and B; on the 512k showcase each size has a "Split view 25 | 50" button. Side by side stays available.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):

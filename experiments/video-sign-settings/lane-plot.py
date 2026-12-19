@@ -53,7 +53,7 @@ def main():
                 c['surv'] = {n: bool(c['gate'] and c['sign_pf'] >= F and c['text_pf'] >= T and c['block_x'] <= B and c['blur_x'] <= R) for n, (F, T, B, R) in BANDS.items()}
             c.update(sample=sample, pick=c is pick, pick_pf=c is pick_pf, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
-    page = TEMPLATE.replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))
+    page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))
     open(os.path.join(out, 'index.html'), 'w').write(page)
     print(f'{sum(len(l["cells"]) for l in data)} cells, samples {total / 1e6:.1f} MB, page {len(page) / 1e3:.0f} KB')
 
@@ -123,6 +123,7 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <button id="modeB" aria-pressed="false">Tap loads B (compare)</button>
 <button id="play">Play both</button>
 <button id="restart">Restart</button>
+<button id="split">Split view A | B</button>
 <button id="clearB">Close B</button>
 </div>
 <div class="slots single" id="slots">
@@ -212,6 +213,8 @@ $('play').onclick = () => { const vs = vids(); const paused = vs.some(v => v.pau
 $('restart').onclick = () => vids().forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
 $('clearB').onclick = () => { cur.B = null; $('slotB').hidden = true; $('slotB').innerHTML = ''; $('slots').classList.add('single'); setMode('A'); };
 function setMode(m) { mode = m; $('modeA').setAttribute('aria-pressed', m === 'A'); $('modeB').setAttribute('aria-pressed', m === 'B'); $('slotA').classList.toggle('active', m === 'A'); $('slotB').classList.toggle('active', m === 'B'); }
+$('split').onclick = () => { if (!cur.A || !cur.B) { alert('Load a clip as A and another as B first (use “Tap loads B”).'); return; } vids().forEach(v => v.pause()); openSplit(cur.A.sample, label(cur.A), cur.B.sample, label(cur.B)); };
+/*SPLITJS*/
 $('modeA').onclick = () => setMode('A'); $('modeB').onclick = () => setMode('B');
 const draw = () => { $('grid').innerHTML = ''; for (const lane of DATA.lanes) $('grid').append(panel(lane)); };
 draw();
