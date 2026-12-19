@@ -307,7 +307,7 @@ function why(c) {
     const cr = c.crops && c.crops[k];
     if (cr) {
       const pair = el('div', { class: 'pair' + (kind === 'text' ? ' wide' : '') });
-      [`This encode, ${name(c)}`, 'Original'].forEach((cap, n) => {
+      [`This encode, ${name(c)}` + (c.src_name ? `, ${c.src_name} clip` : ''), 'Original'].forEach((cap, n) => {
         const f = el('figure'), fr = el('div', { class: 'tile ' + kind }), im = el('img', { src: c.crops.sheet, loading: 'lazy', alt: `${label}: ${cap}` });
         im.style.top = `${-(WHY.findIndex(w => w[0] === k) * 2 + n) * (kind === 'text' ? 288 / 108 : 1) * 100}%`;
         fr.append(im); f.append(fr, el('figcaption', {}, cap)); pair.append(f);
@@ -341,13 +341,13 @@ function renderClip() {
   if (DATA.clips.length < 2) return; $('clip-section').hidden = false;
   const sg = $('seg-clip'); sg.innerHTML = '';
   DATA.clips.forEach((c, i) => { const b = el('button', { 'aria-pressed': i === S.clip }, c.name); b.onclick = () => { S.clip = i; DATA.lanes = c.lanes; S.base = null; S.A = S.B = null; pauseAll(); $('vids').innerHTML = ''; render(); renderDock(false); }; sg.append(b); });
-  const same = DATA.clips[0].lanes.filter(l => { const o = DATA.clips[1].lanes.find(x => x.kbps === l.kbps), a = ranked(l)[0], b = o && ranked(o)[0]; return a && b && a.h === b.h && a.fps === b.fps; }).length;
-  $('clipline').textContent = `The same encodes were made from each clip. With your settings the two clips agree on the winner at ${same} of ${DATA.clips[0].lanes.length} bitrates. Each winner card also names the other clip’s winner.`;
+  const one = DATA.clips.filter(c => c.id !== 'avg'), same = one[0].lanes.filter(l => { const o = one[1].lanes.find(x => x.kbps === l.kbps), a = ranked(l)[0], b = o && ranked(o)[0]; return a && b && a.h === b.h && a.fps === b.fps; }).length;
+  $('clipline').textContent = (DATA.clips[S.clip].id === 'avg' ? `Scores here are the average of ${one.map(c => c.name).join(' and ')} for the same encode. Samples and crops shown are from ${one[0].name}; switch clip to see the other. ` : '') + `With your settings the two clips agree on the winner at ${same} of ${one[0].lanes.length} bitrates.`;
 }
 function otherLine(lane) {
   if (DATA.clips.length < 2) return null;
   const parts = DATA.clips.filter((c, i) => i !== S.clip).map(c => { const o = c.lanes.find(x => x.kbps === lane.kbps), w = o && ranked(o)[0]; return `${c.name}: ${w ? name(w) : 'nothing passes'}`; });
-  return el('p', { class: 'mut' }, `Winner on the other clip: ${parts.join('; ')}.`);
+  return el('p', { class: 'mut' }, `Winner in the other views: ${parts.join('; ')}.`);
 }
 function renderPicks() {
   const host = $('picks'); host.innerHTML = '';

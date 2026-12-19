@@ -65,6 +65,25 @@ def main():
         clips = [dict(id='', name='Daniel 1', lanes=arg('lanes'), folders=[a for a in sys.argv[1:] if os.path.isdir(os.path.join(a, 'enc'))], **DANIEL)]
     built = [build(c, variant, ff, out) for c in clips]
     total = sum(t for _, t in built)
+    if len(built) > 1:  # an "average of all clips" view: the same encode's scores averaged across clips; a cell must exist in every clip
+        key = lambda c: (c['w'], c['h'], c['fps'])
+        lanes = []
+        for l0 in built[0][0]['lanes']:
+            others = [next(l for l in d['lanes'] if l['kbps'] == l0['kbps']) for d, _ in built[1:]]
+            cells = []
+            for c in l0['cells']:
+                same = [c] + [next((x for x in o['cells'] if key(x) == key(c)), None) for o in others]
+                if None in same:
+                    continue
+                m = dict(c)
+                for k in ('sign', 'text', 'sign_pf', 'text_pf', 'sign_ssim', 'text_ssim', 'block_x', 'blur_x', 'got'):
+                    if all(x.get(k) is not None for x in same):
+                        m[k] = round(sum(x[k] for x in same) / len(same), 3)
+                m['gate'] = all(x['gate'] for x in same)
+                m['src_name'] = built[0][0]['name']
+                cells.append(m)
+            lanes.append(dict(kbps=l0['kbps'], view=l0['view'], cells=cells))
+        built.insert(0, (dict(id='avg', name='Average of both' if len(built) == 2 else 'Average', lanes=lanes), 0))
     page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, clips=[d for d, _ in built])))
     open(os.path.join(out, 'index.html'), 'w').write(page)
     print(f'{sum(len(l["cells"]) for d, _ in built for l in d["lanes"])} cells, samples {total / 1e6:.1f} MB, page {len(page) / 1e3:.0f} KB')
