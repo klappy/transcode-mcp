@@ -17,6 +17,12 @@ def arg(name, default=None):
     return sys.argv[sys.argv.index('--' + name) + 1] if '--' + name in sys.argv else default
 
 
+# Combined score: weighted average of fingers (frames present), text (frames present), blocking, blur, and fingers with motion penalty.
+WEIGHTS = dict(f=40, t=25, b=15, r=10, m=10)
+# Floors: fingers >=, text >=, blocking <= x original, blur <= x original. Options for the operator; none is locked.
+BANDS = {'strict': (85, 80, 1.4, 1.10), 'middle': (80, 70, 1.6, 1.15), 'lenient': (65, 50, 1.8, 1.20)}
+
+
 def main():
     lanes_path, variant, ff, out = arg('lanes'), arg('variant', 'x264-candidate'), arg('ffmpeg'), arg('out')
     folders = [a for a in sys.argv[1:] if os.path.isdir(os.path.join(a, 'enc'))]
@@ -41,6 +47,10 @@ def main():
             bh = c.get('block_hands'); base = 1.551 if c['h'] <= 544 else 1.551 + (c['h'] - 544) / 536 * 0.123 if c['h'] <= 1080 else 1.674 + (c['h'] - 1080) / 1080 * 0.252
             c['block_x'] = round(bh / base, 3) if bh else None  # hands-area blockdetect relative to the unencoded original at that size
             c['blur_x'] = round(c['blur_hands'] / (6.583 if lanes[kbps]['view_s'].startswith('960') else 7.557), 3) if c.get('blur_hands') else None  # hands-area blurdetect at view size, relative to the original
+            if c.get('block_x') and c.get('blur_x'):
+                parts = dict(f=c['sign_pf'], t=c['text_pf'], b=max(0, 100 - (c['block_x'] - 1) * 100), r=max(0, 100 - (c['blur_x'] - 1) * 100), m=c['sign'])
+                c['comb'] = round(sum(parts[k] * WEIGHTS[k] for k in WEIGHTS) / sum(WEIGHTS.values()), 1)
+                c['surv'] = {n: bool(c['gate'] and c['sign_pf'] >= F and c['text_pf'] >= T and c['block_x'] <= B and c['blur_x'] <= R) for n, (F, T, B, R) in BANDS.items()}
             c.update(sample=sample, pick=c is pick, pick_pf=c is pick_pf, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
     page = TEMPLATE.replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, lanes=data)))
@@ -102,7 +112,9 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <span><svg width="34" height="14"><line x1="1" x2="33" y1="7" y2="7" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/></svg> 25 fps</span>
 <span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--pick)" stroke-width="2"/></svg> rule's pick</span>
 </div>
-<div class="bar"><span class="mut">Score:</span><button id="scorePf" aria-pressed="true">Frames present</button><button id="scoreMo" aria-pressed="false">With motion penalty</button></div>
+<div class="bar"><span class="mut">Score:</span><button id="scorePf" aria-pressed="true">Frames present</button><button id="scoreMo" aria-pressed="false">With motion penalty</button><button id="scoreCo" aria-pressed="false">Combined</button></div>
+<div class="bar"><span class="mut">Floors:</span><button id="band-none" aria-pressed="true">None</button><button id="band-strict" aria-pressed="false">Strict</button><button id="band-middle" aria-pressed="false">Middle</button><button id="band-lenient" aria-pressed="false">Lenient</button></div>
+<p class="mut">Combined = fingers 40, text 25, blocking 15, blur 10, fingers with motion penalty 10 (fingers and text on frames present). Floors (fingers ≥ / text ≥ / blocking ≤ / blur ≤): strict 85 / 80 / 1.4× / 1.10×; middle 80 / 70 / 1.6× / 1.15×; lenient 65 / 50 / 1.8× / 1.20×. Cells below the floors are greyed. With floors on, choose Combined to see the winner among survivors.</p>
 <p id="picks" class="picks"></p>
 <div class="grid" id="grid"></div>
 <section id="player" aria-label="Sample player">
@@ -126,10 +138,15 @@ const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
 $('sub').textContent = `${DATA.variant} settings, H.264 two-pass, video only. Each panel is one target bitrate; y is VMAF (0 to 100). “Frames present” scores each encode only on the frames it has; “With motion penalty” holds each 25 fps frame twice against the 50 fps original, so it is charged for dropped motion. The two are the same at 50 fps. Samples are the first ${DATA.seconds} s of each exact encode.`;
 let mode = 'A', SCORE = 'pf';
-const K = key => SCORE === 'pf' ? key + '_pf' : key, P = c => SCORE === 'pf' ? c.pick_pf : c.pick;
+let BAND = 'none';
+const K = key => SCORE === 'mo' ? key : key + '_pf';
+const alive = c => BAND === 'none' || (c.surv && c.surv[BAND]);
+const laneOf = c => DATA.lanes.find(l => l.cells.includes(c));
+const winner = l => { if (SCORE !== 'comb') return l.cells.find(c => SCORE === 'pf' ? c.pick_pf : c.pick); const s = l.cells.filter(c => c.comb != null && (BAND === 'none' ? c.gate : alive(c))); return s.sort((a, b) => b.comb - a.comb)[0]; };
+const P = c => winner(laneOf(c)) === c;
 const cur = { A: null, B: null };
 const label = c => `${c.w}×${c.h} · ${c.fps} fps · ${c.kbps}k`;
-const numbers = c => `Fingers: frames present <b>${c.sign_pf.toFixed(1)}</b>, with motion penalty <b>${c.sign.toFixed(1)}</b>, SSIM ${c.sign_ssim.toFixed(3)} · Text: <b>${c.text_pf.toFixed(1)}</b> / ${c.text.toFixed(1)}, SSIM ${c.text_ssim.toFixed(3)}${c.block_x ? ` · Blocking <b>${c.block_x.toFixed(2)}×</b> original on hands` : ''}${c.blur_x ? ` · Blur <b>${c.blur_x.toFixed(2)}×</b>` : ''} · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${P(c) ? ' · rule’s pick' : ''}`;
+const numbers = c => `Fingers: frames present <b>${c.sign_pf.toFixed(1)}</b>, with motion penalty <b>${c.sign.toFixed(1)}</b>, SSIM ${c.sign_ssim.toFixed(3)} · Text: <b>${c.text_pf.toFixed(1)}</b> / ${c.text.toFixed(1)}, SSIM ${c.text_ssim.toFixed(3)}${c.block_x ? ` · Blocking <b>${c.block_x.toFixed(2)}×</b> original on hands` : ''}${c.blur_x ? ` · Blur <b>${c.blur_x.toFixed(2)}×</b>` : ''} · got ${c.got} kbps${c.gate ? '' : ' (over the ±5% rate gate)'}${c.comb != null ? ` · Combined <b>${c.comb.toFixed(1)}</b>` : ''}${P(c) ? ' · rule’s pick' : ''}`;
 const tipText = c => `${label(c)}\nFingers: ${c.sign_pf.toFixed(1)} frames present, ${c.sign.toFixed(1)} with motion penalty\nText: ${c.text_pf.toFixed(1)} / ${c.text.toFixed(1)}${c.block_x ? `\nBlocking: ${c.block_x.toFixed(2)}× original on hands (${c.block_hands.toFixed(2)}; whole frame ${c.block.toFixed(2)})` : ''}${c.blur_x ? `\nBlur: ${c.blur_x.toFixed(2)}× original on hands (${c.blur_hands.toFixed(2)})` : ''}\n${c.got} kbps${c.gate ? '' : ', over rate'}${P(c) ? '\nRule’s pick' : ''}`;
 
 function panel(lane) {
@@ -163,7 +180,7 @@ function panel(lane) {
   for (const c of lane.cells) for (const [key, col] of [['sign', 'var(--fing)'], ['text', 'var(--text)']]) {
     const off = lane.cells.some(o => o.h === c.h && o.fps !== c.fps) ? (c.fps === 50 ? -5 : 5) : 0;
     const cx = x(c.h) + off, cy = y(c[K(key)]);
-    const g = el('g', { class: 'dot', tabindex: 0, role: 'button', 'aria-label': `${key === 'sign' ? 'Fingers' : 'Text'} ${c[K(key)].toFixed(1)}, ${label(c)}. Play sample.` });
+    const g = el('g', { class: 'dot', opacity: alive(c) ? 1 : 0.22, tabindex: 0, role: 'button', 'aria-label': `${key === 'sign' ? 'Fingers' : 'Text'} ${c[K(key)].toFixed(1)}, ${label(c)}. Play sample.` });
     if (P(c)) g.append(el('circle', { cx, cy, r: 9, fill: 'none', stroke: 'var(--pick)', 'stroke-width': 2 }));
     g.append(key === 'sign' ? el('circle', { cx, cy, r: 5, fill: c.fps === 25 ? 'var(--card)' : col, stroke: col, 'stroke-width': 2 })
       : el('rect', { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: c.fps === 25 ? 'var(--card)' : col, stroke: col, 'stroke-width': 2 }));
@@ -201,9 +218,11 @@ draw();
 // Views by hash: #pick-512k opens that lane's pick; #512k-1616x912-50fps opens one cell.
 const all = DATA.lanes.flatMap(l => l.cells), idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
 const picks = $('picks');
-function drawPicks() { picks.innerHTML = ''; picks.append('Rule’s pick per lane:'); for (const l of DATA.lanes) { const c = l.cells.find(P), a = document.createElement('a'); a.href = `#pick-${l.kbps}k`; a.textContent = `${l.kbps}k: ${c.h}p @ ${c.fps}`; picks.append(a); } }
+function drawPicks() { picks.innerHTML = ''; picks.append('Rule’s pick per lane:'); for (const l of DATA.lanes) { const c = winner(l), a = document.createElement(c ? 'a' : 'span'); if (c) a.href = `#pick-${l.kbps}k`; a.textContent = c ? `${l.kbps}k: ${c.h}p @ ${c.fps}` : `${l.kbps}k: nothing survives`; if (!c) a.style.cssText = 'color:#b3261e;font-weight:600;margin-left:8px'; picks.append(a); } }
 drawPicks();
-function setScore(m) { SCORE = m; $('scorePf').setAttribute('aria-pressed', m === 'pf'); $('scoreMo').setAttribute('aria-pressed', m === 'mo'); draw(); drawPicks(); }
+function setScore(m) { SCORE = m; for (const [id, v] of [['scorePf', 'pf'], ['scoreMo', 'mo'], ['scoreCo', 'comb']]) $(id).setAttribute('aria-pressed', m === v); draw(); drawPicks(); }
+$('scoreCo').onclick = () => setScore('comb');
+for (const b of ['none', 'strict', 'middle', 'lenient']) $('band-' + b).onclick = () => { BAND = b; for (const o of ['none', 'strict', 'middle', 'lenient']) $('band-' + o).setAttribute('aria-pressed', o === b); draw(); drawPicks(); };
 $('scorePf').onclick = () => setScore('pf'); $('scoreMo').onclick = () => setScore('mo');
 function route() {
   const h = location.hash.slice(1), m = /^pick-(\d+)k$/.exec(h);

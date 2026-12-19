@@ -182,6 +182,19 @@ Reading: blocking rises with size at a fixed bitrate and falls with bitrate, and
 
 **Finding: this measure does not see the fuzziness the operator saw.** It ranks the smaller sizes as *sharper* on the hands at every bitrate; it is tracking the smoothing from starved bits, which grows with picture size, not the loss of fine detail from fewer pixels. A second attempt, Sobel edge energy on the hands area relative to the original, gave the same ordering (small sizes at 102 to 109% of the original, 1088p at 95 to 98%), probably because the hands area has little fine detail and the scaler adds edge contrast; that script was not kept. The score that does fall with size is text VMAF on the label. A proper resolution-loss measure for the hands is an open item. Blur is plotted as asked, on the same inverted right axis as blocking. No pick changes. The first chain (candidate, control, tuned; 90 cells) finished at 21:14 EST and its results files are refreshed in `experiments/video-sign-settings/results/`; the dense round is running.
 
+**Recast picks: floors plus a combined score (operator: "Can we recast our picks based on those new averages?"; "we may need to pick priorities and thresholds. And discard anything below certain bands. But make sure half frame rate isn't scored on missing frames"; "Or scored with missing frames as a lower priority weighted item in the average. Hands, text, blocks, sharpness as our priorities or a different order?").** Fingers and text are scored on frames present. Combined score = weighted average, weights fingers 40, text 25, blocking 15, blur 10, fingers with motion penalty 10; blocking and blur enter as 100 − (× original − 1) × 100. Three floor sets offered, none locked (fingers ≥ / text ≥ / blocking ≤ / blur ≤): strict 85 / 80 / 1.4× / 1.10×; middle 80 / 70 / 1.6× / 1.15×; lenient 65 / 50 / 1.8× / 1.20×. All weights and floors are the agent's proposals. Winners among survivors, 30 candidate cells:
+
+| Lane | Earlier pick | Strict | Middle | Lenient | No floors |
+| --- | --- | --- | --- | --- | --- |
+| 128k | 480p25 | nothing survives | nothing survives | 544p25 (of 2) | 544p25 |
+| 256k | 544p25 | nothing survives | nothing survives | 544p25 (of 2) | 544p25 |
+| 512k | 1088p25 | nothing survives | 912p25 (only survivor) | 1088p25 (of 5) | 1088p25 |
+| 1024k | 1088p25 | 1088p25 (only survivor) | 1088p25 (of 4) | 1088p25 (of 6) | 1088p25 |
+| 2048k | 1088p50 | 1088p50 (of 2) | 1088p50 (of 3) | 1088p50 | 1088p50 |
+| 4096k | 1088p50 | 1440p50 (of 3) | 1440p50 | 1440p50 | 1440p50 |
+
+Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips 256k lenient to 480p25, 512k lenient to 912p25, and 1024k middle and lenient to 912p25. Fingers 50 / motion 5 flips 512k lenient to 912p25. Fingers 30 / text 30 / motion 15 flips nothing. So 512k (912p against 1088p) and 1024k are decided by how much blocking matters against label readability; the bottom two and top two lanes are stable. At 128k and 256k the binding limit is blocking (1.6 to 1.76× at the sizes where the label is readable) and, at 128k, fingers (67 to 71). The plot page has a Combined option and a floors selector that greys discarded cells.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
