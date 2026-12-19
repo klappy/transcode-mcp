@@ -191,7 +191,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
   <div class="chips" id="series" role="group" aria-label="Lines shown"></div>
   <svg id="chart" role="img" aria-label="Scores by picture size"></svg>
-  <p class="mut">All four lines are scores from 0 to 100; higher is better. Blocks and banding (in shirt and background) is 100 when the picture is as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
+  <p class="mut">All four lines are scores from 0 to 100; higher is better. Blocks and banding counts square block edges left by the encoder. Today it is measured in the window around the hands, which also takes in the shirt and background behind them; it does not yet measure banding or the rest of the shirt and background. It is 100 when that window is as free of blocking as the original and drops 10 for every 0.1× more blocking; sharpness does the same for blur. Solid is 50 fps, dashed is 25 fps. Faded dots miss a threshold. Tap a dot or a row to play it.</p>
   <div class="tablewrap"><table id="cells"><thead><tr><th>Size</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocks and banding</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
@@ -286,7 +286,7 @@ function stat(label, val, color, ok) {
 const WHY = [
   ['f', 'Fingers', '--fing', c => c.sign_pf, 'How close the signer looks to the original, 0 to 100. Look at finger edges and the gaps between fingers.', 'hands'],
   ['t', 'Text', '--text', c => c.text_pf, 'How close the verse label looks to the original. Look at whether the letters are crisp or smudged.', 'text'],
-  ['b', 'Blocks and banding', '--blk', c => inv(c.block_x), 'Blocks and banding in shirt and background: how free the picture is of square blocks. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
+  ['b', 'Blocks and banding', '--blk', c => inv(c.block_x), 'Square block edges left by the encoder, measured in this window around the hands (shirt and background behind them included). Not a score of how readable the fingers are; that is Fingers. Shown in the encode’s own pixels, enlarged without smoothing, so block edges are visible.', 'hands'],
   ['r', 'Sharpness', '--blr', c => inv(c.blur_x), 'How little the hands are smeared compared with the original. Look at skin texture and the edges of the hand.', 'hands']];
 function why(c) {
   const box = el('div', { class: 'why4' });
