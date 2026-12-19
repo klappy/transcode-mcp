@@ -123,7 +123,7 @@ button[aria-pressed=true]{border-color:var(--sel);font-weight:600}
 <button id="modeB" aria-pressed="false">Tap loads B (compare)</button>
 <button id="play">Play both</button>
 <button id="restart">Restart</button>
-<button id="split">Split view A | B</button>
+<button id="split">Split view + zoom</button>
 <button id="clearB">Close B</button>
 </div>
 <div class="slots single" id="slots">
@@ -213,7 +213,7 @@ $('play').onclick = () => { const vs = vids(); const paused = vs.some(v => v.pau
 $('restart').onclick = () => vids().forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
 $('clearB').onclick = () => { cur.B = null; $('slotB').hidden = true; $('slotB').innerHTML = ''; $('slots').classList.add('single'); setMode('A'); };
 function setMode(m) { mode = m; $('modeA').setAttribute('aria-pressed', m === 'A'); $('modeB').setAttribute('aria-pressed', m === 'B'); $('slotA').classList.toggle('active', m === 'A'); $('slotB').classList.toggle('active', m === 'B'); }
-$('split').onclick = () => { if (!cur.A || !cur.B) { alert('Load a clip as A and another as B first (use “Tap loads B”).'); return; } vids().forEach(v => v.pause()); openSplit(cur.A.sample, label(cur.A), cur.B.sample, label(cur.B)); };
+$('split').onclick = () => { if (!cur.A) { alert('Tap a dot first.'); return; } vids().forEach(v => v.pause()); const B = cur.B || cur.A; openSplit(cur.A.sample, label(cur.A), B.sample, label(B)); };
 /*SPLITJS*/
 $('modeA').onclick = () => setMode('A'); $('modeB').onclick = () => setMode('B');
 const draw = () => { $('grid').innerHTML = ''; for (const lane of DATA.lanes) $('grid').append(panel(lane)); };

@@ -84,7 +84,7 @@ for (const h of D.heights) {
   speeds[0].setAttribute('aria-pressed', true);
   const step = d => { vids.forEach(v => v.pause()); play.textContent = 'Play'; const t = Math.max(0, Math.round(vids[0].currentTime * 25 + d) / 25); vids.forEach(v => v.currentTime = t + 0.001); };
   btn('◀ Step back', () => step(-1)); btn('Step ▶', () => step(1)); btn('Restart', () => { vids.forEach(v => v.currentTime = 0); });
-  btn('Split view 25 | 50', () => { vids.forEach(v => v.pause()); play.textContent = 'Play'; openSplit(`samples/${a.name}.mp4`, `25 fps · ${a.w}×${a.h}`, `samples/${b.name}.mp4`, `50 fps · ${b.w}×${b.h}`); });
+  btn('Split view + zoom', () => { vids.forEach(v => v.pause()); play.textContent = 'Play'; openSplit(`samples/${a.name}.mp4`, `25 fps · ${a.w}×${a.h}`, `samples/${b.name}.mp4`, `50 fps · ${b.w}×${b.h}`); });
   sec.append(bar, pair);
   sec.append(mk('p', 'mut', 'Matched stills of the hands: original, 25 fps, 50 fps. Tap to open full size.'));
   for (const n of D.frames) {

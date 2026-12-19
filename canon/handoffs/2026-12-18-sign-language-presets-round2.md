@@ -197,6 +197,8 @@ Sensitivity: swapping the text and blocking weights (text 15, blocking 25) flips
 
 **Split view (operator: "Can we have a Split View 50/50 on the AB viewing test?").** `split-view.js`, shared by both page builders: the two clips are stacked on one 16:9 frame at the same display size, A left of a draggable divider and B right of it, played in step, with pause, half and quarter speed, frame stepping, restart and a 50/50 reset. On the plot page it compares the loaded A and B; on the 512k showcase each size has a "Split view 25 | 50" button. Side by side stays available.
 
+**Zoom in the split view (operator: "I just need a way to zoom and pixel peep during").** The split view now zooms 1× to 16×: wheel or trackpad, two-finger pinch, drag to pan, buttons for 1×, 2×, 4×, 8× and "Hands". Both clips share one zoom and position, the divider is dragged by its handle, and pixels are shown unsmoothed when zoomed (`image-rendering: pixelated`). On the plot page it opens with one clip loaded (zoom only) or two (compare). Checked on desktop and phone-width viewports with wheel, drag and buttons; pinch and iPhone Safari's handling of unsmoothed video are untested.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
