@@ -141,6 +141,8 @@ Reading:
 
 50 fps in the bottom pair goes beyond the first round's reading of the operator's design; it is there to show the 50-versus-25 trend, not as a recommendation. Queued behind the control and tuned runs.
 
+**512k showcase (operator: "intuition tells me that using extra frames makes things blurrier. I need to see those side by side").** `lane-showcase.py` builds a page for one lane: 25 against 50 fps at the same size (1280×720, 1616×912, 1920×1088) played in step, with slow motion and frame stepping, each cell's scores, and matched stills of the hands area beside the original. Still frames are the four highest-motion even frames of the first 10 s (30, 102, 170, 334), skipping a wipe transition near frame 284. The operator's intuition matches the per-frame score: at the same bitrate each 25 fps frame is sharper (per-frame fingers 82 to 84 against 70 to 76 at 50 fps); the whole-clip score favours 50 fps only because it charges 25 fps for the motion it drops. Private page; local copy at `~/ISLV-YouTube/review/showcase-512k-2026-12-18/`.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
