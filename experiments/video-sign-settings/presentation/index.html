@@ -103,8 +103,9 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="panel tier" data-step="2"><span class="dev">8.7 inch tablet, 800 lines</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1616 × 912, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge">Current pick</span></div>
 <div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="mut" style="color:var(--warn)"><b>Needs testing:</b> the Helio G88 and Snapdragon 680 chips in these tablets may not play a 1264p file in hardware.</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
 <div class="panel tier" data-step="4"><span class="dev">TV stick on a 1080p TV</span><span class="pick">4096k (1440p)</span><span class="sz">encoded at 2560 × 1440, 50 fps</span><span class="mut">402 GB library on a 512 GB USB drive</span><span class="badge wait">Assumed for now</span></div>
+<div class="panel tier" data-step="4"><span class="dev">TV stick on a 4K TV, 2160 lines</span><span class="pick">4096k (1440p)</span><span class="sz">encoded at 3840 × 2160, 50 fps</span><span class="mut">402 GB library on a 512 GB USB drive</span><span class="mut" style="color:var(--warn)"><b>Meets the screen, no overshoot:</b> no size above 2160 lines was tested.</span><span class="badge wait">Assumed for now</span></div>
 </div>
-<p class="mut" data-step="5">Bitrates are written with the picture height that won at that bitrate, so 512k (1088p) means 512 kbit/s, whose best encode was 1088 lines tall. Phones and the 8.7 inch tablet use that bitrate at a smaller size that still overshoots their screens.</p>
+<p class="mut" data-step="5">Bitrates are written with the picture height that won at that bitrate, so 512k (1088p) means 512 kbit/s, whose best encode was 1088 lines tall. Phones, the 8.7 inch tablet and the 4K TV use that bitrate at another size chosen for their screens.</p>
 </div>
 </section>
 
@@ -202,7 +203,8 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <tr><td>Phone</td><td>512k (1088p) at 816p, 50.3 GB</td><td>74.3 (83.2 / 64.6 / 72.2)</td><td>realme C61 + 64 GB card</td></tr>
 <tr><td>8.7 inch tablet</td><td>512k (1088p) at 912p, 50.3 GB</td><td>76.1 (82.5 / 74.1 / 71.2)</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
 <tr><td>FHD tablet (needs a playback test: chip may not decode 1264p)</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
-<tr><td>TV stick</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB USB drive</td></tr>
+<tr><td>TV stick, 1080p TV</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB USB drive</td></tr>
+<tr><td>TV stick, 4K TV (scored on a 1080p view)</td><td>4096k (1440p) at 2160p, 402 GB</td><td>97.3 (97.0 / 96.6 / 99.0)</td><td>Fire TV Stick 4K Max + 512 GB USB drive</td></tr>
 </tbody></table></div>
 <div data-step="2"><p style="font-weight:700;margin-bottom:8px">Still open: which phone library</p>
 <div class="two" id="phone-pick">
@@ -246,6 +248,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="pending" data-step="2" id="fhd-next"><b>Needs testing: FHD tablet playback.</b> Play the 2048k (1264p) file at 1264p, 50 fps on one real Helio G88 or Snapdragon 680 tablet. If it stutters, drains the battery or will not play, the tier moves to 1920 × 1080 at 50 fps.</div>
 <div class="panel" data-step="3"><ul class="clean">
 <li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
+<li>4K TV: every size from 1088p up was scored on a 1080p view, so the extra detail of 2160p is not measured, and no size above 2160 lines was tested. The 8M ceiling check queued on the test machine shows whether more bitrate pays off.</li>
 <li>Add a sign dictionary clip as the third test passage.</li>
 <li>Pilot loading: 14 cards and 7 phones in one day, plus a battery test with the real files.</li>
 <li>Have ISL signers review the picks by eye; the scores are a guide, not a signer's judgment.</li>
@@ -482,12 +485,12 @@ const resLegend = () => legend('lg-res', [...MET.map(([, n, v]) => [boxSw(col(v)
 resLegend();
 
 // ---- slide 7: overshoot rows ----
-const OV = [['Budget phone', 720, 816, '512k (1088p)'], ['8.7 inch tablet', 800, 912, '512k (1088p)'], ['FHD tablet', 1200, 1264, '2048k (1264p)'], ['TV stick, 1080p TV', 1080, 1440, '4096k (1440p)']];
-$('ov-rows').innerHTML = OV.map(([n, s, e, b], i) => `<div class="row" data-step="${i + 2}"><div class="lab"><span>${n}: ${b} encoded at ${e} lines</span><span class="ov">+${Math.round((e / s - 1) * 100)}% over ${s}</span></div><div class="track" role="img" aria-label="${n}: screen ${s} lines, encode ${e} lines"><i class="fill scr" style="--w:${s / 1500 * 100}%"></i><i class="fill enc" style="--w:${e / 1500 * 100}%"></i></div></div>`).join('');
+const OV = [['Budget phone', 720, 816, '512k (1088p)'], ['8.7 inch tablet', 800, 912, '512k (1088p)'], ['FHD tablet', 1200, 1264, '2048k (1264p)'], ['TV stick, 1080p TV', 1080, 1440, '4096k (1440p)'], ['TV stick, 4K TV', 2160, 2160, '4096k (1440p)']];
+$('ov-rows').innerHTML = OV.map(([n, s, e, b], i) => `<div class="row" data-step="${i + 2}"><div class="lab"><span>${n}: ${b} encoded at ${e} lines</span><span class="ov">${e > s ? '+' + Math.round((e / s - 1) * 100) + '% over ' + s : 'equal to ' + s + ', no overshoot'}</span></div><div class="track" role="img" aria-label="${n}: screen ${s} lines, encode ${e} lines"><i class="fill scr" style="--w:${s / 2200 * 100}%"></i><i class="fill enc" style="--w:${e / 2200 * 100}%"></i></div></div>`).join('');
 legend('lg-ov', [[`<svg width="28" height="14" aria-hidden="true"><rect width="28" height="14" rx="3" fill="${col('--ref')}" opacity=".55"/></svg>`, 'Screen height held sideways (lines)'], [`<svg width="28" height="14" aria-hidden="true"><rect y="4" width="28" height="6" rx="3" fill="${col('--acc')}"/></svg>`, 'Encoded picture height (lines)']]);
 
 // ---- slide 9: decode headroom rows ----
-const HR = [['Phone, 1456 × 816 at 25 fps (Unisoc and MediaTek chips)', 4.2], ['8.7 inch tablet, 1616 × 912 at 25 fps (Helio G99)', 3.4], ['TV stick, 2560 × 1440 at 50 fps (Fire TV Stick 4K Max)', 2.7], ['FHD tablet, 2240 × 1264 at 50 fps (Helio G88, Snapdragon 680)', null]];
+const HR = [['Phone, 1456 × 816 at 25 fps (Unisoc and MediaTek chips)', 4.2], ['8.7 inch tablet, 1616 × 912 at 25 fps (Helio G99)', 3.4], ['TV stick for a 1080p TV, 2560 × 1440 at 50 fps (Fire TV Stick 4K Max)', 2.7], ['TV stick for a 4K TV, 3840 × 2160 at 50 fps (same stick, rated for 4K at 60 fps; my arithmetic)', 1.2], ['FHD tablet, 2240 × 1264 at 50 fps (Helio G88, Snapdragon 680)', null]];
 $('hr-rows').innerHTML = `<p style="font-weight:700" data-step="1">Hardware decode headroom: the chip's rated decode rate over what each library needs (1x = just enough)</p>` + HR.map(([n, x]) => `<div class="row" data-step="1"><div class="lab"><span>${n}</span><span class="ov">${x ? x.toFixed(1) + 'x' : 'not proven'}</span></div><div class="track"><i class="fill" style="--w:${x ? x / 5 * 100 : 4}%;background:${x ? 'var(--s1)' : 'var(--warn)'}"></i></div></div>`).join('');
 legend('lg-hr', [[boxSw(col('--s1')), 'Rated headroom from the chip makers (Amazon for the stick)'], [boxSw(col('--warn')), 'Not proven: frame larger than the decoder is rated for']]);
 
