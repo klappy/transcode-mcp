@@ -1,0 +1,233 @@
+{
+ "about": "Device-size fill (operator, 2026-12-20 UTC: 'What encodes do we need to run to make sure each resolution finds its optimal bitrate?', 'go beyond the ends of the current plot lines of the short ones to ensure we see the curves and select based on data', and the choice 'Six device sizes'). For 720p, 816p, 912p, 1088p, 1264p and 1440p: the bitrates each size was missing, one lane below where its line starts and lanes above until two are past where it looks flat. 8192k is a ceiling check only, not a shipping candidate. Everything is encoded from the 3840x2160 excerpt and scored at one viewing size, 1920x1080, so a size reads as one curve across bitrates; 720p at 128k and 256k is re-encoded here for that reason (the earlier ones were scored at 960x544). Candidate settings unchanged. The cell list is the assistant's reading of the operator's rule.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   1920,
+   1080
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 64,
+   "sizes": [
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 128,
+   "sizes": [
+    [
+     1280,
+     720
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 256,
+   "sizes": [
+    [
+     1280,
+     720
+    ],
+    [
+     1456,
+     816
+    ],
+    [
+     1616,
+     912
+    ],
+    [
+     1920,
+     1088
+    ],
+    [
+     2240,
+     1264
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 512,
+   "sizes": [
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 1024,
+   "sizes": [
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 2048,
+   "sizes": [
+    [
+     1280,
+     720
+    ],
+    [
+     1456,
+     816
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 2048,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1920,
+     1088
+    ],
+    [
+     2240,
+     1264
+    ],
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 4096,
+   "sizes": [
+    [
+     1280,
+     720
+    ],
+    [
+     1456,
+     816
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  },
+  {
+   "kbps": 4096,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1920,
+     1088
+    ],
+    [
+     2240,
+     1264
+    ],
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 8192,
+   "sizes": [
+    [
+     1616,
+     912
+    ],
+    [
+     1920,
+     1088
+    ],
+    [
+     2240,
+     1264
+    ],
+    [
+     2560,
+     1440
+    ]
+   ],
+   "fps": [
+    25,
+    50
+   ]
+  }
+ ]
+}

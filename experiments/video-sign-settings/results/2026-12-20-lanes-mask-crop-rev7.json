@@ -15,7 +15,27 @@
     "text_pf": 27.56,
     "sign_ssim": 0.8633,
     "text_ssim": 0.7721,
-    "wall": 15080
+    "wall": 15080,
+    "block": 1.728,
+    "block_hands": 1.514,
+    "blur": 9.854,
+    "blur_hands": 10.882,
+    "flat": {
+     "psnr_L": 46.38,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.37,
+     "ssim_R": 0.9975,
+     "psnr_S": 28.37,
+     "ssim_S": 0.8032,
+     "psnr_B": 45.02,
+     "ssim_B": 0.9978,
+     "psnr_W": 24.45,
+     "ssim_W": 0.9086,
+     "flat_psnr": 33.01,
+     "sb_psnr": 31.29,
+     "cambi": 0.476
+    }
    },
    {
     "w": 336,
@@ -30,7 +50,27 @@
     "text_pf": 27.55,
     "sign_ssim": 0.8609,
     "text_ssim": 0.7722,
-    "wall": 15145
+    "wall": 15145,
+    "block": 2.127,
+    "block_hands": 1.739,
+    "blur": 10.355,
+    "blur_hands": 11.473,
+    "flat": {
+     "psnr_L": 46.38,
+     "ssim_L": 0.9973,
+     "frames": 750,
+     "psnr_R": 45.93,
+     "ssim_R": 0.9969,
+     "psnr_S": 27.15,
+     "ssim_S": 0.7926,
+     "psnr_B": 45.12,
+     "ssim_B": 0.9972,
+     "psnr_W": 24.1,
+     "ssim_W": 0.9056,
+     "flat_psnr": 31.82,
+     "sb_psnr": 30.1,
+     "cambi": 0.505
+    }
    },
    {
     "w": 432,
@@ -45,7 +85,27 @@
     "text_pf": 27.67,
     "sign_ssim": 0.851,
     "text_ssim": 0.771,
-    "wall": 15075
+    "wall": 15075,
+    "block": 2.552,
+    "block_hands": 1.55,
+    "blur": 10.907,
+    "blur_hands": 12.191,
+    "flat": {
+     "psnr_L": 38.09,
+     "ssim_L": 0.9934,
+     "frames": 750,
+     "psnr_R": 39.78,
+     "ssim_R": 0.99,
+     "psnr_S": 26.1,
+     "ssim_S": 0.7872,
+     "psnr_B": 36.79,
+     "ssim_B": 0.9857,
+     "psnr_W": 23.39,
+     "ssim_W": 0.8968,
+     "flat_psnr": 30.43,
+     "sb_psnr": 28.75,
+     "cambi": 0.603
+    }
    },
    {
     "w": 512,
@@ -60,7 +120,27 @@
     "text_pf": 27.65,
     "sign_ssim": 0.8435,
     "text_ssim": 0.7704,
-    "wall": 15124
+    "wall": 15124,
+    "block": 2.762,
+    "block_hands": 1.624,
+    "blur": 10.518,
+    "blur_hands": 11.809,
+    "flat": {
+     "psnr_L": 30.12,
+     "ssim_L": 0.9811,
+     "frames": 750,
+     "psnr_R": 35.84,
+     "ssim_R": 0.9838,
+     "psnr_S": 26.44,
+     "ssim_S": 0.7874,
+     "psnr_B": 34.97,
+     "ssim_B": 0.9801,
+     "psnr_W": 22.89,
+     "ssim_W": 0.889,
+     "flat_psnr": 29.33,
+     "sb_psnr": 28.88,
+     "cambi": 0.502
+    }
    }
   ]
  },
@@ -80,7 +160,27 @@
     "text_pf": 27.59,
     "sign_ssim": 0.8915,
     "text_ssim": 0.7726,
-    "wall": 15086
+    "wall": 15086,
+    "block": 1.799,
+    "block_hands": 1.494,
+    "blur": 7.876,
+    "blur_hands": 8.567,
+    "flat": {
+     "psnr_L": 46.86,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.31,
+     "ssim_R": 0.9976,
+     "psnr_S": 31.3,
+     "ssim_S": 0.8388,
+     "psnr_B": 46.06,
+     "ssim_B": 0.9978,
+     "psnr_W": 25.42,
+     "ssim_W": 0.9282,
+     "flat_psnr": 35.82,
+     "sb_psnr": 34.16,
+     "cambi": 0.165
+    }
    },
    {
     "w": 336,
@@ -95,7 +195,27 @@
     "text_pf": 27.59,
     "sign_ssim": 0.8944,
     "text_ssim": 0.7726,
-    "wall": 15074
+    "wall": 15074,
+    "block": 1.828,
+    "block_hands": 1.526,
+    "blur": 8.053,
+    "blur_hands": 8.855,
+    "flat": {
+     "psnr_L": 46.6,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.39,
+     "ssim_R": 0.9976,
+     "psnr_S": 30.51,
+     "ssim_S": 0.8283,
+     "psnr_B": 45.58,
+     "ssim_B": 0.9979,
+     "psnr_W": 25.36,
+     "ssim_W": 0.9282,
+     "flat_psnr": 35.07,
+     "sb_psnr": 33.39,
+     "cambi": 0.192
+    }
    },
    {
     "w": 432,
@@ -110,7 +230,27 @@
     "text_pf": 27.58,
     "sign_ssim": 0.8913,
     "text_ssim": 0.7722,
-    "wall": 15088
+    "wall": 15088,
+    "block": 1.819,
+    "block_hands": 1.548,
+    "blur": 8.727,
+    "blur_hands": 9.679,
+    "flat": {
+     "psnr_L": 46.27,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.37,
+     "ssim_R": 0.9976,
+     "psnr_S": 29.42,
+     "ssim_S": 0.8096,
+     "psnr_B": 45.53,
+     "ssim_B": 0.9978,
+     "psnr_W": 25.13,
+     "ssim_W": 0.9246,
+     "flat_psnr": 34.01,
+     "sb_psnr": 32.32,
+     "cambi": 0.245
+    }
    },
    {
     "w": 512,
@@ -125,7 +265,27 @@
     "text_pf": 27.52,
     "sign_ssim": 0.8868,
     "text_ssim": 0.7726,
-    "wall": 15076
+    "wall": 15076,
+    "block": 1.874,
+    "block_hands": 1.548,
+    "blur": 9.176,
+    "blur_hands": 10.136,
+    "flat": {
+     "psnr_L": 46.74,
+     "ssim_L": 0.9973,
+     "frames": 750,
+     "psnr_R": 46.33,
+     "ssim_R": 0.997,
+     "psnr_S": 28.62,
+     "ssim_S": 0.7965,
+     "psnr_B": 45.99,
+     "ssim_B": 0.997,
+     "psnr_W": 24.99,
+     "ssim_W": 0.9204,
+     "flat_psnr": 33.26,
+     "sb_psnr": 31.56,
+     "cambi": 0.256
+    }
    }
   ]
  },
@@ -145,7 +305,27 @@
     "text_pf": 27.66,
     "sign_ssim": 0.9226,
     "text_ssim": 0.7729,
-    "wall": 15214
+    "wall": 15214,
+    "block": 1.966,
+    "block_hands": 1.619,
+    "blur": 7.186,
+    "blur_hands": 7.861,
+    "flat": {
+     "psnr_L": 46.49,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.3,
+     "ssim_R": 0.9976,
+     "psnr_S": 33.22,
+     "ssim_S": 0.8692,
+     "psnr_B": 46.13,
+     "ssim_B": 0.9979,
+     "psnr_W": 25.9,
+     "ssim_W": 0.9463,
+     "flat_psnr": 37.59,
+     "sb_psnr": 36.01,
+     "cambi": 0.102
+    }
    },
    {
     "w": 512,
@@ -160,7 +340,27 @@
     "text_pf": 27.71,
     "sign_ssim": 0.9231,
     "text_ssim": 0.7727,
-    "wall": 15076
+    "wall": 15076,
+    "block": 1.854,
+    "block_hands": 1.695,
+    "blur": 7.485,
+    "blur_hands": 8.235,
+    "flat": {
+     "psnr_L": 46.4,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.27,
+     "ssim_R": 0.9976,
+     "psnr_S": 32.76,
+     "ssim_S": 0.862,
+     "psnr_B": 45.88,
+     "ssim_B": 0.9978,
+     "psnr_W": 25.86,
+     "ssim_W": 0.9455,
+     "flat_psnr": 37.16,
+     "sb_psnr": 35.56,
+     "cambi": 0.104
+    }
    },
    {
     "w": 656,
@@ -175,7 +375,27 @@
     "text_pf": 27.6,
     "sign_ssim": 0.9181,
     "text_ssim": 0.7728,
-    "wall": 15104
+    "wall": 15104,
+    "block": 1.745,
+    "block_hands": 1.699,
+    "blur": 7.993,
+    "blur_hands": 8.772,
+    "flat": {
+     "psnr_L": 46.83,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.36,
+     "ssim_R": 0.9976,
+     "psnr_S": 31.25,
+     "ssim_S": 0.8321,
+     "psnr_B": 46.15,
+     "ssim_B": 0.9978,
+     "psnr_W": 25.71,
+     "ssim_W": 0.9402,
+     "flat_psnr": 35.77,
+     "sb_psnr": 34.12,
+     "cambi": 0.111
+    }
    },
    {
     "w": 768,
@@ -190,7 +410,27 @@
     "text_pf": 27.72,
     "sign_ssim": 0.9104,
     "text_ssim": 0.7735,
-    "wall": 15118
+    "wall": 15118,
+    "block": 1.801,
+    "block_hands": 1.615,
+    "blur": 8.238,
+    "blur_hands": 8.959,
+    "flat": {
+     "psnr_L": 47.45,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.32,
+     "ssim_R": 0.9973,
+     "psnr_S": 29.89,
+     "ssim_S": 0.8061,
+     "psnr_B": 46.17,
+     "ssim_B": 0.9973,
+     "psnr_W": 25.56,
+     "ssim_W": 0.9339,
+     "flat_psnr": 34.49,
+     "sb_psnr": 32.8,
+     "cambi": 0.116
+    }
    }
   ]
  },
@@ -210,7 +450,27 @@
     "text_pf": 27.63,
     "sign_ssim": 0.9382,
     "text_ssim": 0.7723,
-    "wall": 15092
+    "wall": 15092,
+    "block": 1.794,
+    "block_hands": 1.629,
+    "blur": 7.023,
+    "blur_hands": 7.709,
+    "flat": {
+     "psnr_L": 46.63,
+     "ssim_L": 0.9977,
+     "frames": 750,
+     "psnr_R": 46.23,
+     "ssim_R": 0.9976,
+     "psnr_S": 34.74,
+     "ssim_S": 0.8951,
+     "psnr_B": 46.1,
+     "ssim_B": 0.9979,
+     "psnr_W": 26.09,
+     "ssim_W": 0.9558,
+     "flat_psnr": 38.96,
+     "sb_psnr": 37.44,
+     "cambi": 0.074
+    }
    },
    {
     "w": 656,
@@ -225,7 +485,27 @@
     "text_pf": 27.63,
     "sign_ssim": 0.9377,
     "text_ssim": 0.7728,
-    "wall": 15115
+    "wall": 15115,
+    "block": 1.817,
+    "block_hands": 1.688,
+    "blur": 7.338,
+    "blur_hands": 8.106,
+    "flat": {
+     "psnr_L": 46.39,
+     "ssim_L": 0.9975,
+     "frames": 750,
+     "psnr_R": 46.29,
+     "ssim_R": 0.9977,
+     "psnr_S": 34.04,
+     "ssim_S": 0.8822,
+     "psnr_B": 45.75,
+     "ssim_B": 0.9979,
+     "psnr_W": 26.06,
+     "ssim_W": 0.9541,
+     "flat_psnr": 38.33,
+     "sb_psnr": 36.77,
+     "cambi": 0.081
+    }
    },
    {
     "w": 704,
@@ -240,7 +520,27 @@
     "text_pf": 27.61,
     "sign_ssim": 0.9366,
     "text_ssim": 0.7726,
-    "wall": 15131
+    "wall": 15131,
+    "block": 2.192,
+    "block_hands": 1.55,
+    "blur": 7.442,
+    "blur_hands": 8.217,
+    "flat": {
+     "psnr_L": 46.53,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.25,
+     "ssim_R": 0.9976,
+     "psnr_S": 33.63,
+     "ssim_S": 0.8748,
+     "psnr_B": 45.77,
+     "ssim_B": 0.9978,
+     "psnr_W": 26.03,
+     "ssim_W": 0.9528,
+     "flat_psnr": 37.96,
+     "sb_psnr": 36.38,
+     "cambi": 0.082
+    }
    },
    {
     "w": 768,
@@ -255,7 +555,27 @@
     "text_pf": 27.62,
     "sign_ssim": 0.9349,
     "text_ssim": 0.7731,
-    "wall": 15131
+    "wall": 15131,
+    "block": 2.306,
+    "block_hands": 1.827,
+    "blur": 7.496,
+    "blur_hands": 8.271,
+    "flat": {
+     "psnr_L": 46.78,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.36,
+     "ssim_R": 0.9976,
+     "psnr_S": 33.16,
+     "ssim_S": 0.8645,
+     "psnr_B": 46.25,
+     "ssim_B": 0.9978,
+     "psnr_W": 26.01,
+     "ssim_W": 0.9512,
+     "flat_psnr": 37.55,
+     "sb_psnr": 35.96,
+     "cambi": 0.084
+    }
    }
   ]
  },
@@ -275,7 +595,27 @@
     "text_pf": 27.63,
     "sign_ssim": 0.9476,
     "text_ssim": 0.7723,
-    "wall": 15115
+    "wall": 15115,
+    "block": 1.711,
+    "block_hands": 1.376,
+    "blur": 6.915,
+    "blur_hands": 7.625,
+    "flat": {
+     "psnr_L": 46.76,
+     "ssim_L": 0.9977,
+     "frames": 750,
+     "psnr_R": 46.27,
+     "ssim_R": 0.9977,
+     "psnr_S": 35.74,
+     "ssim_S": 0.9096,
+     "psnr_B": 45.96,
+     "ssim_B": 0.9978,
+     "psnr_W": 26.19,
+     "ssim_W": 0.9617,
+     "flat_psnr": 39.84,
+     "sb_psnr": 38.36,
+     "cambi": 0.063
+    }
    },
    {
     "w": 704,
@@ -290,7 +630,27 @@
     "text_pf": 27.64,
     "sign_ssim": 0.9478,
     "text_ssim": 0.7726,
-    "wall": 15115
+    "wall": 15115,
+    "block": 2.082,
+    "block_hands": 1.485,
+    "blur": 7.117,
+    "blur_hands": 7.856,
+    "flat": {
+     "psnr_L": 46.42,
+     "ssim_L": 0.9977,
+     "frames": 750,
+     "psnr_R": 46.19,
+     "ssim_R": 0.9977,
+     "psnr_S": 35.29,
+     "ssim_S": 0.9018,
+     "psnr_B": 45.84,
+     "ssim_B": 0.9978,
+     "psnr_W": 26.18,
+     "ssim_W": 0.9607,
+     "flat_psnr": 39.42,
+     "sb_psnr": 37.93,
+     "cambi": 0.065
+    }
    },
    {
     "w": 768,
@@ -305,7 +665,27 @@
     "text_pf": 27.59,
     "sign_ssim": 0.9474,
     "text_ssim": 0.7727,
-    "wall": 15154
+    "wall": 15154,
+    "block": 2.225,
+    "block_hands": 1.759,
+    "blur": 7.164,
+    "blur_hands": 7.9,
+    "flat": {
+     "psnr_L": 46.51,
+     "ssim_L": 0.9977,
+     "frames": 750,
+     "psnr_R": 46.21,
+     "ssim_R": 0.9977,
+     "psnr_S": 35.02,
+     "ssim_S": 0.8971,
+     "psnr_B": 45.93,
+     "ssim_B": 0.9979,
+     "psnr_W": 26.17,
+     "ssim_W": 0.96,
+     "flat_psnr": 39.19,
+     "sb_psnr": 37.69,
+     "cambi": 0.068
+    }
    },
    {
     "w": 864,
@@ -320,7 +700,27 @@
     "text_pf": 27.64,
     "sign_ssim": 0.946,
     "text_ssim": 0.7724,
-    "wall": 15146
+    "wall": 15146,
+    "block": 2.22,
+    "block_hands": 1.728,
+    "blur": 7.253,
+    "blur_hands": 8.0,
+    "flat": {
+     "psnr_L": 46.57,
+     "ssim_L": 0.9976,
+     "frames": 750,
+     "psnr_R": 46.32,
+     "ssim_R": 0.9977,
+     "psnr_S": 34.58,
+     "ssim_S": 0.8891,
+     "psnr_B": 45.93,
+     "ssim_B": 0.9978,
+     "psnr_W": 26.16,
+     "ssim_W": 0.9585,
+     "flat_psnr": 38.82,
+     "sb_psnr": 37.29,
+     "cambi": 0.075
+    }
    }
   ]
  }
