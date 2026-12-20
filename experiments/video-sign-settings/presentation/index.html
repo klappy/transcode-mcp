@@ -101,7 +101,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="grid">
 <div class="panel tier" data-step="1"><span class="dev">Budget phone, 720-line screen</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1456 × 816, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge wait" id="phone-badge">Pending: 512k or 1024k</span></div>
 <div class="panel tier" data-step="2"><span class="dev">8.7 inch tablet, 800 lines</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1616 × 912, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge">Current pick</span></div>
-<div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="badge wait" id="fhd-badge">Pending: decode check at 1264p</span></div>
+<div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="mut" style="color:var(--warn)"><b>Needs testing:</b> the Helio G88 and Snapdragon 680 chips in these tablets may not play a 1264p file in hardware.</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
 <div class="panel tier" data-step="4"><span class="dev">TV stick on a 1080p TV</span><span class="pick">4096k (1440p)</span><span class="sz">encoded at 2560 × 1440, 50 fps</span><span class="mut">402 GB library on a 512 GB USB drive</span><span class="badge wait">Assumed for now</span></div>
 </div>
 <p class="mut" data-step="5">Bitrates are written with the picture height that won at that bitrate, so 512k (1088p) means 512 kbit/s, whose best encode was 1088 lines tall. Phones and the 8.7 inch tablet use that bitrate at a smaller size that still overshoots their screens.</p>
@@ -201,7 +201,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <tbody>
 <tr><td>Phone</td><td>512k (1088p) at 816p, 50.3 GB</td><td>74.3 (83.2 / 64.6 / 72.2)</td><td>realme C61 + 64 GB card</td></tr>
 <tr><td>8.7 inch tablet</td><td>512k (1088p) at 912p, 50.3 GB</td><td>76.1 (82.5 / 74.1 / 71.2)</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
-<tr><td>FHD tablet (pending decode check)</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
+<tr><td>FHD tablet (needs a playback test: chip may not decode 1264p)</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
 <tr><td>TV stick</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB USB drive</td></tr>
 </tbody></table></div>
 <div data-step="2"><p style="font-weight:700;margin-bottom:8px">Still open: which phone library</p>
@@ -219,7 +219,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="body">
 <div class="panel rows" id="hr-rows"></div>
 <div class="legend" id="lg-hr"></div>
-<div class="panel risk" data-step="2" id="fhd-verdict"><b>Pending: the FHD tablet size.</b> A 1264-line frame is larger than the 1080p-class decoders these tablets advertise, so 2048k (1264p) at 1264p could fall back to slow software decoding. The choices: test one real tablet first, switch to 1920 × 1080 at 50 fps (fits their decoders with about 1.2x headroom, but no longer overshoots a 1200-line screen), or keep 1264p.</div>
+<div class="panel risk" data-step="2" id="fhd-verdict"><b>Device limitation: the FHD tablet pick needs testing.</b> The FHD tablets run on the MediaTek Helio G88 (rated for 2K at 30 fps or 1080p at 60 fps) or the Qualcomm Snapdragon 680 (no published decode limit). A 2048k (1264p) file at 1264p and 50 fps is larger than these 1080p-class decoders are rated for, so the chip may not play it in hardware. If it can't, playback falls back to software: dropped frames and stutter, heavy battery drain, or no playback at all. It needs a test on one real tablet before the pick is final. The fallback is 1920 × 1080 at 50 fps, which fits these decoders with about 1.2x headroom but no longer overshoots the 1200-line screen.</div>
 <p class="mut" data-step="3">Battery for continuous local video, estimated: phones 15 to 19 hours, 8.7 inch tablet 13 to 16 hours. Redmi Pad SE measured about 20 hours of streaming (Trusted Reviews). Plain full-screen playback is the baseline; drawing a cut-out signer over a background can cost up to 30% more power on some devices (Android Media3 docs).</p>
 </div>
 </section>
@@ -243,7 +243,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="body">
 <div class="pending" data-step="1" id="crop-verdict"><b>Pending: the cropped-signer test.</b> Cropping to the signer and laying the video over a still background saves about 30% of the pixels. It earns a place only if it halves file sizes or lets one bitrate do the work of the next one up, for example 512k doing what 1024k does now. Result: not in yet.</div>
 <div class="pending" data-step="2" id="phone-verdict"><b>Pending: the phone library.</b> 512k (1088p) or 1024k (1088p), both at 816p.</div>
-<div class="pending" data-step="2" id="fhd-next"><b>Pending: the FHD tablet size.</b> Whether 2048k (1264p) at 1264p, 50 fps decodes in hardware on these tablets, or the tier moves to 1920 × 1080 at 50 fps.</div>
+<div class="pending" data-step="2" id="fhd-next"><b>Needs testing: FHD tablet playback.</b> Play the 2048k (1264p) file at 1264p, 50 fps on one real Helio G88 or Snapdragon 680 tablet. If it stutters, drains the battery or will not play, the tier moves to 1920 × 1080 at 50 fps.</div>
 <div class="panel" data-step="3"><ul class="clean">
 <li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
 <li>Add a sign dictionary clip as the third test passage.</li>
