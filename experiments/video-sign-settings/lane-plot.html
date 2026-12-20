@@ -493,24 +493,26 @@ function renderChart() {
 }
 const DEVICE = { 720: 'phone', 1088: 'HD TV', 2160: '4K TV' };
 function renderRes() {
-  const hs = [...new Set(DATA.lanes.flatMap(l => l.cells.map(c => c.h)))].sort((a, b) => a - b);
+  const SZ = DATA.clips[S.clip].size || DATA.lanes;
+  const isWin = c => { const l = laneOf(c.kbps), w = l && ranked(l)[0]; return !!w && w.h === c.h && w.fps === c.fps; };
+  const hs = [...new Set(SZ.flatMap(l => l.cells.map(c => c.h)))].sort((a, b) => a - b);
   if (!hs.includes(S.res)) S.res = hs.includes(1088) ? 1088 : hs[hs.length - 1];
   const tabs = $('res-tabs'); tabs.innerHTML = '';
   for (const h of hs) { const b = el('button', { class: 'chip', 'aria-pressed': h === S.res }, `${h}p` + (DEVICE[h] ? ` · ${DEVICE[h]}` : '')); b.onclick = () => { S.res = h; renderRes(); }; tabs.append(b); }
   { const p = tabs.querySelector('[aria-pressed="true"]'); if (p) tabs.scrollLeft = Math.max(0, p.offsetLeft - tabs.offsetLeft - 40); }
   const lw = $('res-lbw'); lw.innerHTML = ''; lw.append(el('span', { class: 'mut', style: 'align-self:center' }, 'Lower bitrate counts for'));
   for (const v of [0, 10, 25, 40]) { const b = el('button', { class: 'chip', 'aria-pressed': v === S.lbw }, v ? v + '%' : 'Off'); b.onclick = () => { S.lbw = v; renderRes(); }; lw.append(b); }
-  const kmin = DATA.lanes[0].kbps, kmax = DATA.lanes[DATA.lanes.length - 1].kbps;
+  const kmin = SZ[0].kbps, kmax = SZ[SZ.length - 1].kbps;
   const lb = c => Math.max(0, Math.min(100, 100 * (1 - Math.log(c.got / kmin) / Math.log(kmax / kmin)))), value = c => (comb(c) * (100 - S.lbw) + lb(c) * S.lbw) / 100;
   const svg = $('reschart'); svg.innerHTML = '';
   const W = Math.max(300, svg.clientWidth || svg.parentElement.clientWidth - 28), H = W < 520 ? 290 : 340, L = 28, R = 14, T = 10, B = 34;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
-  const ks = DATA.lanes.map(l => l.kbps), x = k => L + (W - L - R) * ks.indexOf(k) / (ks.length - 1), y = v => T + (H - T - B) * (1 - v / 100);
+  const ks = SZ.map(l => l.kbps), x = k => L + (W - L - R) * ks.indexOf(k) / (ks.length - 1), y = v => T + (H - T - B) * (1 - v / 100);
   for (const v of [0, 25, 50, 75, 100]) svg.append(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--line)' }), sv('text', { x: L - 5, y: y(v) + 4, 'text-anchor': 'end' }, v));
   const lab = k => k >= 1024 ? `${k / 1024}M` : `${k}k`, tight = (W - L - R) / (ks.length - 1) < 34;
   ks.forEach((k, i) => { if (tight && i % 2) return; svg.append(sv('text', { x: x(k), y: H - 12, 'text-anchor': 'middle' }, lab(k))); });
-  const cells = DATA.lanes.flatMap(l => l.cells.filter(c => c.h === S.res)), used = new Set(cells.map(c => c.kbps));
-  const vb = DATA.lanes.findIndex((l, i) => i && l.view !== DATA.lanes[i - 1].view);
+  const cells = SZ.flatMap(l => l.cells.filter(c => c.h === S.res)), used = new Set(cells.map(c => c.kbps));
+  const vb = SZ.findIndex((l, i) => i && l.view !== SZ[i - 1].view);
   if (vb > 0) { const xm = (x(ks[vb - 1]) + x(ks[vb])) / 2; svg.append(sv('line', { x1: xm, x2: xm, y1: T, y2: H - B, stroke: 'var(--mut)', 'stroke-width': 1, 'stroke-dasharray': '1 4' })); }
   const best = S.lbw ? cells.filter(c => !fails(c).length && S.show['f' + c.fps]).sort((a, b) => value(b) - value(a))[0] : null;
   const V = (c, k) => k === 'lb' ? lb(c) : val(c, k);
@@ -525,7 +527,7 @@ function renderRes() {
         if (c === best && k === 'sign') svg.append(sv('path', { d: `M${cx} ${cy - 14}L${cx + 14} ${cy}L${cx} ${cy + 14}L${cx - 14} ${cy}Z`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'pointer-events': 'none' }));
         if (thin) g.append(sv('circle', { cx, cy, r: 2.5, fill: `var(${col})` }));
         else {
-          if (c === ranked(laneOf(c.kbps))[0]) g.append(sv('circle', { cx, cy, r: 9, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5 }));
+          if (isWin(c)) g.append(sv('circle', { cx, cy, r: 9, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5 }));
           g.append(sv('circle', { cx, cy, r: 4.5, fill: fps === 25 ? 'var(--card)' : `var(${col})`, stroke: `var(${col})`, 'stroke-width': 2 }));
           const hit = sv('circle', { cx, cy, r: 12, fill: 'transparent', class: 'dot', tabindex: 0, role: 'button', 'aria-label': `${full(c)}, ${k === 'sign' ? 'fingers' : 'text'} ${val(c, k).toFixed(0)}. Play.` });
           hit.addEventListener('click', () => load(c)); hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); load(c); } });
@@ -544,18 +546,18 @@ function renderRes() {
   if (S.show.f25) key(q => { q.append(sv('line', { x1: 1, x2: 33, y1: 7, y2: 7, stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); q.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 2 })); }, '25 fps: dashed line, hollow dot');
   key(q => { q.append(sv('circle', { cx: 17, cy: 7, r: 6, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5 })); }, 'This size is the winner at that bitrate');
   key(q => { q.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--ink)', opacity: .25 })); }, 'Faded: below one of your thresholds');
-  if (vb > 0) key(q => { q.append(sv('line', { x1: 17, x2: 17, y1: 0, y2: 14, stroke: 'var(--mut)', 'stroke-dasharray': '1 4' })); }, `Dotted upright: left of it scores are judged at phone view (${DATA.lanes[0].view}), right of it at ${DATA.lanes[vb].view}, so scores step down across it`);
+  if (vb > 0) key(q => { q.append(sv('line', { x1: 17, x2: 17, y1: 0, y2: 14, stroke: 'var(--mut)', 'stroke-dasharray': '1 4' })); }, `Dotted upright: left of it scores are judged at phone view (${SZ[0].view}), right of it at ${SZ[vb].view}, so scores step down across it`);
   const w = el('span'); w.textContent = `Across: bitrate. Up: score from 0 to 100, top is best. Showing: ${DATA.clips[S.clip].name}, ${S.res}p. `; w.style.whiteSpace = 'normal'; lg.append(w);
   const fp = [...new Set(cells.map(c => c.fps))].sort((a, b) => a - b);
   const tb = $('rescells').tBodies[0]; tb.innerHTML = '';
   for (const c of [...cells].sort((a, b) => a.kbps - b.kbps || a.fps - b.fps)) {
-    const f = fails(c), tr = el('tr', { class: (f.length ? 'out' : '') + (c === ranked(laneOf(c.kbps))[0] ? ' win' : ''), tabindex: 0 });
+    const f = fails(c), tr = el('tr', { class: (f.length ? 'out' : '') + (isWin(c) ? ' win' : ''), tabindex: 0 });
     const first = el('td', {}, `${lab(c.kbps)} · ${c.fps} fps` + (c === best ? ' ◆ best for this size' : '')); if (f.length) first.append(el('span', { class: 'why' }, f.join(', ')));
     tr.append(first, el('td', {}, value(c).toFixed(1)), el('td', {}, lb(c).toFixed(0)), el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, c.bb.toFixed(0)), el('td', {}, c.psnr_s.toFixed(1)), el('td', {}, c.psnr_b.toFixed(1)), el('td', {}, inv(c.blur_x).toFixed(0)), el('td', {}, Math.round(c.got)));
     tr.onclick = () => load(c); tr.onkeydown = e => { if (e.key === 'Enter') load(c); };
     tb.append(tr);
   }
-  $('resnote').textContent = `${S.res}p was tested in ${used.size} of ${ks.length} lanes (${[...used].sort((a, b) => a - b).map(lab).join(', ')}), at ${fp.join(' and ')} fps.` + (used.size < 3 ? ' That is too few to see where it levels off.' : '') + (best ? ` Best bitrate for ${S.res}p with lower bitrate counting for ${S.lbw}%: ${lab(best.kbps)} at ${best.fps} fps (best value ${value(best).toFixed(1)}).` : S.lbw ? ' No encode at this size passes your thresholds, so there is no best bitrate.' : '');
+  $('resnote').textContent = `${S.res}p was tested in ${used.size} of ${ks.length} lanes (${[...used].sort((a, b) => a - b).map(lab).join(', ')}), at ${fp.join(' and ')} fps.` + (used.size < 3 ? ' That is too few to see where it levels off.' : '') + (DATA.clips[S.clip].size ? ` Every score on this tab is judged at one viewing size, ${SZ[0].view}, so a line can be read across bitrates. Sizes under 432p are on the By bitrate tab only.` : '') + (best ? ` Best bitrate for ${S.res}p with lower bitrate counting for ${S.lbw}%: ${lab(best.kbps)} at ${best.fps} fps (best value ${value(best).toFixed(1)}).` : S.lbw ? ' No encode at this size passes your thresholds, so there is no best bitrate.' : '');
 }
 function renderTable() {
   const lane = laneOf(S.lane), tb = $('cells').tBodies[0]; tb.innerHTML = '';
@@ -622,7 +624,7 @@ function renderSizes() {
    `The running times are from the YouTube copies. The masters may differ slightly.`].forEach(t => n.append(el('p', { class: 'mut' }, t)));
 }
 function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); renderSizes(); renderRes(); }
-$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode.`;
+$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode (5 seconds at 2M, 3 at 4M, 2 at 8M, to fit the page's storage limit).`;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
   if (h === 'h-picks') { if (S.view !== 'kbps') { S.view = 'kbps'; render(); $('h-picks').scrollIntoView(); } return; }

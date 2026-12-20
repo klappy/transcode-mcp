@@ -14,6 +14,11 @@ import json, os, subprocess, sys
 SAMPLE_SECONDS = 10
 
 
+def sample_seconds(kbps):
+    """Shorter samples at high bitrates: one version of the hosted page may hold 256 MiB in all."""
+    return 10 if kbps < 2048 else 5 if kbps < 4096 else 3 if kbps < 8192 else 2
+
+
 def arg(name, default=None):
     return sys.argv[sys.argv.index('--' + name) + 1] if '--' + name in sys.argv else default
 
@@ -34,6 +39,16 @@ def build(clip, variant, ff, out):
     b5, b10, b21 = clip['block']
     crops_path = os.path.join(out, 'crops', f"crops{'-' + clip['id'] if clip['id'] else ''}.json")
     crops = json.load(open(crops_path)) if os.path.exists(crops_path) else {}  # written by lane-crops.py
+    data, total = cut(clip, lanes, folders, variant, ff, out, pre, crops)
+    d = dict(id=clip['id'], name=clip['name'], lanes=data)
+    if clip.get('size_lanes'):  # the same sizes scored at one viewing size across bitrates, for the by-picture-size tab
+        d['size'], t2 = cut(clip, json.load(open(clip['size_lanes'])), clip['size_folders'] + folders, variant, ff, out, pre, crops)
+        total += t2
+    return d, total
+
+
+def cut(clip, lanes, folders, variant, ff, out, pre, crops):
+    b5, b10, b21 = clip['block']
     data, total = [], 0
     for kbps in sorted(lanes, key=int):
         cells = sorted(lanes[kbps]['cells'], key=lambda c: (c['h'], c['fps']))
@@ -44,7 +59,7 @@ def build(clip, variant, ff, out):
             sample = f"samples/{cid}.mp4"
             dst = os.path.join(out, sample)
             if not os.path.exists(dst):
-                subprocess.run([ff, '-v', 'error', '-y', '-i', src, '-t', str(SAMPLE_SECONDS), '-c', 'copy', '-an', '-movflags', '+faststart', dst], check=True)
+                subprocess.run([ff, '-v', 'error', '-y', '-i', src, '-t', str(sample_seconds(c['kbps'])), '-c', 'copy', '-an', '-movflags', '+faststart', dst], check=True)
             total += os.path.getsize(dst)
             bh = c.get('block_hands'); base = b5 if c['h'] <= 544 else b5 + (c['h'] - 544) / 536 * (b10 - b5) if c['h'] <= 1080 else b10 + (c['h'] - 1080) / 1080 * (b21 - b10)
             c['block_x'] = round(bh / base, 3) if bh else None  # hands-area blockdetect relative to the unencoded original at that size
@@ -57,7 +72,7 @@ def build(clip, variant, ff, out):
             c.pop('enc', None)
             c.update(sample=sample, bytes=os.path.getsize(dst))
         data.append(dict(kbps=int(kbps), view=lanes[kbps]['view_s'], cells=cells))
-    return dict(id=clip['id'], name=clip['name'], lanes=data), total
+    return data, total
 
 
 def main():
@@ -85,25 +100,36 @@ def main():
                 subprocess.run([ff, '-v', 'error', '-y', *sum((['-i', p] for p in srcs), []), '-filter_complex', f'vstack=inputs={len(srcs)}', '-frames:v', '1', '-q:v', '2', dst], check=True)
             for i, c in enumerate(cs):
                 c['crops'] = dict(c['crops'], sheet=pair, sheet_i=i)
+    for d, _ in built:  # size-tab cells share the crop sheets of the same encode in the lanes; new encodes have none
+        have = {c['sample']: c.get('crops') for l in d['lanes'] for c in l['cells']}
+        for l in d.get('size', []):
+            for c in l['cells']:
+                c['crops'] = have.get(c['sample'])
     if len(built) > 1:  # an "average of all clips" view: the same encode's scores averaged across clips; a cell must exist in every clip
         key = lambda c: (c['w'], c['h'], c['fps'])
-        lanes = []
-        for l0 in built[0][0]['lanes']:
-            others = [next(l for l in d['lanes'] if l['kbps'] == l0['kbps']) for d, _ in built[1:]]
-            cells = []
-            for c in l0['cells']:
-                same = [c] + [next((x for x in o['cells'] if key(x) == key(c)), None) for o in others]
-                if None in same:
-                    continue
-                m = dict(c)
-                for k in ('sign', 'text', 'sign_pf', 'text_pf', 'sign_ssim', 'text_ssim', 'block_x', 'blur_x', 'got', 'bb', 'psnr_s', 'psnr_b', 'psnr_w', 'cambi'):
-                    if all(x.get(k) is not None for x in same):
-                        m[k] = round(sum(x[k] for x in same) / len(same), 3)
-                m['gate'] = all(x['gate'] for x in same)
-                m['src_name'] = built[0][0]['name']
-                cells.append(m)
-            lanes.append(dict(kbps=l0['kbps'], view=l0['view'], cells=cells))
-        built.insert(0, (dict(id='avg', name='Average of both' if len(built) == 2 else 'Average', lanes=lanes), 0))
+
+        def average(which):
+            lanes = []
+            for l0 in built[0][0][which]:
+                others = [next(l for l in d[which] if l['kbps'] == l0['kbps']) for d, _ in built[1:]]
+                cells = []
+                for c in l0['cells']:
+                    same = [c] + [next((x for x in o['cells'] if key(x) == key(c)), None) for o in others]
+                    if None in same:
+                        continue
+                    m = dict(c)
+                    for k in ('sign', 'text', 'sign_pf', 'text_pf', 'sign_ssim', 'text_ssim', 'block_x', 'blur_x', 'got', 'bb', 'psnr_s', 'psnr_b', 'psnr_w', 'cambi'):
+                        if all(x.get(k) is not None for x in same):
+                            m[k] = round(sum(x[k] for x in same) / len(same), 3)
+                    m['gate'] = all(x['gate'] for x in same)
+                    m['src_name'] = built[0][0]['name']
+                    cells.append(m)
+                lanes.append(dict(kbps=l0['kbps'], view=l0['view'], cells=cells))
+            return lanes
+        avg = dict(id='avg', name='Average of both' if len(built) == 2 else 'Average', lanes=average('lanes'))
+        if all('size' in d for d, _ in built):
+            avg['size'] = average('size')
+        built.insert(0, (avg, 0))
     page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, clips=[d for d, _ in built], durations=json.load(open(arg('durations'))) if arg('durations') else None)))
     open(os.path.join(out, 'index.html'), 'w').write(page)
     print(f'{sum(len(l["cells"]) for d, _ in built for l in d["lanes"])} cells, samples {total / 1e6:.1f} MB, page {len(page) / 1e3:.0f} KB')

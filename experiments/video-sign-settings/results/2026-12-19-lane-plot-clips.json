@@ -21,6 +21,10 @@
   "blur": [
    6.597,
    7.664
+  ],
+  "size_lanes": "results/2026-12-20-lanes-size-rev7.json",
+  "size_folders": [
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-device-rev7-2026-12-20"
   ]
  },
  {
@@ -45,6 +49,10 @@
   "blur": [
    6.583,
    7.557
+  ],
+  "size_lanes": "results/2026-12-20-lanes-size-dan.json",
+  "size_folders": [
+   "/Users/klappy/ISLV-YouTube/sweeps/h2h-x264-device-dan-2026-12-20"
   ]
  }
 ]

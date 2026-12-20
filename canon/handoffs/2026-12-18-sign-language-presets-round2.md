@@ -381,6 +381,30 @@ Bar (operator): "crop test must save us 50% file sizes or double our effective r
 - By eye, one frame at 128k 432p (Revelation 7): no visible seam or colour step where the strip meets the plate; the label is cut as noted.
 - Wipe transition in Daniel 1 was not excluded from scoring. No page section was built for this test.
 
+### 2026-12-20 (UTC): device-size fill results
+
+82 encodes, 41 a clip, all inside the plan; 0 failed. Finished 04:31 EST (about 3 h 25 min at six cores, nice 19). Scores for every encode at 432p and up are now also measured at one 1920x1080 view: `results/2026-12-20-lanes-size-{rev7,dan}.json`, raw rows in `results/2026-12-20-h2h-x264-device-{rev7,dan}.jsonl`. The By picture size tab reads these; the By bitrate tab is unchanged.
+
+Fingers / text, frames present, average of both clips, 1080p view:
+
+| Size | 256k@25 | 512k@25 | 1M@25 | 2M@25 | 2M@50 | 4M@25 | 4M@50 | 8M@25 | 8M@50 |
+|---|---|---|---|---|---|---|---|---|---|
+| 720p | 65/49 | 84/53 | 93/54 | 98/55 | 93/55 | 99/55 | 96/55 | | |
+| 816p | 63/58 | 83/65 | 94/67 | 98/68 | 94/67 | 99/68 | 97/68 | | |
+| 912p | 60/64 | 83/74 | 94/77 | 98/78 | 95/78 | 100/79 | 98/78 | 100/79 | 99/79 |
+| 1088p | 52/72 | 80/87 | 94/91 | 99/93 | 95/92 | 100/94 | 98/93 | 100/94 | 99/94 |
+| 1264p | 44/68 | 77/87 | 93/93 | 99/94 | 94/93 | 100/95 | 98/95 | 100/95 | 99/95 |
+| 1440p | | 73/88 | 92/94 | 98/95 | 94/94 | 100/96 | 98/96 | 100/96 | 99/96 |
+
+Readings (assistant's):
+- Every size flattens by 2M at 25 fps (fingers 98 to 99) and by 4M at 50 fps (96 to 98). 8M adds at most 1 point anywhere: the ceiling check says nothing above 4M is worth shipping.
+- Text is capped by picture size, not bitrate, once past 512k: about 55 at 720p, 68 at 816p, 78 at 912p, 93 at 1088p, 95 at 1264p, 96 at 1440p. So text needs 1088p; going past 1088p buys 2 to 3 points.
+- 25 fps beats 50 fps on fingers at every size up to 2M, by 4 to 7 points at 1M and 2M. (Frames-present scores do not charge 25 fps for the motion it drops.)
+- Best value at the page default (75% quality, 25% lower bitrate): 720p and 816p 1M@25; 912p, 1088p, 1264p 2M@50; 1440p 2M@25. At 40% lower bitrate: 720p, 816p, 912p 512k@25; 1088p, 1264p, 1440p 1M@25. At 10%: 4M@50 everywhere. The pick moves with the weight; the weight is the operator's to set.
+- The lower-bitrate scale on the tab now runs 64k (100) to 8192k (0), 14.3 points a doubling.
+
+Hosting: one version of the artifact may hold 256 MiB. Samples at 2M are now the first 5 seconds, at 4M 3 seconds, at 8M 2 seconds (still stream copies of the exact encode); below 2M they stay 10 seconds. The new encodes have no pixel-peep crop sheets (file-count limit 512; now 483).
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
