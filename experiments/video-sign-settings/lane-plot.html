@@ -94,6 +94,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+body.v-size .only-kbps,body.v-kbps .only-size{display:none!important}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:6px 0 2px}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .legend svg{flex:none}
@@ -147,6 +148,8 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </div>
 </section>
 
+<div class="card" style="margin-bottom:14px"><div class="q" style="margin-top:0">Two views of the same test encodes</div><div class="chips" id="view-tabs" role="group" aria-label="View"></div><p class="mut" id="view-note" style="margin:8px 0 0"></p></div>
+
 <section aria-labelledby="h-clip" id="clip-section" hidden>
 <h2 id="h-clip">Source clip</h2>
 <div class="card stack"><div class="seg" id="seg-clip" role="group" aria-label="Source clip"></div><p class="floorline" id="clipline"></p></div>
@@ -183,13 +186,13 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </div>
 </section>
 
-<section aria-labelledby="h-picks">
+<section aria-labelledby="h-picks" class="only-kbps">
 <h2 id="h-picks">Winners</h2>
 <div class="card basebar" id="basebar" hidden><p id="basetext"></p><div class="acts"><button class="btn pri" id="undo">Undo changes</button><button class="btn" id="keep">Keep these as the new starting point</button></div></div>
 <div id="picks"></div>
 </section>
 
-<section aria-labelledby="h-size" id="size-section" hidden>
+<section aria-labelledby="h-size" id="size-section" class="only-kbps" hidden>
 <h2 id="h-size">How big the whole library would be</h2>
 <div class="card stack">
   <p class="mut">Estimated total video size at each bitrate, in gigabytes (1 GB = 1,000 MB). Size depends only on bitrate and running time, not on picture size, so every encode in a lane costs the same.</p>
@@ -200,7 +203,7 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </div>
 </section>
 
-<section aria-labelledby="h-lane" id="lane-section">
+<section aria-labelledby="h-lane" id="lane-section" class="only-kbps">
 <h2 id="h-lane">All encodes in one lane</h2>
 <div class="card stack">
   <div class="chips" id="lane-tabs" role="group" aria-label="Lane"></div>
@@ -212,15 +215,18 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 </div>
 </section>
 
-<section aria-labelledby="h-res" id="res-section">
+<section aria-labelledby="h-res" id="res-section" class="only-size">
 <h2 id="h-res">One picture size across all bitrates</h2>
 <div class="card stack">
   <p class="mut">The same encodes, turned around: pick a picture size and see how its scores climb as the bitrate rises. Where the lines go flat, more bitrate buys nothing at that size. Tap a dot to play that encode.</p>
   <div class="chips" id="res-tabs" role="group" aria-label="Picture size"></div>
+  <div class="chips" id="res-series" role="group" aria-label="Lines shown"></div>
   <svg id="reschart" role="img" aria-label="Scores by bitrate at one picture size"></svg>
   <div id="reslegend" class="legend" aria-label="Chart legend"></div>
   <p class="mut" id="resnote"></p>
   <p class="mut">Screen heights for reference: phone 720, HD TV 1080 (tested as 1088p), Full HD tablet 1200 (nearest tested sizes are 1088p and 1264p), 4K TV 2160.</p>
+  <div class="tablewrap"><table id="rescells"><thead><tr><th>Bitrate</th><th>Combined</th><th>Fingers</th><th>Text</th><th>Blocks and banding</th><th>Shirt, raw dB</th><th>Bottom-right, raw dB</th><th>Sharpness</th><th>kbps</th></tr></thead><tbody></tbody></table></div>
+  <p class="mut">One row per encode at this picture size, lowest bitrate first. A highlighted row is the winner at its bitrate. Tap a row to play it.</p>
 </div>
 </section>
 </main>
@@ -250,7 +256,7 @@ const sv = (t, a = {}, txt) => { const e = document.createElementNS('http://www.
 const FLOORS = { none: [0, 0, 0, 0], lenient: [65, 50, 20, 80], middle: [80, 70, 40, 85], strict: [85, 80, 60, 90] };
 const RANKW = [40, 25, 15, 10, 10];
 const METRICS = { f: ['Fingers', '--fing'], t: ['Text', '--text'], b: ['Blocks and banding', '--blk'], r: ['Sharpness', '--blr'], m: ['Motion', '--mut'] };
-const S = { clip: 0, ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
+const S = { view: 'kbps', clip: 0, ov: {}, open: {}, order: ['f', 't', 'b', 'r', 'm'], thr: [65, 50, 20, 80], basis: 'pf', lane: 512, slot: 'A', A: null, B: null, show: { sign: true, text: true, block: true, blur: true, f25: true, f50: true } };
 const name = c => `${c.h}p · ${c.fps} fps`;
 const full = c => `${c.kbps}k · ${c.w}×${c.h} · ${c.fps} fps`;
 const idOf = c => c.sample.replace(/^samples\/|\.mp4$/g, '');
@@ -431,9 +437,14 @@ const SERIES = [['sign', 'Fingers', '--fing'], ['text', 'Text', '--text'], ['blo
 function renderTabs() {
   const t = $('lane-tabs'); t.innerHTML = '';
   for (const l of DATA.lanes) { const b = el('button', { class: 'chip', 'aria-pressed': l.kbps === S.lane }, `${l.kbps}k`); b.onclick = () => { S.lane = l.kbps; render(); }; t.append(b); }
-  const s = $('series'); s.innerHTML = '';
+  for (const s of [$('series'), $('res-series')]) { s.innerHTML = '';
   for (const [k, label, col] of SERIES) { const b = el('button', { class: 'chip ser', 'aria-pressed': S.show[k] }); const sw = el('span', { class: 'sw' }); sw.style.background = `var(${col})`; b.append(sw, label); b.onclick = () => { S.show[k] = !S.show[k]; render(); }; s.append(b); }
   for (const f of [25, 50]) { const b = el('button', { class: 'chip ser', 'aria-pressed': S.show['f' + f] }, `${f} fps`); b.onclick = () => { S.show['f' + f] = !S.show['f' + f]; render(); }; s.append(b); }
+  }
+  const vt = $('view-tabs'); vt.innerHTML = '';
+  for (const [k, label] of [['kbps', 'By bitrate'], ['size', 'By picture size']]) { const b = el('button', { class: 'chip', 'aria-pressed': S.view === k }, label); b.onclick = () => { S.view = k; render(); }; vt.append(b); }
+  document.body.className = 'v-' + S.view;
+  $('view-note').textContent = S.view === 'kbps' ? 'By bitrate: pick a bitrate and compare picture sizes. This is where the winners are chosen.' : 'By picture size: pick a picture size and see what each bitrate gives it. The rules and thresholds above still apply.';
 }
 function val(c, k) { return k === 'sign' ? (S.basis === 'pf' ? c.sign_pf : c.sign) : k === 'text' ? (S.basis === 'pf' ? c.text_pf : c.text) : k === 'block' ? c.bb : inv(c.blur_x); }
 function renderLegend(both) {
@@ -485,6 +496,7 @@ function renderRes() {
   if (!hs.includes(S.res)) S.res = hs.includes(1088) ? 1088 : hs[hs.length - 1];
   const tabs = $('res-tabs'); tabs.innerHTML = '';
   for (const h of hs) { const b = el('button', { class: 'chip', 'aria-pressed': h === S.res }, `${h}p` + (DEVICE[h] ? ` · ${DEVICE[h]}` : '')); b.onclick = () => { S.res = h; renderRes(); }; tabs.append(b); }
+  { const p = tabs.querySelector('[aria-pressed="true"]'); if (p) tabs.scrollLeft = Math.max(0, p.offsetLeft - tabs.offsetLeft - 40); }
   const svg = $('reschart'); svg.innerHTML = '';
   const W = Math.max(300, svg.clientWidth || svg.parentElement.clientWidth - 28), H = W < 520 ? 290 : 340, L = 28, R = 14, T = 10, B = 34;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
@@ -523,8 +535,16 @@ function renderRes() {
   key(q => { q.append(sv('circle', { cx: 17, cy: 7, r: 6, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5 })); }, 'This size is the winner at that bitrate');
   key(q => { q.append(sv('circle', { cx: 17, cy: 7, r: 4, fill: 'var(--ink)', opacity: .25 })); }, 'Faded: below one of your thresholds');
   if (vb > 0) key(q => { q.append(sv('line', { x1: 17, x2: 17, y1: 0, y2: 14, stroke: 'var(--mut)', 'stroke-dasharray': '1 4' })); }, `Dotted upright: left of it scores are judged at phone view (${DATA.lanes[0].view}), right of it at ${DATA.lanes[vb].view}, so scores step down across it`);
-  const w = el('span'); w.textContent = `Across: bitrate. Up: score from 0 to 100, top is best. Showing: ${DATA.clips[S.clip].name}, ${S.res}p. Lines and frame rates follow the buttons above the lane chart.`; w.style.whiteSpace = 'normal'; lg.append(w);
+  const w = el('span'); w.textContent = `Across: bitrate. Up: score from 0 to 100, top is best. Showing: ${DATA.clips[S.clip].name}, ${S.res}p. `; w.style.whiteSpace = 'normal'; lg.append(w);
   const fp = [...new Set(cells.map(c => c.fps))].sort((a, b) => a - b);
+  const tb = $('rescells').tBodies[0]; tb.innerHTML = '';
+  for (const c of [...cells].sort((a, b) => a.kbps - b.kbps || a.fps - b.fps)) {
+    const f = fails(c), tr = el('tr', { class: (f.length ? 'out' : '') + (c === ranked(laneOf(c.kbps))[0] ? ' win' : ''), tabindex: 0 });
+    const first = el('td', {}, `${lab(c.kbps)} · ${c.fps} fps`); if (f.length) first.append(el('span', { class: 'why' }, f.join(', ')));
+    tr.append(first, el('td', {}, comb(c).toFixed(1)), el('td', {}, c.sign_pf.toFixed(1)), el('td', {}, c.text_pf.toFixed(1)), el('td', {}, c.bb.toFixed(0)), el('td', {}, c.psnr_s.toFixed(1)), el('td', {}, c.psnr_b.toFixed(1)), el('td', {}, inv(c.blur_x).toFixed(0)), el('td', {}, Math.round(c.got)));
+    tr.onclick = () => load(c); tr.onkeydown = e => { if (e.key === 'Enter') load(c); };
+    tb.append(tr);
+  }
   $('resnote').textContent = `${S.res}p was tested in ${used.size} of ${ks.length} lanes (${[...used].sort((a, b) => a - b).map(lab).join(', ')}), at ${fp.join(' and ')} fps.` + (used.size < 3 ? ' That is too few to see where it levels off.' : '');
 }
 function renderTable() {
@@ -595,9 +615,10 @@ function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); 
 $('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode.`;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  if (h === 'h-picks') { if (S.view !== 'kbps') { S.view = 'kbps'; render(); $('h-picks').scrollIntoView(); } return; }
   const m = h.match(/^pick-(\d+)k$/), all = DATA.clips.flatMap(c => c.lanes).flatMap(l => l.cells);
   const c = m ? (laneOf(+m[1]) ? ranked(laneOf(+m[1]))[0] : null) : all.find(c => idOf(c) === h);
-  if (c) { const ci = DATA.clips.findIndex(k => k.lanes.some(l => l.cells.includes(c))); if (ci !== S.clip) { S.clip = ci; DATA.lanes = DATA.clips[ci].lanes; S.base = null; } S.lane = c.kbps; render(); S.slot = 'A'; load(c); }
+  if (c) { S.view = 'kbps'; const ci = DATA.clips.findIndex(k => k.lanes.some(l => l.cells.includes(c))); if (ci !== S.clip) { S.clip = ci; DATA.lanes = DATA.clips[ci].lanes; S.base = null; } S.lane = c.kbps; render(); S.slot = 'A'; load(c); }
 }
 buildControls(); render(); renderDock(); route();
 addEventListener('hashchange', route);
