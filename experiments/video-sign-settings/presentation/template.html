@@ -101,7 +101,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="grid">
 <div class="panel tier" data-step="1"><span class="dev">Budget phone, 720-line screen</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1456 × 816, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge wait" id="phone-badge">Pending: 512k or 1024k</span></div>
 <div class="panel tier" data-step="2"><span class="dev">8.7 inch tablet, 800 lines</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1616 × 912, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge">Current pick</span></div>
-<div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="badge ok">Decided Dec 19</span></div>
+<div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="badge wait" id="fhd-badge">Pending: decode check at 1264p</span></div>
 <div class="panel tier" data-step="4"><span class="dev">TV stick on a 1080p TV</span><span class="pick">4096k (1440p)</span><span class="sz">encoded at 2560 × 1440, 50 fps</span><span class="mut">402 GB library on a 512 GB USB drive</span><span class="badge wait">Assumed for now</span></div>
 </div>
 <p class="mut" data-step="5">Bitrates are written with the picture height that won at that bitrate, so 512k (1088p) means 512 kbit/s, whose best encode was 1088 lines tall. Phones and the 8.7 inch tablet use that bitrate at a smaller size that still overshoots their screens.</p>
@@ -110,7 +110,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- 2. The goal -->
 <section class="slide" id="sl-goal" aria-label="the goal">
-<div class="band"><p class="kick">The goal</p><h2>218 hours of signed video, carried offline on devices under $100 and $200</h2></div>
+<div class="band"><p class="kick">The goal</p><h2>218 hours of signed video, carried offline on budget devices</h2></div>
 <div class="body">
 <div class="big">
 <div class="panel" data-step="1"><div class="n" data-count="49.5">0</div><div class="l">hours, New Testament (289 videos, measured)</div></div>
@@ -119,7 +119,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="panel" data-step="4"><div class="n" data-count="218.3">0</div><div class="l">hours in all, from the public ISLV channel's 4,201 videos (Dec 17)</div></div>
 </div>
 <div class="two" data-step="5">
-<div class="panel"><b>Price caps.</b> A phone at $100 (₹9,228) and a tablet at $200 (₹18,456), memory card included.</div>
+<div class="panel"><b>Budget devices.</b> Low-cost Android phones and tablets, with a memory card where the library needs one.</div>
 <div class="panel"><b>Offline first.</b> Android only, no internet needed to watch. Updates can arrive by card or download later.</div>
 </div>
 </div>
@@ -193,23 +193,23 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 </section>
 
 <!-- 8. Tier picks -->
-<section class="slide" id="sl-picks" aria-label="device picks and cost">
-<div class="band"><p class="kick">Picks and cost per unit</p><h2>Every tier fits under its price cap with the card included</h2></div>
+<section class="slide" id="sl-picks" aria-label="device picks">
+<div class="band"><p class="kick">Picks per device</p><h2>Every tier has a library that overshoots its screen and fits its storage</h2></div>
 <div class="body">
 <div class="panel scroll" data-step="1"><table class="stack">
-<thead><tr><th>Tier</th><th>Library</th><th>Scores: combined (fingers / text / blocks and banding)</th><th>Device + card, one unit</th></tr></thead>
+<thead><tr><th>Tier</th><th>Library</th><th>Scores: combined (fingers / text / blocks and banding)</th><th>Example device and storage</th></tr></thead>
 <tbody>
-<tr><td>Phone</td><td>512k (1088p) at 816p, 50.3 GB</td><td>74.3 (83.2 / 64.6 / 72.2)</td><td>realme C61 4/64 + 64 GB card: ₹8,798 ($95)</td></tr>
-<tr><td>8.7 inch tablet</td><td>512k (1088p) at 912p, 50.3 GB</td><td>76.1 (82.5 / 74.1 / 71.2)</td><td>Galaxy Tab A11 + 64 GB card: ₹13,548 ($147)</td></tr>
-<tr><td>FHD tablet</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card: ₹16,198 ($176)</td></tr>
-<tr><td>TV stick</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB card in a reader: about ₹13,800</td></tr>
+<tr><td>Phone</td><td>512k (1088p) at 816p, 50.3 GB</td><td>74.3 (83.2 / 64.6 / 72.2)</td><td>realme C61 + 64 GB card</td></tr>
+<tr><td>8.7 inch tablet</td><td>512k (1088p) at 912p, 50.3 GB</td><td>76.1 (82.5 / 74.1 / 71.2)</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
+<tr><td>FHD tablet (pending decode check)</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
+<tr><td>TV stick</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB USB drive</td></tr>
 </tbody></table></div>
 <div data-step="2"><p style="font-weight:700;margin-bottom:8px">Still open: which phone library</p>
 <div class="two" id="phone-pick">
-<div class="opt rec"><h3>512k (1088p) at 816p</h3><p>Combined 74.3. 50.3 GB on a 64 GB card (₹1,549). Suggested: it already overshoots the phone screen.</p></div>
-<div class="opt"><h3>1024k (1088p) at 816p</h3><p>Combined 82.4. 101 GB on a 128 GB card (₹2,051). Higher scores, twice the size and copy time.</p></div>
+<div class="opt rec"><h3>512k (1088p) at 816p</h3><p>Combined 74.3. 50.3 GB on a 64 GB card. Suggested: it already overshoots the phone screen.</p></div>
+<div class="opt"><h3>1024k (1088p) at 816p</h3><p>Combined 82.4. 101 GB on a 128 GB card. Higher scores, twice the size and copy time.</p></div>
 </div></div>
-<p class="mut" data-step="3">Prices read 18 to 20 Dec 2026 from Indian retail listings at $1 = ₹92.15; card and phone prices rose sharply in 2026, so treat them as valid for weeks. Indian-brand alternatives under the caps: Ai+ Pulse phone (₹8,999) and Ai+ PulseTab (₹14,999).</p>
+<p class="mut" data-step="3">Device examples are from Indian retail listings read 18 to 20 Dec 2026; Indian-brand alternatives include the Ai+ Pulse phone and Ai+ PulseTab.</p>
 </div>
 </section>
 
@@ -219,7 +219,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="body">
 <div class="panel rows" id="hr-rows"></div>
 <div class="legend" id="lg-hr"></div>
-<div class="panel risk" data-step="2"><b>One risk to test first.</b> A 1264-line frame is larger than the 1080p-class decoders these FHD tablets advertise, so 2048k (1264p) could fall back to slow software decoding. One check on a real tablet settles it. If it fails, 1920 × 1080 at 50 fps fits their decoders with about 1.2x headroom.</div>
+<div class="panel risk" data-step="2" id="fhd-verdict"><b>Pending: the FHD tablet size.</b> A 1264-line frame is larger than the 1080p-class decoders these tablets advertise, so 2048k (1264p) at 1264p could fall back to slow software decoding. The choices: test one real tablet first, switch to 1920 × 1080 at 50 fps (fits their decoders with about 1.2x headroom, but no longer overshoots a 1200-line screen), or keep 1264p.</div>
 <p class="mut" data-step="3">Battery for continuous local video, estimated: phones 15 to 19 hours, 8.7 inch tablet 13 to 16 hours. Redmi Pad SE measured about 20 hours of streaming (Trusted Reviews). Plain full-screen playback is the baseline; drawing a cut-out signer over a background can cost up to 30% more power on some devices (Android Media3 docs).</p>
 </div>
 </section>
@@ -230,8 +230,8 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="body">
 <div class="panel" data-step="1"><p style="font-weight:700;margin-bottom:10px">100 phones, 512k (1088p) library, with a full read-back check</p><div class="rows" id="load-rows"></div><div class="legend" id="lg-load"></div></div>
 <div class="two">
-<div class="panel" data-step="2"><b>Updates.</b> Cards carry the whole base library. A small shell app can fetch corrected chapters or new books when online (a whole 512k (1088p) New Testament is 11.4 GB, about ₹71 of data inside a common plan), and card rotation covers places that stay offline.</div>
-<div class="panel" data-step="3"><b>Lockdown.</b> Phones and tablets can be pinned to the app (Android lock task mode, set up at first boot), with free tools or about $2 to $5 per device per month for a managed service. A user can still pull out the card. Fire TV sticks cannot be fully locked: the Home button always returns to Amazon's screen.</div>
+<div class="panel" data-step="2"><b>Updates.</b> Cards carry the whole base library. A small shell app can fetch corrected chapters or new books when online (a whole 512k (1088p) New Testament is 11.4 GB), and card rotation covers places that stay offline.</div>
+<div class="panel" data-step="3"><b>Lockdown.</b> Phones and tablets can be pinned to the app (Android lock task mode, set up at first boot), with free tools or a paid managed service. A user can still pull out the card. Fire TV sticks cannot be fully locked: the Home button always returns to Amazon's screen.</div>
 </div>
 <p class="mut" data-step="3">The FHD tablet library, 2048k (1264p) at 201 GB, takes about 30 hours of machine time for 100 cards at the same station. All loading times are estimates; a one-day pilot with 14 cards and 7 phones would measure them.</p>
 </div>
@@ -239,14 +239,14 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- 11. Next -->
 <section class="slide" id="sl-next" aria-label="what is next">
-<div class="band"><p class="kick">What is next</p><h2>Two pending results could change the picks; the rest confirms them</h2></div>
+<div class="band"><p class="kick">What is next</p><h2>Three open items could change the picks; the rest confirms them</h2></div>
 <div class="body">
 <div class="pending" data-step="1" id="crop-verdict"><b>Pending: the cropped-signer test.</b> Cropping to the signer and laying the video over a still background saves about 30% of the pixels. It earns a place only if it halves file sizes or lets one bitrate do the work of the next one up, for example 512k doing what 1024k does now. Result: not in yet.</div>
 <div class="pending" data-step="2" id="phone-verdict"><b>Pending: the phone library.</b> 512k (1088p) or 1024k (1088p), both at 816p.</div>
+<div class="pending" data-step="2" id="fhd-next"><b>Pending: the FHD tablet size.</b> Whether 2048k (1264p) at 1264p, 50 fps decodes in hardware on these tablets, or the tier moves to 1920 × 1080 at 50 fps.</div>
 <div class="panel" data-step="3"><ul class="clean">
 <li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
 <li>Add a sign dictionary clip as the third test passage.</li>
-<li>Check on one real FHD tablet that 1264p at 50 fps decodes in hardware.</li>
 <li>Pilot loading: 14 cards and 7 phones in one day, plus a battery test with the real files.</li>
 <li>Have ISL signers review the picks by eye; the scores are a guide, not a signer's judgment.</li>
 </ul></div>
