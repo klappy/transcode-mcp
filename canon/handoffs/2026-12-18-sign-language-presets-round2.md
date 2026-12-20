@@ -358,6 +358,10 @@ Crop measurement (every 5th frame of both 30 s clips at 320x180, verse-change wi
 
 Test queued after the 16k and 32k scoring (assistant's design): `mask-plate.py` builds a clean background plate (per-pixel median of background pixels), `mask-source.sh` replaces the background with it (signer mask = difference from the plate, dilated and feathered; 40-frame check: signer about 50 dB against the original, shirt untouched). Arm 1 `head-to-head-x264-mask.json`: clean background, full frame. Arm 2 `head-to-head-x264-maskcrop.json`: the strip x 160 to 1392 of 1616 at the same heights, put back over the plate with the original label by `mask-crop.py` and scored as a composite. Lanes 16k to 128k at 25 fps, four sizes per lane from where plain fingers peak up to one step above the plain winner, both clips, 80 encodes. Results to follow.
 
+### 2026-12-20 (UTC): second view of the same data, by picture size
+
+Operator: "We may need to pivot our data from all the tests we ran... we can focus on resolution and chart/plot all the bitrates for that resolution. Does that make sense? Two views of the same data. That helps humans see which to choose." Page section "One picture size across all bitrates": pick a size, the chart runs bitrate across and the same four scores up, with its own legend, a count of the lanes that size was tested in, and reference screen heights. No new encodes. Caveat drawn on the chart: lanes up to 256k are scored at a 960x544 view and lanes from 512k at 1920x1080, so a size's scores step down across that line. Held on the operator's word ("Wait on those"): 2560k and 3072k lanes. Pass bar for the masked-signer test, operator: "crop test must save us 50% file sizes or double our effective resolution class", confirmed as one lane up.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
