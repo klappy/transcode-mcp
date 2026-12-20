@@ -370,6 +370,17 @@ Operator: "What encodes do we need to run to make sure each resolution finds its
 
 Operator: "On the resolution pivot… we need to account for file size, as it is important factor i don't think we account for in selection, right?" then "Nah, just create a new priority of lower bitrate as a score on the resolution tab." A library-size axis with card limits was built first (commit b55c2b0) and replaced by this. Lower-bitrate score: 100 at the lowest lane, 0 at the highest, linear in doublings of the delivered bitrate (12.5 points a doubling over 16k to 4096k; the scale will stretch when the 8192k lane lands). Best value = (100 - w)% Combined quality score + w% lower-bitrate score, among encodes passing the thresholds; w is 25 by default, with Off, 10, 25, 40 on the page. The formula and default weight are the assistant's choices. By-bitrate winners are not affected. Existing data only.
 
+### 2026-12-20 (UTC): masked-signer test result: fails the bar
+
+Bar (operator): "crop test must save us 50% file sizes or double our effective resolution class", one lane up. 80 encodes, both clips, 16k to 128k, four sizes a lane, 25 fps, scored at 960x544 on the frames present. Results in `results/2026-12-20-lanes-mask-{bg,crop}-{rev7,dan}.json`.
+
+- Clean background (signer over a noise-free still plate, full frame): fingers within 0.7 points of plain in every one of the 20 cells (average of both clips), text within 2. No gain.
+- Strip (crop to 74% of the width, composite back over the plate): fingers 0 to 1.7 points below plain in every cell. No gain. Its text score (31.7 in every cell) is not a measurement of the encode: the strip's right edge cuts through the verse label, so the composite shows half the label. A bug in the test's compositing, not fixed, since the arm fails on fingers anyway.
+- Against the bar at 64k: plain best fingers 49; plain needs 96k for 62 and 128k for 70. Masked at 64k gives 49 and 48. Short by 13 points for one lane up, and there is no bitrate saving at all.
+- Why (assistant's reading, not measured separately): the background in these clips is already still, so x264 spends almost nothing on it; the bits go to the signer either way.
+- By eye, one frame at 128k 432p (Revelation 7): no visible seam or colour step where the strip meets the plate; the label is cut as noted.
+- Wipe transition in Daniel 1 was not excluded from scoring. No page section was built for this test.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
