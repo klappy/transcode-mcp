@@ -1,0 +1,183 @@
+{
+ "about": "Masked-signer test, signer-only arm (same operator words as head-to-head-x264-mask.json). The source is the clean-background clip with the verse label removed, cropped to the strip the signer and hands use (x 160 to 1392 of 1616, full height: 76 percent of the width). Each encode is as tall as the plain encode it is compared with, so the signer has the same detail in fewer pixels. For scoring, mask-crop.py scales each decoded strip back into place over the clean plate with the original label, as an app would at playback, and the composite is scored against the original reference. The runner's own scores for this plan are meaningless (strip against full frame) and are replaced. Sizes as in head-to-head-x264-mask.json. Measured signer extent, every 5th frame of both 30 s clips, verse-change wipe excluded: x 11.3 to 85.0 percent of the width, top at 3 to 6 percent of the height.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 16,
+   "sizes": [
+    [
+     194,
+     144
+    ],
+    [
+     260,
+     192
+    ],
+    [
+     324,
+     240
+    ],
+    [
+     390,
+     288
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 32,
+   "sizes": [
+    [
+     194,
+     144
+    ],
+    [
+     260,
+     192
+    ],
+    [
+     324,
+     240
+    ],
+    [
+     390,
+     288
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 64,
+   "sizes": [
+    [
+     324,
+     240
+    ],
+    [
+     390,
+     288
+    ],
+    [
+     498,
+     368
+    ],
+    [
+     584,
+     432
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 96,
+   "sizes": [
+    [
+     390,
+     288
+    ],
+    [
+     498,
+     368
+    ],
+    [
+     540,
+     400
+    ],
+    [
+     584,
+     432
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 128,
+   "sizes": [
+    [
+     432,
+     320
+    ],
+    [
+     540,
+     400
+    ],
+    [
+     584,
+     432
+    ],
+    [
+     648,
+     480
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  }
+ ],
+ "crop": {
+  "x": 160,
+  "w": 1232,
+  "source_w": 1616,
+  "source_h": 912,
+  "plain_sizes": {
+   "194x144": "256x144",
+   "260x192": "336x192",
+   "324x240": "432x240",
+   "390x288": "512x288",
+   "432x320": "576x320",
+   "498x368": "656x368",
+   "540x400": "704x400",
+   "584x432": "768x432",
+   "648x480": "864x480"
+  }
+ }
+}

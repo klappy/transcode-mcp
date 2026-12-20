@@ -325,7 +325,7 @@ function why(c) {
       const pair = el('div', { class: 'pair' + (kind === 'text' ? ' wide' : '') });
       [`This encode, ${name(c)}` + (c.src_name ? `, ${c.src_name} clip` : ''), 'Original'].forEach((cap, n) => {
         const f = el('figure'), fr = el('div', { class: 'tile ' + kind }), im = el('img', { src: c.crops.sheet, loading: 'lazy', alt: `${label}: ${cap}` });
-        im.style.top = `${-(WHY.findIndex(w => w[0] === k) * 2 + n) * (kind === 'text' ? 288 / 108 : 1) * 100}%`;
+        im.style.top = `${-((c.crops.sheet_i || 0) * WHY.length * 2 + WHY.findIndex(w => w[0] === k) * 2 + n) * (kind === 'text' ? 288 / 108 : 1) * 100}%`;
         fr.append(im); f.append(fr, el('figcaption', {}, cap)); pair.append(f);
       });
       m.append(pair, el('p', {}, `A typical frame for this score, ${cr.t.toFixed(1)} s into the clip.`));
@@ -407,7 +407,7 @@ function renderPicks() {
       card.append(el('div', { class: 'win' }, 'Nothing passes your thresholds'), laneBox(lane));
       if (ol) card.append(ol);
       if (changed() && was) card.append(el('p', { class: 'mut' }, `Before your change the winner was ${name(was)}.`));
-      const best = lane.cells.filter(c => c.gate).sort((a, b) => comb(b) - comb(a))[0];
+      const best = (lane.cells.some(c => c.gate) ? lane.cells.filter(c => c.gate) : lane.cells).slice().sort((a, b) => comb(b) - comb(a))[0];
       card.append(el('p', { class: 'mut' }, `Closest: ${name(best)}, fails on ${fails(best).join(', ')}.`));
       const acts = el('div', { class: 'acts' }); const ch = el('button', { class: 'btn' }, 'Chart'); ch.onclick = () => { S.lane = lane.kbps; render(); $('lane-section').scrollIntoView({ behavior: 'smooth' }); }; acts.append(ch); card.append(acts);
     }

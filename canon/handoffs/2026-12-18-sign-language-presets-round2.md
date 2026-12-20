@@ -342,6 +342,22 @@ Size in GB (bitrate x running time, video only, 1 GB = 1,000 MB):
 
 Assumptions: OT, Full Bible and Total are estimates because four books are not fully on the channel; verse counts are the standard Protestant ones (OT 23,145); real files run 2 to 5 percent larger (measured overshoot plus wrapper); no audio; 50 story videos (6.9 h) and 28 other videos (6.0 h) are not counted; running times are from the YouTube copies, not the masters; shipping several bitrates means adding rows. Checked locally at 375 px: both tables fit, no console errors.
 
+### 2026-12-20 (UTC), late evening Eastern on the 19th: 16k and 32k lanes; masked-signer test set up
+
+Operator: "Can we run extreme tests down to 16/32kbps?" Plan `head-to-head-x264-extreme.json`: 16k and 32k, 25 fps, seven sizes from 192x112 to 656x368, candidate settings unchanged, both clips, six cores at nice 19. 28 encodes, 0 failed. Results in `results/2026-12-20-h2h-x264-extreme-{rev7,dan}.jsonl`.
+
+- 16k: unusable. Average of both clips, fingers 0 to 4 and text 1 at every size. x264 cannot hold the target either: 17 to 19 kbps delivered.
+- 32k: nothing passes. Fingers peak at 25 (336x192), where the verse label is unreadable (text 1); text peaks at 14 (512x288), where fingers are 18. Delivered 35 to 37 kbps at every size but 656x368 (32 kbps, fingers 7).
+- Library size at these rates (same durations as before): 16k 1.6 GB total, 32k 3.1 GB total.
+
+Page: ten lanes. The artifact holds at most 512 files, so `lane-plot.py` now stacks the two clips' crop sheets into one file per cell (`crops/pair-*.jpg`); the lane with no encode inside its bitrate gate no longer breaks the "closest" line.
+
+Operator, on the masked-signer idea: "Let's focus on cropping and super imposing a masked version of the video over a static background. Can you run that separate test?", then "Focus on our best findings", "First figure out what our cropping gives us. Do we save half of our pixels using the crop? ...", and on the wipe transitions "But that comes later."
+
+Crop measurement (every 5th frame of both 30 s clips at 320x180, verse-change wipe excluded): the signer and hands span x 11.3 to 85.0 percent of the width and reach within 3 to 6 percent of the top; the shirt runs to the bottom edge. The tightest fixed crop is therefore about 74 percent of the width at full height: about 30 percent of the pixels saved, not half. Half the time the signer sits within 27 to 68 percent of the width. Daniel 1 has a full-width wipe from 5.4 to 6.5 s; Revelation 7 has none in its 30 s. No fix built.
+
+Test queued after the 16k and 32k scoring (assistant's design): `mask-plate.py` builds a clean background plate (per-pixel median of background pixels), `mask-source.sh` replaces the background with it (signer mask = difference from the plate, dilated and feathered; 40-frame check: signer about 50 dB against the original, shirt untouched). Arm 1 `head-to-head-x264-mask.json`: clean background, full frame. Arm 2 `head-to-head-x264-maskcrop.json`: the strip x 160 to 1392 of 1616 at the same heights, put back over the plate with the original label by `mask-crop.py` and scored as a composite. Lanes 16k to 128k at 25 fps, four sizes per lane from where plain fingers peak up to one step above the plain winner, both clips, 80 encodes. Results to follow.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):

@@ -69,6 +69,22 @@ def main():
         clips = [dict(id='', name='Daniel 1', lanes=arg('lanes'), folders=[a for a in sys.argv[1:] if os.path.isdir(os.path.join(a, 'enc'))], **DANIEL)]
     built = [build(c, variant, ff, out) for c in clips]
     total = sum(t for _, t in built)
+    if len(built) > 1:  # one crop-sheet file per cell, not per cell and clip: the clips' sheets stacked, each cell told which part is its own
+        groups = {}
+        for i, (d, _) in enumerate(built):
+            for l in d['lanes']:
+                for c in l['cells']:
+                    if c.get('crops'):
+                        groups.setdefault(f"{c['kbps']}k-{c['w']}x{c['h']}-{c['fps']}fps", []).append(c)
+        for cid, cs in groups.items():
+            if len(cs) < 2:
+                continue
+            srcs, pair = [os.path.join(out, c['crops']['sheet']) for c in cs], f'crops/pair-{cid}.jpg'
+            dst = os.path.join(out, pair)
+            if not os.path.exists(dst) or os.path.getmtime(dst) < max(os.path.getmtime(p) for p in srcs):
+                subprocess.run([ff, '-v', 'error', '-y', *sum((['-i', p] for p in srcs), []), '-filter_complex', f'vstack=inputs={len(srcs)}', '-frames:v', '1', '-q:v', '2', dst], check=True)
+            for i, c in enumerate(cs):
+                c['crops'] = dict(c['crops'], sheet=pair, sheet_i=i)
     if len(built) > 1:  # an "average of all clips" view: the same encode's scores averaged across clips; a cell must exist in every clip
         key = lambda c: (c['w'], c['h'], c['fps'])
         lanes = []

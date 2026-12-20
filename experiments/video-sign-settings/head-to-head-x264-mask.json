@@ -1,0 +1,166 @@
+{
+ "about": "Masked-signer test, clean-background arm (operator, 2026-12-20 UTC: 'Let's focus on cropping and super imposing a masked version of the video over a static background. Can you run that separate test?'). The source is the clip with its background replaced by a clean static plate (mask-plate.py, mask-source.sh); scored against the original, untouched reference. Lanes 16k to 128k, 25 fps only, candidate settings unchanged, one view (960x544). Sizes (operator: 'Focus on our best findings'): four per lane, from the size where plain fingers peak up to the plain winner and one step above. Size list and method are the assistant's choice.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 16,
+   "sizes": [
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 32,
+   "sizes": [
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 64,
+   "sizes": [
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     768,
+     432
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 96,
+   "sizes": [
+    [
+     512,
+     288
+    ],
+    [
+     656,
+     368
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 128,
+   "sizes": [
+    [
+     576,
+     320
+    ],
+    [
+     704,
+     400
+    ],
+    [
+     768,
+     432
+    ],
+    [
+     864,
+     480
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  }
+ ]
+}
