@@ -222,7 +222,14 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <div class="panel rows" id="hr-rows"></div>
 <div class="legend" id="lg-hr"></div>
 <div class="panel risk" data-step="2" id="fhd-verdict"><b>Device limitation: the FHD tablet pick needs testing.</b> The FHD tablets run on the MediaTek Helio G88 (rated for 2K at 30 fps or 1080p at 60 fps) or the Qualcomm Snapdragon 680 (no published decode limit). A 2048k (1264p) file at 1264p and 50 fps is larger than these 1080p-class decoders are rated for, so the chip may not play it in hardware. If it can't, playback falls back to software: dropped frames and stutter, heavy battery drain, or no playback at all. It needs a test on one real tablet before the pick is final. The fallback is 1920 × 1080 at 50 fps, which fits these decoders with about 1.2x headroom but no longer overshoots the 1200-line screen.</div>
-<div class="panel" data-step="3"><p style="font-weight:700;margin-bottom:6px">Hours of continuous video on one charge</p><div class="chartbox" style="height:min(40vh,320px);min-height:220px"><canvas id="c-batt" role="img" aria-label="Bar chart of hours of continuous video per device: estimated ranges for phones and the 8.7 inch tablet, a measured figure for the FHD tablet, and the worst case with a cut-out signer drawn over a background"></canvas></div>
+</div>
+</section>
+
+<!-- Battery -->
+<section class="slide" id="sl-batt" aria-label="hours of playback on battery">
+<div class="band"><p class="kick">Playback time on battery</p><h2>Phones and tablets should play 10 to 20 hours of video on one charge</h2></div>
+<div class="body">
+<div class="panel"><div class="chartbox"><canvas id="c-batt" role="img" aria-label="Bar chart of hours of continuous video per device: estimated ranges for phones and the 8.7 inch tablet, a measured figure for the FHD tablet, and the worst case with a cut-out signer drawn over a background"></canvas></div>
 <div class="legend" id="lg-batt"></div>
 <p class="mut" style="margin-top:8px">Estimates: playback drawing 1.0 to 1.5 W from 5,000 mAh (phones) and 5,100 mAh (8.7 inch tablet) batteries, my arithmetic; no measured video-loop test was found for these models. Measured: Redmi Pad SE lost 5% an hour streaming Netflix, about 20 hours (Trusted Reviews). Worst case: Android's Media3 docs say drawing video with transparency can raise playback power by as much as 30% on some devices, so hours fall to 1 ÷ 1.3 of plain playback (my arithmetic). TV sticks run on mains power.</p></div>
 </div>
@@ -537,7 +544,7 @@ const HOOK = {
   'sl-lane': { steps: LANE_STEPS.length - 1, run: s => window.Chart && drawLane(LANE_STEPS[s]) },
   'sl-size': { steps: 2, run: s => window.Chart && sizes(s) },
   'sl-res': { steps: RES_STEPS.length - 1, run: s => window.Chart && drawRes(RES_STEPS[s]) },
-  'sl-perf': { steps: 0, run: s => window.Chart && st.step >= 3 && battery() }
+  'sl-batt': { steps: 0, run: () => window.Chart && battery() }
 };
 const maxStep = i => { const h = HOOK[slides[i].id]; const m = Math.max(0, ...[...slides[i].querySelectorAll('[data-step]')].map(e => +e.dataset.step)); return h ? Math.max(m, h.steps) : m; };
 const st = { i: 0, step: 0 };
