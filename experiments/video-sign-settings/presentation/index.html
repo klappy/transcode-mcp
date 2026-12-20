@@ -97,7 +97,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 <section class="slide" id="sl-answer" aria-label="the answer">
 <div class="band"><p class="kick">Offline Indian Sign Language Bible video · BCS research, December 2026</p><h1>Each device gets a library encoded just above its own screen</h1></div>
 <div class="body">
-<p class="lead">The whole Bible and the sign dictionary, offline, on budget Android devices. Below is what we would load on each kind of device, loaded centrally onto memory cards.</p>
+<p class="lead">The whole Bible and the sign dictionary, offline, on budget Android devices. The same test data answers two questions: for streaming, pick a bandwidth and get the best picture size for it; for offline devices, pick a screen and get the best bitrate for it. Below is the offline answer, loaded centrally onto memory cards.</p>
 <div class="grid">
 <div class="panel tier" data-step="1"><span class="dev">Budget phone, 720-line screen</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1456 × 816, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge wait" id="phone-badge">Pending: 512k or 1024k</span></div>
 <div class="panel tier" data-step="2"><span class="dev">8.7 inch tablet, 800 lines</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1616 × 912, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge">Current pick</span></div>
@@ -142,7 +142,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- 4. Ladder -->
 <section class="slide" id="sl-ladder" aria-label="the bitrate ladder">
-<div class="band"><p class="kick">The bitrate ladder</p><h2>Below 128k nothing passes; from 512k up the winners clear a full HD frame</h2></div>
+<div class="band"><p class="kick">View 1, for streaming: pick a bandwidth, get the best picture size</p><h2>Below 128k nothing passes; from 512k up the winners clear a full HD frame</h2></div>
 <div class="body">
 <div class="panel"><div class="chartbox"><canvas id="c-ladder" role="img" aria-label="Bar chart of the winning picture height at each bitrate, with phone and FHD tablet screen heights as dashed lines"></canvas></div>
 <div class="legend" id="lg-ladder"></div></div>
@@ -152,7 +152,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- 5. Inside a lane -->
 <section class="slide" id="sl-lane" aria-label="inside one bitrate">
-<div class="band"><p class="kick">Inside each bitrate</p><h2>At a fixed bitrate, a bigger picture sharpens text and blurs flat areas</h2></div>
+<div class="band"><p class="kick">View 1, for streaming: inside each bitrate</p><h2>At a fixed bitrate, a bigger picture sharpens text and blurs flat areas</h2></div>
 <div class="body">
 <div class="chips" id="lane-chips" role="group" aria-label="Bitrate"></div>
 <div class="panel"><p class="lanecap" id="lane-cap"></p><div class="chartbox"><canvas id="c-lane" role="img" aria-label="Line chart of the four scores against picture height at the chosen bitrate"></canvas></div>
@@ -173,18 +173,18 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- By resolution -->
 <section class="slide" id="sl-res" aria-label="the same data by resolution">
-<div class="band"><p class="kick">The same data, turned around</p><h2>Pick the screen first, then the lowest bitrate where its picture stops improving</h2></div>
+<div class="band"><p class="kick">View 2, for offline devices: pick a screen, get the best bitrate</p><h2>Pick the screen first, then the lowest bitrate where its picture stops improving</h2></div>
 <div class="body">
 <div class="chips" id="res-chips" role="group" aria-label="Picture height"></div>
 <div class="panel"><p class="lanecap" id="res-cap"></p><div class="chartbox"><canvas id="c-res" role="img" aria-label="Line chart of the four scores across bitrates at the chosen picture height"></canvas></div>
 <div class="legend" id="lg-res"></div></div>
-<p class="mut">Each line is one score for one picture size across every bitrate it was encoded at. Up to 256k encodes were judged on a 960 × 544 view, and from 512k up on a 1920 × 1080 view, so each line breaks at that point: small pictures score lower on the larger view. Most sizes were tested at only part of the ladder (1088p at 4 of 10 bitrates); sizes tested at fewer than three bitrates are marked as thin evidence.</p>
+<p class="mut">The same encodes as the streaming view, turned around: a streaming service chooses by bandwidth, while an offline device has a fixed screen, so it chooses by picture size. Each line is one score for one picture size across every bitrate it was encoded at. Up to 256k encodes were judged on a 960 × 544 view, and from 512k up on a 1920 × 1080 view, so each line breaks at that point: small pictures score lower on the larger view. Most sizes were tested at only part of the ladder (1088p at 4 of 10 bitrates); sizes tested at fewer than three bitrates are marked as thin evidence.</p>
 </div>
 </section>
 
 <!-- 7. Overshoot rule -->
 <section class="slide" id="sl-overshoot" aria-label="the overshoot rule">
-<div class="band"><p class="kick">The overshoot rule</p><h2>Encode taller than the screen held sideways, never shorter</h2></div>
+<div class="band"><p class="kick">View 2, for offline devices: the overshoot rule</p><h2>Encode taller than the screen held sideways, never shorter</h2></div>
 <div class="body">
 <blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. Low preloads such as 128k (432p) were set aside because they undershoot the devices.</cite></blockquote>
 <div class="panel rows" id="ov-rows"></div>
