@@ -445,7 +445,7 @@ function renderTabs() {
   const vt = $('view-tabs'); vt.innerHTML = '';
   for (const [k, label] of [['kbps', 'By bitrate'], ['size', 'By picture size']]) { const b = el('button', { class: 'chip', 'aria-pressed': S.view === k }, label); b.onclick = () => { S.view = k; render(); }; vt.append(b); }
   document.body.className = 'v-' + S.view;
-  $('view-note').textContent = S.view === 'kbps' ? 'By bitrate: pick a bitrate and compare picture sizes. This is where the winners are chosen.' : 'By picture size: pick a picture size and see what each bitrate gives it. The rules and thresholds above still apply.';
+  $('view-note').textContent = S.view === 'kbps' ? 'By bitrate, for streaming: pick the bandwidth you have and get the best picture size for it. This is where the winners are chosen.' : 'By picture size, for offline devices: pick the screen and get the best bitrate for it, with lower bitrate counted as a score. The rules and thresholds above still apply.';
 }
 function val(c, k) { return k === 'sign' ? (S.basis === 'pf' ? c.sign_pf : c.sign) : k === 'text' ? (S.basis === 'pf' ? c.text_pf : c.text) : k === 'block' ? c.bb : inv(c.blur_x); }
 function renderLegend(both) {
