@@ -88,7 +88,7 @@ def main():
                 cells.append(m)
             lanes.append(dict(kbps=l0['kbps'], view=l0['view'], cells=cells))
         built.insert(0, (dict(id='avg', name='Average of both' if len(built) == 2 else 'Average', lanes=lanes), 0))
-    page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, clips=[d for d, _ in built])))
+    page = TEMPLATE.replace('/*SPLITJS*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split-view.js')).read()).replace('/*DATA*/', json.dumps(dict(variant=variant, seconds=SAMPLE_SECONDS, clips=[d for d, _ in built], durations=json.load(open(arg('durations'))) if arg('durations') else None)))
     open(os.path.join(out, 'index.html'), 'w').write(page)
     print(f'{sum(len(l["cells"]) for d, _ in built for l in d["lanes"])} cells, samples {total / 1e6:.1f} MB, page {len(page) / 1e3:.0f} KB')
 

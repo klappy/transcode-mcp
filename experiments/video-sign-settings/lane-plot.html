@@ -109,6 +109,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;d
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
+#durs td:first-child{white-space:normal}#sizes th,#sizes td,#durs th,#durs td{padding-left:4px;padding-right:4px}
 th{font-size:11px;color:var(--mut);font-weight:600}
 tbody tr{cursor:pointer}
 tr.out td{color:var(--mut)}tr.out td:first-child{text-decoration:line-through}
@@ -186,6 +187,17 @@ tr.win td:first-child{font-weight:700;color:var(--accent)}
 <h2 id="h-picks">Winners</h2>
 <div class="card basebar" id="basebar" hidden><p id="basetext"></p><div class="acts"><button class="btn pri" id="undo">Undo changes</button><button class="btn" id="keep">Keep these as the new starting point</button></div></div>
 <div id="picks"></div>
+</section>
+
+<section aria-labelledby="h-size" id="size-section" hidden>
+<h2 id="h-size">How big the whole library would be</h2>
+<div class="card stack">
+  <p class="mut">Estimated total video size at each bitrate, in gigabytes (1 GB = 1,000 MB). Size depends only on bitrate and running time, not on picture size, so every encode in a lane costs the same.</p>
+  <div class="tablewrap"><table id="sizes"><thead><tr><th>Bitrate</th><th>NT</th><th>OT</th><th>Full Bible</th><th>Dictionary</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+  <div class="q">Running times used</div>
+  <div class="tablewrap"><table id="durs"><thead><tr><th>Part</th><th>Videos</th><th>Hours</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
+  <div id="sizenotes" class="stack" style="gap:6px"></div>
+</div>
 </section>
 
 <section aria-labelledby="h-lane" id="lane-section">
@@ -492,7 +504,34 @@ $('play').onclick = () => { const vs = vids(); if (!vs.length) return; $('vids')
 $('restart').onclick = () => vids().forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
 $('split').onclick = () => { if (!S.A && !S.B) { $('slotA').textContent = 'A: tap a dot or a row first'; return; } const a = S.A || S.B, b = S.B || S.A; pauseAll(); openSplit(a.sample, full(a), b.sample, full(b)); };
 
-function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); }
+function renderSizes() {
+  const D = DATA.durations; if (!D) return;
+  $('size-section').hidden = false;
+  const gb = (kbps, hours) => { const g = kbps * 1000 / 8 * hours * 3600 / 1e9; return g >= 100 ? g.toFixed(0) : g.toFixed(1); };
+  const bible = D.nt.hours + D.ot_full.hours, total = bible + D.dictionary.hours;
+  const tb = $('sizes').tBodies[0]; tb.innerHTML = '';
+  DATA.clips[0].lanes.forEach(l => { const tr = el('tr');
+    [l.kbps + 'k', gb(l.kbps, D.nt.hours), gb(l.kbps, D.ot_full.hours) + '*', gb(l.kbps, bible) + '*', gb(l.kbps, D.dictionary.hours), gb(l.kbps, total) + '*'].forEach(v => tr.append(el('td', {}, v)));
+    tb.append(tr); });
+  const db = $('durs').tBodies[0]; db.innerHTML = '';
+  const row = (a, b, c, d) => { const tr = el('tr'); [a, b, c, d].forEach(v => tr.append(el('td', {}, v))); db.append(tr); };
+  row('New Testament', D.nt.videos, D.nt.hours.toFixed(1), 'Measured');
+  row('Old Testament, on the channel now', D.ot_published.videos, D.ot_published.hours.toFixed(1), 'Measured');
+  D.ot_missing.books.forEach(b => row(`${b.book}, missing (on the channel: ${b.published})`, '', b.hours.toFixed(1), 'Estimated'));
+  row('Old Testament, complete', '', D.ot_full.hours.toFixed(1), 'Estimated*');
+  row('Full Bible', '', bible.toFixed(1), 'Estimated*');
+  row('Dictionary', D.dictionary.videos, D.dictionary.hours.toFixed(1), 'Measured');
+  row('Total: Full Bible and Dictionary', '', total.toFixed(1), 'Estimated*');
+  const n = $('sizenotes'); n.innerHTML = '';
+  [`* Estimated. The Old Testament is not all on the channel yet. The missing ${D.ot_missing.verses.toLocaleString()} verses are costed at the measured Old Testament signing pace of ${D.ot_missing.seconds_per_verse} seconds per verse (${D.ot_published.hours.toFixed(1)} hours over ${D.ot_published.verses.toLocaleString()} published verses, book introductions included).`,
+   `Where the running times come from: ${D.source}, ${D.videos.toLocaleString()} videos, listed on ${D.date}. Each video is sorted by its title. Nothing was downloaded to count it.`,
+   `Size = bitrate × running time. Video only, no audio track, as in every encode on this page.`,
+   `Expect real files 2 to 5 percent larger: the encodes here measured that far above their target (for example 132k in the 128k lane), and the file wrapper adds a little.`,
+   `Not counted: ${D.stories.videos} story videos (${D.stories.hours.toFixed(1)} hours) and ${D.other.videos} other videos (${D.other.hours.toFixed(1)} hours) on the same channel.`,
+   `If the app ships several bitrates of the same video, add those rows together.`,
+   `The running times are from the YouTube copies. The masters may differ slightly.`].forEach(t => n.append(el('p', { class: 'mut' }, t)));
+}
+function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); renderSizes(); }
 $('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode.`;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;

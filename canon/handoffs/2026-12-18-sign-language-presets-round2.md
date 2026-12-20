@@ -311,6 +311,37 @@ Changes from the old hands-window score: Daniel 1 128k 544p to 480p; Revelation 
 
 Checked on the local copy in a browser: three views, all eight lanes, legend text, table columns, 0 broken images, no console errors, 375 px width with no sideways scroll, a 64k sample plays. Not checked: the hosted page (needs Klappy's sign-in), iPhone Safari.
 
+### 2026-12-19, late: library size estimate per bitrate
+
+Klappy: "Let's calculate on that page an estimate the total file size of each bitrate for the NT, OT, Full Bible, Dictionary, Total."
+
+New `content-durations.py` totals running time from the inventory of the public ISLV YouTube channel taken 2026-12-17 (4,201 videos: id, seconds, title; nothing downloaded to count it), sorted by title. Output `results/2026-12-19-content-durations.json`; `lane-plot.py --durations` puts it on the page as a new section with the sizes, the running times and every assumption.
+
+| Part | Videos | Hours | Basis |
+|---|---|---|---|
+| New Testament | 289 | 49.5 | measured |
+| Old Testament on the channel | 782 | 105.7 | measured |
+| Old Testament missing (Numbers 2 to 36, Deuteronomy, Isaiah, Jeremiah 3 to 52) | | 27.6 | estimated: 4,793 verses at the measured 20.73 s per verse |
+| Old Testament complete | | 133.3 | estimated |
+| Full Bible | | 182.7 | estimated |
+| Dictionary | 3,052 | 35.6 | measured |
+| Total | | 218.3 | estimated |
+
+Size in GB (bitrate x running time, video only, 1 GB = 1,000 MB):
+
+| Bitrate | NT | OT | Full Bible | Dictionary | Total |
+|---|---|---|---|---|---|
+| 64k | 1.4 | 3.8 | 5.3 | 1.0 | 6.3 |
+| 96k | 2.1 | 5.8 | 7.9 | 1.5 | 9.4 |
+| 128k | 2.8 | 7.7 | 10.5 | 2.0 | 12.6 |
+| 256k | 5.7 | 15.4 | 21.0 | 4.1 | 25.1 |
+| 512k | 11.4 | 30.7 | 42.1 | 8.2 | 50.3 |
+| 1024k | 22.8 | 61.4 | 84.2 | 16.4 | 101 |
+| 2048k | 45.6 | 123 | 168 | 32.8 | 201 |
+| 4096k | 91.2 | 246 | 337 | 65.5 | 402 |
+
+Assumptions: OT, Full Bible and Total are estimates because four books are not fully on the channel; verse counts are the standard Protestant ones (OT 23,145); real files run 2 to 5 percent larger (measured overshoot plus wrapper); no audio; 50 story videos (6.9 h) and 28 other videos (6.0 h) are not counted; running times are from the YouTube copies, not the masters; shipping several bitrates means adding rows. Checked locally at 375 px: both tables fit, no console errors.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
