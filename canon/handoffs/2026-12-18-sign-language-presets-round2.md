@@ -381,3 +381,15 @@ Known defect: the runner's `encodeNetMs` over-subtracts decode overhead. Use `en
 - The operator's research report on x264 settings (five research rounds: x264 docs and source, forum lore, metrics, sign-language literature, x265) is in the repo at `research/sign-language-video/2026-12-18-x264-settings-for-sign-language-video.md`. The catalog and the candidate derive from it and from the first screen.
 - Operator rule from 2026-12-18: every research or test round is committed and pushed when it finishes, at least the journal.
 - Encoding on the Mac mini is capped at 6 of 12 cores, lowest priority.
+
+### 2026-12-20 (UTC), just after midnight Eastern: findings presentation
+
+Klappy, 05:19 UTC: "How can we simplify and pretend we're done and reverse engineer our findings in an animated webapp as a presentation?" Then, 05:20: "We can showcase our charts somehow." And 05:25: "we can focus on resolution and chart/plot all the bitrates for that resolution ... Two views of the same data."
+
+Built `experiments/video-sign-settings/presentation/` (12 slides, keyboard, buttons and swipe; step-by-step reveals; Chart.js 4.4.1 from cdnjs with a jsDelivr fallback). No new tests were run. Order, conclusion first: device picks; the goal (218.3 h); how quality is scored; the ladder of winners; one bitrate across sizes; library size per bitrate; one size across bitrates (the by-resolution view, line broken where the scoring view changes from 960x544 to 1920x1080 between 256k and 512k, sizes tested at fewer than three bitrates flagged); the overshoot rule; picks and cost; decode headroom and battery; loading, updates and lockdown; what is pending.
+
+Numbers come from the published lane plot page's data (Average of both, default rules) and the device and packaging research doc. Checked: winners and combined scores per lane match the device doc's bitrate key (128k 432p 65.1; 256k 544p 81.2; 512k 1088p 77.7; 1024k 1088p 88.4; 2048k 1264p 93.9, a 0.04 tie with 1088p50; 4096k 1440p 97.7), and the tier scores match (phone 816p25 at 512k 74.3; FHD 1264p50 at 2048k 93.9). One small difference: the doc lists the 8.7 inch tablet at 76.2, the data gives 76.1 (rounding). Library sizes recomputed from the durations file match the size table.
+
+Rendered every chart headless (jsdom with a canvas) in light and dark: no script errors, legends under every chart. Not checked: the hosted page in a real browser, iPhone Safari.
+
+Placeholders left on the page: the cropped-signer test verdict and the phone library pick (512k or 1024k, both at 816p).

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISL Bible video: findings</title>
+<meta name="claude:search" content="An animated slide presentation of research on offline Indian Sign Language Bible video for budget Android devices. Step through it with arrow keys, the space bar or the buttons: it opens with the recommended bitrate and picture size for each device, then shows the quality scores, the bitrate ladder, library sizes, device tiers, loading and lockdown, and what is still pending. Charts animate in on each step and every chart has a legend.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--band-ink:#ffffff;--panel:light-dark(#ffffff,#0f1a38);
+--ink:light-dark(#121826,#e9edf6);--mut:light-dark(#4c5568,#a3adc2);--line:light-dark(#d6dbe6,#24305a);
+--acc:light-dark(#c40d52,#ff4f8f);--acc-bg:light-dark(#fde7ef,#3a1028);--ok:light-dark(#0a7a3c,#4fd48a);--warn:light-dark(#9a5a00,#ffbd4a);--warn-bg:light-dark(#fff3dd,#3a2a08);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--ref:light-dark(#7a8399,#7f8aa6);
+--disp:"Red Hat Display",system-ui,sans-serif;--text:"Red Hat Text",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow:hidden}
+a{color:var(--s1)}
+.deck{display:flex;height:calc(100dvh - 64px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column}
+.band{background:var(--band);color:var(--band-ink);padding:22px max(16px,calc((100% - 1180px)/2)) 20px}
+.band .kick{font:500 14px/1.3 var(--text);opacity:.8;margin:0 0 6px}
+h1,h2{font-family:var(--disp);font-weight:700;margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,50px)}h2{font-size:clamp(26px,3.8vw,42px)}
+.body{flex:1;padding:20px max(16px,calc((100% - 1180px)/2)) 28px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lead{font-size:clamp(16px,1.6vw,19px);max-width:70ch;margin:0}
+.mut{color:var(--mut);font-size:14px}
+p{margin:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tier{display:flex;flex-direction:column;gap:6px}
+.tier .dev{font:700 15px/1.3 var(--text);color:var(--mut)}
+.tier .pick{font:700 clamp(24px,2.6vw,32px)/1.1 var(--disp);color:var(--acc)}
+.tier .sz{font-weight:500}
+.badge{align-self:flex-start;font:700 13px/1 var(--text);padding:6px 9px;border-radius:999px;background:var(--acc-bg);color:var(--acc)}
+.badge.wait{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+[data-step]{transition:opacity .45s ease,transform .45s ease}
+[data-step]:not(.on){opacity:0;transform:translateY(14px);pointer-events:none}
+.big{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.big .n{font:700 clamp(36px,5vw,56px)/1 var(--disp);font-variant-numeric:tabular-nums}
+.big .l{color:var(--mut);font-size:15px;margin-top:6px}
+.meters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.meter h3{margin:0 0 4px;font:700 18px/1.2 var(--disp);display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.floor{font-weight:700;font-variant-numeric:tabular-nums}
+.chartbox{position:relative;height:min(52vh,440px);min-height:260px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend svg{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.lanecap{font-weight:500;min-height:3em}
+.rows{display:flex;flex-direction:column;gap:14px}
+.row .lab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:500;margin-bottom:5px}
+.track{position:relative;height:26px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.on .fill{width:var(--w)}
+.fill.scr{background:var(--ref);opacity:.55}
+.fill.enc{top:7px;bottom:7px;background:var(--acc)}
+.ov{font-variant-numeric:tabular-nums;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.quote{font:500 clamp(18px,2vw,22px)/1.35 var(--disp);border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:0;max-width:60ch}
+.quote cite{display:block;font:400 14px var(--text);color:var(--mut);margin-top:6px;font-style:normal}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.opt{border:2px solid var(--line);border-radius:12px;padding:12px}
+.opt.rec{border-color:var(--acc)}
+.opt h3{margin:0 0 6px;font:700 20px/1.2 var(--disp)}
+.pending{border:2px dashed var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px 14px}
+.pending b{color:var(--warn)}
+ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.risk{border-left:4px solid var(--warn);padding-left:12px}
+nav.bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 max(12px,calc((100% - 1180px)/2))}
+nav.bar button{min-width:44px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--text);cursor:pointer}
+nav.bar button.next{background:var(--band);color:#fff;border-color:var(--band)}
+nav.bar .where{flex:1;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){[data-step],.fill,.prog i{transition:none!important}}
+@media(max-width:600px){nav.bar .hint{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1. The answer -->
+<section class="slide" id="sl-answer" aria-label="the answer">
+<div class="band"><p class="kick">Offline Indian Sign Language Bible video · BCS research, December 2026</p><h1>Each device gets a library encoded just above its own screen</h1></div>
+<div class="body">
+<p class="lead">The whole Bible and the sign dictionary, offline, on budget Android devices. Below is what we would load on each kind of device, loaded centrally onto memory cards.</p>
+<div class="grid">
+<div class="panel tier" data-step="1"><span class="dev">Budget phone, 720-line screen</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1456 × 816, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge wait" id="phone-badge">Pending: 512k or 1024k</span></div>
+<div class="panel tier" data-step="2"><span class="dev">8.7 inch tablet, 800 lines</span><span class="pick">512k (1088p)</span><span class="sz">encoded at 1616 × 912, 25 fps</span><span class="mut">50.3 GB library on a 64 GB card</span><span class="badge">Current pick</span></div>
+<div class="panel tier" data-step="3"><span class="dev">10 to 11 inch FHD tablet, 1200 lines</span><span class="pick">2048k (1264p)</span><span class="sz">encoded at 2240 × 1264, 50 fps</span><span class="mut">201 GB library on a 256 GB card</span><span class="badge ok">Decided Dec 19</span></div>
+<div class="panel tier" data-step="4"><span class="dev">TV stick on a 1080p TV</span><span class="pick">4096k (1440p)</span><span class="sz">encoded at 2560 × 1440, 50 fps</span><span class="mut">402 GB library on a 512 GB USB drive</span><span class="badge wait">Assumed for now</span></div>
+</div>
+<p class="mut" data-step="5">Bitrates are written with the picture height that won at that bitrate, so 512k (1088p) means 512 kbit/s, whose best encode was 1088 lines tall. Phones and the 8.7 inch tablet use that bitrate at a smaller size that still overshoots their screens.</p>
+</div>
+</section>
+
+<!-- 2. The goal -->
+<section class="slide" id="sl-goal" aria-label="the goal">
+<div class="band"><p class="kick">The goal</p><h2>218 hours of signed video, carried offline on devices under $100 and $200</h2></div>
+<div class="body">
+<div class="big">
+<div class="panel" data-step="1"><div class="n" data-count="49.5">0</div><div class="l">hours, New Testament (289 videos, measured)</div></div>
+<div class="panel" data-step="2"><div class="n" data-count="133.3">0</div><div class="l">hours, Old Testament (estimated: four books are not fully published yet)</div></div>
+<div class="panel" data-step="3"><div class="n" data-count="35.6">0</div><div class="l">hours, sign dictionary (3,052 videos, measured)</div></div>
+<div class="panel" data-step="4"><div class="n" data-count="218.3">0</div><div class="l">hours in all, from the public ISLV channel's 4,201 videos (Dec 17)</div></div>
+</div>
+<div class="two" data-step="5">
+<div class="panel"><b>Price caps.</b> A phone at $100 (₹9,228) and a tablet at $200 (₹18,456), memory card included.</div>
+<div class="panel"><b>Offline first.</b> Android only, no internet needed to watch. Updates can arrive by card or download later.</div>
+</div>
+</div>
+</section>
+
+<!-- 3. How quality was judged -->
+<section class="slide" id="sl-quality" aria-label="how quality was judged">
+<div class="band"><p class="kick">How we judged quality</p><h2>Every encode gets four scores from 0 to 100, and 100 is best</h2></div>
+<div class="body">
+<p class="lead">Two 30-second passages, Daniel 1 and Revelation 7, were encoded at every bitrate and picture size and compared frame by frame with the original. The scores below are the average of both passages.</p>
+<div class="meters">
+<div class="panel meter" data-step="1"><h3><i class="sw" style="background:var(--s1)"></i>Fingers</h3><p>How faithfully the hands and fingers come through. Floor: <span class="floor">65</span></p></div>
+<div class="panel meter" data-step="2"><h3><i class="sw" style="background:var(--s2)"></i>Text</h3><p>Whether the on-screen verse label stays readable. Floor: <span class="floor">50</span></p></div>
+<div class="panel meter" data-step="3"><h3><i class="sw" style="background:var(--s3)"></i>Blocks and banding</h3><p>Blocks and colour bands in the shirt and the gradient background. Floor: <span class="floor">20</span></p></div>
+<div class="panel meter" data-step="4"><h3><i class="sw" style="background:var(--s4)"></i>Sharpness</h3><p>How much blur the encode adds around the hands. Floor: <span class="floor">80</span></p></div>
+</div>
+<div class="panel" data-step="5"><p>An encode that misses any floor is out. The rest are ranked on one combined score: fingers 40%, text 25%, blocks and banding 15%, sharpness 10%, and smooth motion 10%. The highest combined score at each bitrate is that bitrate's winner.</p><p class="mut" style="margin-top:8px">The originals we scored against are the YouTube copies, so no encode can look better than they do. Original masters have been requested for a rerun.</p></div>
+</div>
+</section>
+
+<!-- 4. Ladder -->
+<section class="slide" id="sl-ladder" aria-label="the bitrate ladder">
+<div class="band"><p class="kick">The bitrate ladder</p><h2>Below 128k nothing passes; from 512k up the winners clear a full HD frame</h2></div>
+<div class="body">
+<div class="panel"><div class="chartbox"><canvas id="c-ladder" role="img" aria-label="Bar chart of the winning picture height at each bitrate, with phone and FHD tablet screen heights as dashed lines"></canvas></div>
+<div class="legend" id="lg-ladder"></div></div>
+<p class="mut">Winner at each bitrate under the floors on the previous slide. 16k to 96k: no encode passed (16k could not even hold its bitrate). 128k (432p), 256k (544p), 512k (1088p), 1024k (1088p), 2048k (1264p), 4096k (1440p).</p>
+</div>
+</section>
+
+<!-- 5. Inside a lane -->
+<section class="slide" id="sl-lane" aria-label="inside one bitrate">
+<div class="band"><p class="kick">Inside each bitrate</p><h2>At a fixed bitrate, a bigger picture sharpens text and blurs flat areas</h2></div>
+<div class="body">
+<div class="chips" id="lane-chips" role="group" aria-label="Bitrate"></div>
+<div class="panel"><p class="lanecap" id="lane-cap"></p><div class="chartbox"><canvas id="c-lane" role="img" aria-label="Line chart of the four scores against picture height at the chosen bitrate"></canvas></div>
+<div class="legend" id="lg-lane"></div></div>
+<p class="mut">Each line is one score across picture sizes at one bitrate. The same bits spread over more pixels, so fingers and the flat shirt and background lose detail as the picture grows while the verse label gains it. For every encode, its sample video and side-by-side crops, open the <a href="https://claude.ai/artifact/36vCvpwtM8Cf2Xgvrrm87t">full lane plot page</a>.</p>
+</div>
+</section>
+
+<!-- 6. Library size -->
+<section class="slide" id="sl-size" aria-label="library size">
+<div class="band"><p class="kick">Library size</p><h2>Size doubles with each step up the ladder; only cards reach 2048k (1264p)</h2></div>
+<div class="body">
+<div class="panel"><div class="chartbox"><canvas id="c-size" role="img" aria-label="Stacked bar chart of library size in gigabytes at each bitrate, split into New Testament, Old Testament and dictionary"></canvas></div>
+<div class="legend" id="lg-size"></div></div>
+<p class="mut">Video only, 1 GB = 1,000 MB, from bitrate × running time. Real files add an assumed 5 to 10% for audio and the container. A 64 GB card holds 512k (1088p), 128 GB holds 1024k (1088p), 256 GB holds 2048k (1264p) and 512 GB holds 4096k (1440p).</p>
+</div>
+</section>
+
+<!-- By resolution -->
+<section class="slide" id="sl-res" aria-label="the same data by resolution">
+<div class="band"><p class="kick">The same data, turned around</p><h2>Pick the screen first, then the lowest bitrate where its picture stops improving</h2></div>
+<div class="body">
+<div class="chips" id="res-chips" role="group" aria-label="Picture height"></div>
+<div class="panel"><p class="lanecap" id="res-cap"></p><div class="chartbox"><canvas id="c-res" role="img" aria-label="Line chart of the four scores across bitrates at the chosen picture height"></canvas></div>
+<div class="legend" id="lg-res"></div></div>
+<p class="mut">Each line is one score for one picture size across every bitrate it was encoded at. Up to 256k encodes were judged on a 960 × 544 view, and from 512k up on a 1920 × 1080 view, so each line breaks at that point: small pictures score lower on the larger view. Most sizes were tested at only part of the ladder (1088p at 4 of 10 bitrates); sizes tested at fewer than three bitrates are marked as thin evidence.</p>
+</div>
+</section>
+
+<!-- 7. Overshoot rule -->
+<section class="slide" id="sl-overshoot" aria-label="the overshoot rule">
+<div class="band"><p class="kick">The overshoot rule</p><h2>Encode taller than the screen held sideways, never shorter</h2></div>
+<div class="body">
+<blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. Low preloads such as 128k (432p) were set aside because they undershoot the devices.</cite></blockquote>
+<div class="panel rows" id="ov-rows"></div>
+<div class="legend" id="lg-ov"></div>
+</div>
+</section>
+
+<!-- 8. Tier picks -->
+<section class="slide" id="sl-picks" aria-label="device picks and cost">
+<div class="band"><p class="kick">Picks and cost per unit</p><h2>Every tier fits under its price cap with the card included</h2></div>
+<div class="body">
+<div class="panel scroll" data-step="1"><table class="stack">
+<thead><tr><th>Tier</th><th>Library</th><th>Scores: combined (fingers / text / blocks and banding)</th><th>Device + card, one unit</th></tr></thead>
+<tbody>
+<tr><td>Phone</td><td>512k (1088p) at 816p, 50.3 GB</td><td>74.3 (83.2 / 64.6 / 72.2)</td><td>realme C61 4/64 + 64 GB card: ₹8,798 ($95)</td></tr>
+<tr><td>8.7 inch tablet</td><td>512k (1088p) at 912p, 50.3 GB</td><td>76.1 (82.5 / 74.1 / 71.2)</td><td>Galaxy Tab A11 + 64 GB card: ₹13,548 ($147)</td></tr>
+<tr><td>FHD tablet</td><td>2048k (1264p) at 1264p, 201 GB</td><td>93.9 (94.4 / 93.2 / 92.8)</td><td>Redmi Pad SE 11 + 256 GB card: ₹16,198 ($176)</td></tr>
+<tr><td>TV stick</td><td>4096k (1440p) at 1440p, 402 GB</td><td>97.7 (98.1 / 95.5 / 100)</td><td>Fire TV Stick 4K Max + 512 GB card in a reader: about ₹13,800</td></tr>
+</tbody></table></div>
+<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Still open: which phone library</p>
+<div class="two" id="phone-pick">
+<div class="opt rec"><h3>512k (1088p) at 816p</h3><p>Combined 74.3. 50.3 GB on a 64 GB card (₹1,549). Suggested: it already overshoots the phone screen.</p></div>
+<div class="opt"><h3>1024k (1088p) at 816p</h3><p>Combined 82.4. 101 GB on a 128 GB card (₹2,051). Higher scores, twice the size and copy time.</p></div>
+</div></div>
+<p class="mut" data-step="3">Prices read 18 to 20 Dec 2026 from Indian retail listings at $1 = ₹92.15; card and phone prices rose sharply in 2026, so treat them as valid for weeks. Indian-brand alternatives under the caps: Ai+ Pulse phone (₹8,999) and Ai+ PulseTab (₹14,999).</p>
+</div>
+</section>
+
+<!-- 9. Performance -->
+<section class="slide" id="sl-perf" aria-label="playback performance and battery">
+<div class="band"><p class="kick">Can they play it?</p><h2>Phones, the 8.7 inch tablet and the TV stick decode with room to spare</h2></div>
+<div class="body">
+<div class="panel rows" id="hr-rows"></div>
+<div class="legend" id="lg-hr"></div>
+<div class="panel risk" data-step="2"><b>One risk to test first.</b> A 1264-line frame is larger than the 1080p-class decoders these FHD tablets advertise, so 2048k (1264p) could fall back to slow software decoding. One check on a real tablet settles it. If it fails, 1920 × 1080 at 50 fps fits their decoders with about 1.2x headroom.</div>
+<p class="mut" data-step="3">Battery for continuous local video, estimated: phones 15 to 19 hours, 8.7 inch tablet 13 to 16 hours. Redmi Pad SE measured about 20 hours of streaming (Trusted Reviews). Plain full-screen playback is the baseline; drawing a cut-out signer over a background can cost up to 30% more power on some devices (Android Media3 docs).</p>
+</div>
+</section>
+
+<!-- 10. Distribution -->
+<section class="slide" id="sl-loading" aria-label="loading, updates and lockdown">
+<div class="band"><p class="kick">Getting it onto devices</p><h2>Cards loaded at one PC station beat loading phones one by one</h2></div>
+<div class="body">
+<div class="panel" data-step="1"><p style="font-weight:700;margin-bottom:10px">100 phones, 512k (1088p) library, with a full read-back check</p><div class="rows" id="load-rows"></div><div class="legend" id="lg-load"></div></div>
+<div class="two">
+<div class="panel" data-step="2"><b>Updates.</b> Cards carry the whole base library. A small shell app can fetch corrected chapters or new books when online (a whole 512k (1088p) New Testament is 11.4 GB, about ₹71 of data inside a common plan), and card rotation covers places that stay offline.</div>
+<div class="panel" data-step="3"><b>Lockdown.</b> Phones and tablets can be pinned to the app (Android lock task mode, set up at first boot), with free tools or about $2 to $5 per device per month for a managed service. A user can still pull out the card. Fire TV sticks cannot be fully locked: the Home button always returns to Amazon's screen.</div>
+</div>
+<p class="mut" data-step="3">The FHD tablet library, 2048k (1264p) at 201 GB, takes about 30 hours of machine time for 100 cards at the same station. All loading times are estimates; a one-day pilot with 14 cards and 7 phones would measure them.</p>
+</div>
+</section>
+
+<!-- 11. Next -->
+<section class="slide" id="sl-next" aria-label="what is next">
+<div class="band"><p class="kick">What is next</p><h2>Two pending results could change the picks; the rest confirms them</h2></div>
+<div class="body">
+<div class="pending" data-step="1" id="crop-verdict"><b>Pending: the cropped-signer test.</b> Cropping to the signer and laying the video over a still background saves about 30% of the pixels. It earns a place only if it halves file sizes or lets one bitrate do the work of the next one up, for example 512k doing what 1024k does now. Result: not in yet.</div>
+<div class="pending" data-step="2" id="phone-verdict"><b>Pending: the phone library.</b> 512k (1088p) or 1024k (1088p), both at 816p.</div>
+<div class="panel" data-step="3"><ul class="clean">
+<li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
+<li>Add a sign dictionary clip as the third test passage.</li>
+<li>Check on one real FHD tablet that 1264p at 50 fps decodes in hardware.</li>
+<li>Pilot loading: 14 cards and 7 phones in one day, plus a battery test with the real files.</li>
+<li>Have ISL signers review the picks by eye; the scores are a guide, not a signer's judgment.</li>
+</ul></div>
+<p class="mut">Detail: <a href="https://claude.ai/artifact/36vCvpwtM8Cf2Xgvrrm87t">lane plot page</a> (every encode, playable) and the device and packaging research document.</p>
+</div>
+</section>
+</main>
+
+<nav class="bar" aria-label="Slides">
+<button id="prev" aria-label="Previous">‹ Back</button>
+<div class="where"><span id="where">1 / 11</span><div class="prog"><i id="prog"></i></div></div>
+<span class="mut hint">Arrow keys or space</span>
+<button id="next" class="next" aria-label="Next">Next ›</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js';s.onload=function(){window.dispatchEvent(new Event('chartready'))};document.head.appendChild(s)"></script>
+<script>
+{
+const DATA = {"lanes":[{"k":16,"cells":[[192,112,25,2.8,0.5,25.1,38.7,9.054,0],[256,144,25,3.9,0.5,22.9,37.9,9.173,0],[336,192,25,1.9,0.6,17.9,25.9,6.33,0],[432,240,25,0.5,0.5,9.3,19,3.684,0],[512,288,25,0.4,0.5,6,23.6,3.594,0],[576,320,25,0.5,0.5,7.5,30.7,4.567,0],[656,368,25,0.6,0.5,6,38,5.129,0]]},{"k":32,"cells":[[192,112,25,17.9,0.5,33.1,62.5,19.691,0],[256,144,25,23.6,0.5,33.9,71.6,23.479,0],[336,192,25,24.8,0.6,32,67.6,23.415,0],[432,240,25,21.4,8,28.7,56.5,22.072,0],[512,288,25,17.8,13.7,25.6,50.3,20.671,0],[576,320,25,13.5,12.2,22.1,46.9,17.388,0],[656,368,25,7,2.5,12.9,44,10.175,0]]},{"k":64,"cells":[[256,144,25,42.7,0.5,41.5,84.1,34.857,0],[336,192,25,47.6,0.6,42.1,86.1,37.601,0],[432,240,25,49.3,10.7,42.3,81.9,40.522,0],[512,288,25,48.4,23.3,41.3,75.6,42.515,0],[576,320,25,46.9,34.3,39.8,72.8,44.043,0],[656,368,25,43.5,46.8,36.9,68.8,44.768,0],[704,400,25,40.9,49.5,34.9,67.3,43.719,0],[768,432,25,37.7,53,31.7,66.4,42.496,0],[864,480,25,33.7,46.8,28.6,66.3,38.585,0],[960,544,25,26.6,31.3,24,64.8,30.469,0]]},{"k":96,"cells":[[256,144,25,52.3,0.5,45,87.7,40.259,0],[336,192,25,58.6,0.6,46.5,90.9,43.868,0],[432,240,25,61.6,10.9,47.9,87.6,47.755,0],[512,288,25,62.3,25,48.2,83.3,51.273,0],[576,320,25,62,36.8,48,80.7,53.763,0],[656,368,25,60.9,51.3,46.9,78,56.467,0],[704,400,25,59.8,56.8,45.9,76.9,57.084,0],[768,432,25,58,63.3,44.4,76.4,57.606,0],[864,480,25,54.5,64.5,41.3,74.8,55.613,0],[960,544,25,49.4,67.9,36.6,74.1,53.3,0]]},{"k":128,"cells":[[336,192,25,65.3,0.6,49.2,93.1,47.603,0],[336,192,50,56.7,0.6,47,90.1,44.535,0],[432,240,25,68.9,11.5,51.4,90.9,52.16,0],[432,240,50,59.8,11.1,48.4,86.8,48.627,0],[512,288,25,70.2,25.7,52.2,87.1,56.089,0],[512,288,50,60.5,24.8,48.6,82.5,51.987,0],[576,320,25,70.3,39.2,52.6,85,59.421,0],[576,320,50,60.1,35.1,48.3,79.6,54.034,0],[656,368,25,70.1,53.9,52.4,82.8,62.736,1],[656,368,50,59,50.2,47.1,76.3,56.719,0],[704,400,25,69.8,59.7,52,81.8,63.899,1],[704,400,50,57.6,55.3,45.9,75.1,57.032,0],[768,432,25,68.8,67.1,51.3,80.9,65.087,1],[768,432,50,55.5,62.1,44,73.7,57.258,0],[864,480,25,67,71.4,49.6,80,64.981,1],[864,480,50,51.5,61,40.6,72.2,54.333,0],[960,544,25,64.3,77.8,46.8,78.8,64.785,0],[960,544,50,46.6,63.4,35.7,71.9,51.682,0],[1088,608,25,60,75.4,42.5,78.9,61.529,0],[1088,608,50,41.5,58.5,31.6,72.4,47.362,0],[1280,720,25,52.1,74.6,34.9,80.7,56.642,0],[1280,720,50,29.7,23.8,18.6,74.8,31.079,0]]},{"k":256,"cells":[[336,192,25,77.3,0.6,54.2,96.4,54.218,0],[336,192,50,70.3,0.6,52.6,94.9,52.684,0],[432,240,25,81.8,11.6,58,96.2,59.681,0],[432,240,50,74.8,11.3,55.8,94.1,57.977,0],[512,288,25,83.9,26.7,60.5,94.5,64.675,0],[512,288,50,76.8,26,57.9,91.7,62.725,0],[576,320,25,84.9,40,62.1,93,68.545,0],[576,320,50,77.5,39.1,58.9,89.9,66.366,0],[656,368,25,85.6,55.7,63.5,91.4,72.892,1],[656,368,50,78,54.6,59.8,88.1,70.453,1],[704,400,25,85.9,63,64.2,90.6,74.879,1],[704,400,50,78.1,60.9,60,87,71.94,1],[768,432,25,85.9,72.4,64.7,90,77.261,1],[768,432,50,77.9,70.4,60,86.3,74.198,1],[864,480,25,85.7,79.1,64.8,89.1,78.777,1],[864,480,50,77.2,75.1,59.2,85.2,74.784,1],[960,544,25,85.3,90.1,64.5,88.5,81.214,1],[960,544,50,76,83.7,57.9,84.4,76.067,1],[1088,608,25,84.2,87.9,62.9,88.3,79.924,1],[1088,608,50,73.9,81.3,55.6,83.8,74.028,0],[1280,720,25,81.9,89,59.5,87.9,78.581,1],[1280,720,50,69.1,82.4,49.9,83.2,70.932,0]]},{"k":512,"cells":[[768,432,25,79.7,0.6,67.9,94.2,56.8,0],[768,432,50,72.4,0.6,65.2,91.7,55.315,0],[864,480,25,81.3,7.4,69.2,93.1,59.339,0],[864,480,50,73.8,7,66.1,90.1,57.585,0],[960,544,25,82.4,20.9,70.6,91.7,63.296,0],[960,544,50,74.7,20.2,67,87.9,61.21,0],[1088,608,25,83.2,30.8,71.7,89.8,66.131,0],[1088,608,50,75.2,29.2,67.5,85.4,63.569,0],[1200,672,25,83.5,46.5,72.3,88.2,70.172,0],[1200,672,50,75.1,45.1,67.2,83.7,67.287,0],[1280,720,25,83.5,53.1,72.5,87.3,71.708,1],[1280,720,50,74.7,50.4,66.7,82.5,68.169,1],[1456,816,25,83.2,64.6,72.3,86,74.332,1],[1456,816,50,73.6,60.3,65.1,80.9,69.716,1],[1616,912,25,82.5,74.1,71.2,85.3,76.148,1],[1616,912,50,71.9,67.9,62.9,80.1,70.346,1],[1792,1008,25,81.2,81.8,69.4,85.1,77.199,1],[1792,1008,50,69.4,75.1,59.4,79.7,70.359,0],[1920,1088,25,80.2,86.6,67.9,84.8,77.656,1],[1920,1088,50,67.4,78.7,56.9,79.4,69.835,0],[2240,1264,25,77.4,87.4,63,84.5,75.785,1],[2240,1264,50,61.2,77.8,49.1,80.4,65.465,0]]},{"k":1024,"cells":[[768,432,25,87.5,0.6,72.5,98.2,61.455,0],[768,432,50,81.8,0.6,70.8,96.6,61.336,0],[864,480,25,89.4,7.6,74.8,98,64.41,0],[864,480,50,83.7,7.3,72.7,96.4,64.235,0],[960,544,25,90.8,21.3,77.3,97.6,68.822,0],[960,544,50,85.2,21,74.8,95.6,68.62,0],[1088,608,25,92.1,31.2,79.7,96.7,72.218,0],[1088,608,50,86.4,30.8,76.8,94.4,71.884,0],[1200,672,25,92.9,47.1,81.5,95.8,76.754,0],[1200,672,50,87.1,46.9,78.2,93.3,76.301,0],[1280,720,25,93.2,54.3,82.7,95,78.782,1],[1280,720,50,87.3,53.6,78.8,92.5,78.123,1],[1456,816,25,93.8,66.9,84.8,93.9,82.388,1],[1456,816,50,87.6,65.2,80,91.1,81.215,1],[1616,912,25,93.9,77,85.8,93,85.065,1],[1616,912,50,87.4,75.2,80.2,90.2,83.544,1],[1792,1008,25,93.7,86.3,86,92.6,87.287,1],[1792,1008,50,86.8,83.6,79.3,89.7,85.18,1],[1920,1088,25,93.5,91.3,86,92.2,88.404,1],[1920,1088,50,86.3,88,78.6,89.2,85.874,1],[2240,1264,25,92.8,92.6,83.8,92,88.056,1],[2240,1264,50,85,89.8,75.6,88.9,85.184,1]]},{"k":2048,"cells":[[1616,912,50,94.5,77.5,91.8,96.2,90.021,1],[1792,1008,50,94.6,87,92.8,95.4,92.519,1],[1920,1088,50,94.7,91.8,94,95,93.882,1],[2240,1264,50,94.4,93.2,92.8,94.9,93.926,1],[2560,1440,50,93.9,94.1,91,94.6,93.593,1],[3216,1808,50,92.2,94.4,85.9,94.2,92.005,1],[3840,2160,50,89.9,95,80.1,93.8,90.084,1]]},{"k":4096,"cells":[[1616,912,50,97.7,78.4,99,98.9,93.185,1],[1792,1008,50,97.9,88.1,100,98.5,95.83,1],[1920,1088,50,98.1,93.1,100,98.1,97.154,1],[2240,1264,50,98.1,94.7,100,97.9,97.531,1],[2560,1440,50,98.1,95.5,100,97.7,97.681,1],[3216,1808,50,97.6,95.6,100,97.4,97.451,1],[3840,2160,50,97,96.6,99,97.5,97.251,1]]}],"hours":{"nt":49.46,"ot":133.25,"dict":35.56}};
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+// colours resolved from CSS light-dark() through a probe element
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+const col = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const alpha = (c, a) => c.replace(/^rgb\((.*)\)$/, `rgba($1,${a})`);
+
+// ---- bitrate labels: every bitrate carries its winning picture height ----
+const LANES = DATA.lanes.map(l => {
+  const cells = l.cells.map(([w, h, fps, f, t, b, r, c, ok]) => ({ w, h, fps, f, t, b, r, c, ok }));
+  const win = cells.filter(c => c.ok).sort((a, b) => b.c - a.c)[0] || null;
+  return { k: l.k, cells, win, pass: cells.filter(c => c.ok).length };
+});
+const lane = k => LANES.find(l => l.k === k);
+const lab = k => { const l = lane(k); return l.win ? `${k}k (${l.win.h}p)` : `${k}k`; };
+const GB = (k, h) => k * 1000 * 3600 * h / 8 / 1e9;
+
+// ---- legends: HTML swatches under each chart ----
+const lineSw = (c, dash) => `<svg width="28" height="10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 4"' : ''}/></svg>`;
+const boxSw = c => `<svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="${c}"/></svg>`;
+const dotSw = (c, ring) => `<svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="${ring ? 6.5 : 4}" fill="${ring ? 'none' : c}" stroke="${c}" stroke-width="2"/></svg>`;
+const legend = (id, items) => { $(id).innerHTML = items.map(([sw, t]) => `<span>${sw}${t}</span>`).join(''); };
+
+// ---- a small Chart.js plugin for direct labels (text drawn with chart's own context) ----
+const endLabels = {
+  id: 'endLabels',
+  afterDatasetsDraw(ch, _, opt) {
+    const ctx = ch.ctx; ctx.save(); ctx.font = '600 12px "Red Hat Text", sans-serif'; ctx.textBaseline = 'middle';
+    const placed = (opt.items || []).map(it => {
+      const meta = ch.getDatasetMeta(it.ds); if (meta.hidden || !meta.data.length) return null;
+      const els = meta.data.filter(e => e && !e.skip && isFinite(e.y)); const pt = it.at === 'first' ? els[0] : els[els.length - 1]; if (!pt) return null;
+      return { it, x: pt.x + (it.dx || 0), y: pt.y };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < placed.length; i++) if (placed[i].y - placed[i - 1].y < 15) placed[i].y = placed[i - 1].y + 15; // keep labels 15px apart
+    placed.forEach(q => { ctx.fillStyle = col('--ink'); ctx.textAlign = q.it.align || 'left'; ctx.fillText(q.it.text, q.x, q.y); });
+    (opt.points || []).forEach(it => { // labels at chosen points
+      const pt = ch.getDatasetMeta(it.ds).data[it.i]; if (!pt || pt.skip) return;
+      const p = pt.tooltipPosition(true); ctx.fillStyle = col('--ink'); ctx.textAlign = it.align || 'center';
+      if (isFinite(p.x) && isFinite(p.y)) ctx.fillText(it.text, p.x + (it.dx || 0), p.y + (it.dy || 0));
+    });
+    ctx.restore();
+  }
+};
+
+const charts = {};
+const baseOpts = () => ({
+  responsive: true, maintainAspectRatio: false,
+  animation: RM ? false : { duration: 900, easing: 'easeOutCubic' },
+  plugins: { legend: { display: false }, tooltip: { backgroundColor: col('--band'), titleFont: { family: 'Red Hat Text' }, bodyFont: { family: 'Red Hat Text' } } },
+  scales: {}
+});
+const axis = (title, extra = {}) => Object.assign({
+  title: { display: true, text: title, color: col('--mut'), font: { family: 'Red Hat Text', size: 13 } },
+  ticks: { color: col('--mut'), font: { family: 'Red Hat Text', size: 12 } },
+  grid: { color: alpha(col('--line'), .6) }, border: { color: col('--line') }
+}, extra);
+
+// ---- slide 4: ladder ----
+const LAD = LANES.map(l => l.k);
+const ladderStep = [[16, 32, 64, 96], [128, 256], [512, 1024], [2048, 4096]];
+function ladder(step) {
+  const shown = new Set(ladderStep.slice(0, step + 1).flat());
+  const vals = LAD.map(k => shown.has(k) && lane(k).win ? lane(k).win.h : (shown.has(k) ? 0 : null));
+  const refOn = step >= 3;
+  if (!charts.ladder) {
+    const o = baseOpts();
+    o.scales = { x: axis('Bitrate (kbit/s)', { grid: { display: false } }), y: axis('Winning picture height (lines)', { min: 0, max: 1600, ticks: { stepSize: 400, color: col('--mut') } }) };
+    o.plugins.tooltip.callbacks = { label: c => c.dataset.type === 'line' ? c.dataset.label : (c.raw ? `${lab(LAD[c.dataIndex])}: ${lane(LAD[c.dataIndex]).win.w} × ${c.raw}, ${lane(LAD[c.dataIndex]).win.fps} fps, combined ${lane(LAD[c.dataIndex]).win.c.toFixed(1)}` : 'No encode passes the floors') };
+    charts.ladder = new Chart($('c-ladder'), {
+      data: { labels: LAD.map(k => k + 'k'), datasets: [
+        { type: 'bar', order: 1, label: 'Winning height', data: vals, backgroundColor: col('--s1'), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 64 },
+        { type: 'line', order: 2, label: 'Budget phone screen, 720 lines', data: LAD.map(() => refOn ? 720 : null), borderColor: col('--ref'), borderDash: [6, 5], borderWidth: 2, pointRadius: 0 },
+        { type: 'line', order: 2, label: 'FHD tablet screen, 1200 lines', data: LAD.map(() => refOn ? 1200 : null), borderColor: col('--ref'), borderDash: [2, 4], borderWidth: 2, pointRadius: 0 }
+      ] },
+      options: Object.assign(o, { plugins: Object.assign(o.plugins, { endLabels: { points: [] } }) }),
+      plugins: [endLabels]
+    });
+  }
+  const ch = charts.ladder;
+  ch.data.datasets[0].data = vals;
+  ch.data.datasets[1].data = LAD.map(() => refOn ? 720 : null);
+  ch.data.datasets[2].data = LAD.map(() => refOn ? 1200 : null);
+  ch.options.plugins.endLabels.points = LAD.map((k, i) => vals[i] == null ? null : { ds: 0, i, text: vals[i] ? `${vals[i]}p` : 'none', dy: vals[i] ? -12 : -10 }).filter(Boolean)
+    .concat(refOn ? [{ ds: 1, i: 0, text: 'phone screen 720', align: 'left', dx: -10, dy: -10 }, { ds: 2, i: 0, text: 'FHD tablet screen 1200', align: 'left', dx: -10, dy: -10 }] : []);
+  ch.update();
+}
+legend('lg-ladder', [[boxSw(col('--s1')), 'Winning picture height at that bitrate'], [lineSw(col('--ref'), true), 'Budget phone screen held sideways, 720 lines'], [`<svg width="28" height="10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="${col('--ref')}" stroke-width="2.5" stroke-dasharray="2 4"/></svg>`, 'FHD tablet screen held sideways, 1200 lines']]);
+
+// ---- slide 5: one lane at a time ----
+const MET = [['f', 'Fingers', '--s1'], ['t', 'Text', '--s2'], ['b', 'Blocks and banding', '--s3'], ['r', 'Sharpness', '--s4']];
+const LANE_STEPS = [96, 128, 256, 512, 1024, 2048, 4096];
+let laneK = 512;
+function laneData(k) {
+  const l = lane(k), ds = [];
+  for (const [key, name, v] of MET) for (const fps of [25, 50]) {
+    const pts = l.cells.filter(c => c.fps === fps).sort((a, b) => a.h - b.h);
+    const c = col(v);
+    ds.push({ type: 'line', label: `${name}, ${fps} fps`, key, fps, data: pts.map(p => ({ x: p.h, y: p[key], cell: p })),
+      borderColor: c, borderWidth: 2, borderDash: fps === 25 ? [6, 4] : [], tension: .25,
+      pointRadius: 4, pointHoverRadius: 7, pointHitRadius: 10,
+      pointBackgroundColor: pts.map(p => p.ok ? c : alpha(c, .25)), pointBorderColor: pts.map(p => p.ok ? c : alpha(c, .45)) });
+  }
+  const w = l.win;
+  ds.push({ type: 'scatter', label: 'Winner', data: w ? MET.map(([key]) => ({ x: w.h, y: w[key], cell: w })) : [], pointRadius: 11, pointHoverRadius: 11, pointStyle: 'circle', backgroundColor: 'rgba(0,0,0,0)', borderColor: col('--acc'), borderWidth: 2.5 });
+  return ds;
+}
+function laneCap(k) {
+  const l = lane(k);
+  $('lane-cap').textContent = l.win
+    ? `${lab(k)}: winner ${l.win.w} × ${l.win.h} at ${l.win.fps} fps, combined score ${l.win.c.toFixed(1)}. ${l.pass} of ${l.cells.length} encodes pass the floors.`
+    : `${k}k: none of the ${l.cells.length} encodes passes the floors.`;
+}
+function drawLane(k) {
+  laneK = k; laneCap(k);
+  for (const b of document.querySelectorAll('#lane-chips .chip')) b.setAttribute('aria-pressed', +b.dataset.k === k);
+  const ds = laneData(k);
+  if (!charts.lane) {
+    const o = baseOpts();
+    o.scales = { x: axis('Picture height (lines)', { type: 'linear' }), y: axis('Score (0 to 100, top is best)', { min: 0, max: 100, ticks: { stepSize: 20, color: col('--mut') } }) };
+    o.plugins.tooltip.callbacks = { title: it => { const c = it[0].raw.cell; return `${c.w} × ${c.h}, ${c.fps} fps`; }, label: it => it.dataset.label === 'Winner' ? 'Winner at this bitrate' : `${it.dataset.label}: ${it.raw.y.toFixed(1)}${it.raw.cell.ok ? '' : ' (misses a floor)'}` };
+    o.plugins.endLabels = { items: [] };
+    charts.lane = new Chart($('c-lane'), { data: { datasets: ds }, options: o, plugins: [endLabels] });
+  } else {
+    // keep dataset identity so the lines morph from one bitrate to the next
+    charts.lane.data.datasets.forEach((d, i) => Object.assign(d, ds[i]));
+  }
+  // direct labels at the left end of each 25 fps line (every lane has 25 fps)
+  charts.lane.options.plugins.endLabels.items = MET.map((m, mi) => ({ ds: mi * 2, at: 'last', text: m[1], align: 'left', dx: 10 }));
+  charts.lane.options.layout = { padding: { right: 128 } };
+  charts.lane.update();
+}
+$('lane-chips').innerHTML = LANES.filter(l => l.k >= 64).map(l => `<button class="chip" data-k="${l.k}" aria-pressed="false">${lab(l.k)}</button>`).join('');
+$('lane-chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) drawLane(+b.dataset.k); });
+legend('lg-lane', [...MET.map(([, n, v]) => [boxSw(col(v)), n]), [lineSw(col('--ink')), '50 fps (solid)'], [lineSw(col('--ink'), true), '25 fps (dashed)'], [dotSw(col('--acc'), true), 'Winner at this bitrate'], [dotSw(alpha(col('--mut'), .35)), 'Faded dot: misses a floor']]);
+
+// ---- slide 6: library size ----
+const SZ = [64, 96, 128, 256, 512, 1024, 2048, 4096];
+const PARTS = [['nt', 'New Testament', '--s1'], ['ot', 'Old Testament (estimated)', '--s2'], ['dict', 'Sign dictionary', '--s3']];
+function sizes(step) {
+  const lbl = SZ.map(k => lane(k).win ? lab(k) : `${k}k (none passes)`);
+  if (!charts.size) {
+    const o = baseOpts();
+    o.indexAxis = 'y';
+    o.scales = { x: axis('Library size (GB)', { stacked: true, min: 0, max: 420 }), y: axis('', { stacked: true, grid: { display: false }, title: { display: false } }) };
+    o.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${c.raw.toFixed(1)} GB` };
+    o.plugins.endLabels = { points: [] };
+    o.layout = { padding: { right: 56 } };
+    charts.size = new Chart($('c-size'), { type: 'bar', data: { labels: lbl, datasets: PARTS.map(([key, name, v]) => ({ label: name, key, data: SZ.map(() => 0), backgroundColor: col(v), borderColor: col('--panel'), borderWidth: { right: 2 }, borderSkipped: false, borderRadius: 3, barPercentage: .78 })) }, options: o });
+  }
+  const ch = charts.size;
+  ch.data.datasets.forEach((d, i) => { d.data = SZ.map(k => i <= step ? GB(k, DATA.hours[d.key]) : 0); });
+  ch.$totals = step >= 2;
+  ch.update();
+}
+// total labels sit just past the end of the stacked bar
+const totalPlugin = { id: 'totals', afterDatasetsDraw(ch) {
+  if (ch !== charts.size || !ch.$totals) return;
+  const ctx = ch.ctx; ctx.save(); ctx.font = '600 12px "Red Hat Text", sans-serif'; ctx.fillStyle = col('--ink'); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const m = ch.getDatasetMeta(2); m.data.forEach((bar, i) => { const tot = GB(SZ[i], DATA.hours.nt + DATA.hours.ot + DATA.hours.dict); ctx.fillText(`${tot < 100 ? tot.toFixed(1) : Math.round(tot)} GB`, bar.x + 6, bar.y); });
+  ctx.restore();
+} };
+legend('lg-size', PARTS.map(([, n, v]) => [boxSw(col(v)), n]));
+
+// ---- by resolution: one picture height across every bitrate ----
+const RES = [[432, ''], [544, ''], [720, 'phone screen height'], [816, 'phone pick'], [912, '8.7 inch tablet pick'], [1088, ''], [1264, 'FHD tablet pick'], [1440, 'TV stick pick']];
+const RES_STEPS = [432, 544, 720, 816, 912, 1088, 1264, 1440];
+const KS = LANES.map(l => l.k);
+const SPLIT = 512; // view changes from 960x544 to 1920x1080 here
+let resH = 816;
+const resKs = h => { const has = KS.filter(k => lane(k).cells.some(x => x.h === h)); return KS.slice(KS.indexOf(has[0]), KS.indexOf(has[has.length - 1]) + 1); };
+function resData(h) {
+  const ds = [], KS = resKs(h);
+  for (const [key, name, v] of MET) for (const fps of [25, 50]) {
+    const c = col(v);
+    const cells = KS.map(k => lane(k).cells.find(x => x.h === h && x.fps === fps) || null);
+    // a null between 256k and 512k breaks the line where the scoring view changes
+    const data = KS.map((k, i) => cells[i] ? { x: lab(k), y: cells[i][key], cell: Object.assign({ k }, cells[i]) } : null);
+    ds.push({ type: 'line', label: `${name}, ${fps} fps`, data: data.map((p, i) => p || { x: lab(KS[i]), y: null }), spanGaps: false,
+      segment: { borderColor: ctx => (KS[ctx.p1DataIndex] === SPLIT ? 'rgba(0,0,0,0)' : c) },
+      borderColor: c, borderWidth: 2, borderDash: fps === 25 ? [6, 4] : [], tension: .25,
+      pointRadius: data.map(p => p ? 4 : 0), pointHoverRadius: 7, pointHitRadius: 10,
+      pointBackgroundColor: data.map(p => !p ? c : p.cell.ok ? c : alpha(c, .25)), pointBorderColor: data.map(p => !p ? c : p.cell.ok ? c : alpha(c, .45)) });
+  }
+  // ring the lowest bitrate where this size passes every floor
+  const first = resKs(h).map(k => lane(k).cells.filter(x => x.h === h && x.ok).sort((a, b) => b.c - a.c)[0] ? k : null).find(Boolean);
+  const fc = first && lane(first).cells.filter(x => x.h === h && x.ok).sort((a, b) => b.c - a.c)[0];
+  ds.push({ type: 'scatter', label: 'Lowest passing bitrate', data: fc ? MET.map(([key]) => ({ x: lab(first), y: fc[key], cell: Object.assign({ k: first }, fc) })) : [], pointRadius: 11, pointHoverRadius: 11, backgroundColor: 'rgba(0,0,0,0)', borderColor: col('--acc'), borderWidth: 2.5 });
+  return { ds, first, fc };
+}
+function resCap(h, first) {
+  const tag = (RES.find(r => r[0] === h) || [])[1];
+  const best = KS.map(k => { const cs = lane(k).cells.filter(x => x.h === h); if (!cs.length) return null; const b = cs.slice().sort((a, b) => b.c - a.c)[0]; return `${lab(k)} ${b.c.toFixed(1)}${b.ok ? '' : ' (misses a floor)'}`; }).filter(Boolean);
+  const n = best.length;
+  $('res-cap').textContent = `${h}p${tag ? ' (' + tag + ')' : ''}: tested at ${n} of ${KS.length} bitrates${n < 3 ? ' (thin evidence)' : ''}; ${first ? 'first passes every floor at ' + lab(first) : 'never passes every floor'}. Best combined score: ${best.join(', ')}.`;
+}
+function drawRes(h) {
+  resH = h;
+  for (const b of document.querySelectorAll('#res-chips .chip')) b.setAttribute('aria-pressed', +b.dataset.h === h);
+  const { ds, first } = resData(h); resCap(h, first);
+  if (!charts.res) {
+    const o = baseOpts();
+    o.scales = { x: axis('Bitrate (kbit/s), with the winning height at that bitrate', { type: 'category', labels: resKs(h).map(lab), grid: { display: false }, ticks: { color: col('--mut'), maxRotation: 50, autoSkip: false, font: { size: 11 } } }), y: axis('Score (0 to 100, top is best)', { min: 0, max: 100, ticks: { stepSize: 20, color: col('--mut') } }) };
+    o.plugins.tooltip.filter = it => it.raw && it.raw.y != null;
+    o.plugins.tooltip.callbacks = { title: it => { const c = it[0].raw.cell; return c ? `${lab(c.k)}: ${c.w} × ${c.h}, ${c.fps} fps` : ''; }, label: it => it.dataset.type === 'scatter' ? 'Lowest bitrate that passes every floor' : `${it.dataset.label}: ${it.raw.y.toFixed(1)}${it.raw.cell && !it.raw.cell.ok ? ' (misses a floor)' : ''}` };
+    o.layout = { padding: { right: 36 } };
+    charts.res = new Chart($('c-res'), { data: { labels: resKs(h).map(lab), datasets: ds }, options: o });
+  } else { charts.res.data.labels = resKs(h).map(lab); charts.res.options.scales.x.labels = resKs(h).map(lab); charts.res.data.datasets.forEach((d, i) => Object.assign(d, ds[i])); }
+  charts.res.update();
+}
+$('res-chips').innerHTML = RES.map(([h, t]) => `<button class="chip" data-h="${h}" aria-pressed="false">${h}p${t ? ' · ' + t : ''}</button>`).join('');
+$('res-chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) drawRes(+b.dataset.h); });
+const resLegend = () => legend('lg-res', [...MET.map(([, n, v]) => [boxSw(col(v)), n]), [lineSw(col('--ink')), '50 fps (solid)'], [lineSw(col('--ink'), true), '25 fps (dashed)'], [dotSw(col('--acc'), true), 'Lowest bitrate where this size passes every floor'], [dotSw(alpha(col('--mut'), .35)), 'Faded dot: misses a floor']]);
+resLegend();
+
+// ---- slide 7: overshoot rows ----
+const OV = [['Budget phone', 720, 816, '512k (1088p)'], ['8.7 inch tablet', 800, 912, '512k (1088p)'], ['FHD tablet', 1200, 1264, '2048k (1264p)'], ['TV stick, 1080p TV', 1080, 1440, '4096k (1440p)']];
+$('ov-rows').innerHTML = OV.map(([n, s, e, b], i) => `<div class="row" data-step="${i + 2}"><div class="lab"><span>${n}: ${b} encoded at ${e} lines</span><span class="ov">+${Math.round((e / s - 1) * 100)}% over ${s}</span></div><div class="track" role="img" aria-label="${n}: screen ${s} lines, encode ${e} lines"><i class="fill scr" style="--w:${s / 1500 * 100}%"></i><i class="fill enc" style="--w:${e / 1500 * 100}%"></i></div></div>`).join('');
+legend('lg-ov', [[`<svg width="28" height="14" aria-hidden="true"><rect width="28" height="14" rx="3" fill="${col('--ref')}" opacity=".55"/></svg>`, 'Screen height held sideways (lines)'], [`<svg width="28" height="14" aria-hidden="true"><rect y="4" width="28" height="6" rx="3" fill="${col('--acc')}"/></svg>`, 'Encoded picture height (lines)']]);
+
+// ---- slide 9: decode headroom rows ----
+const HR = [['Phone, 1456 × 816 at 25 fps (Unisoc and MediaTek chips)', 4.2], ['8.7 inch tablet, 1616 × 912 at 25 fps (Helio G99)', 3.4], ['TV stick, 2560 × 1440 at 50 fps (Fire TV Stick 4K Max)', 2.7], ['FHD tablet, 2240 × 1264 at 50 fps (Helio G88, Snapdragon 680)', null]];
+$('hr-rows').innerHTML = `<p style="font-weight:700" data-step="1">Hardware decode headroom: the chip's rated decode rate over what each library needs (1x = just enough)</p>` + HR.map(([n, x]) => `<div class="row" data-step="1"><div class="lab"><span>${n}</span><span class="ov">${x ? x.toFixed(1) + 'x' : 'not proven'}</span></div><div class="track"><i class="fill" style="--w:${x ? x / 5 * 100 : 4}%;background:${x ? 'var(--s1)' : 'var(--warn)'}"></i></div></div>`).join('');
+legend('lg-hr', [[boxSw(col('--s1')), 'Rated headroom from the chip makers (Amazon for the stick)'], [boxSw(col('--warn')), 'Not proven: frame larger than the decoder is rated for']]);
+
+// ---- slide 10: loading rows ----
+const LD = [['Machine time, cards on a PC (14 at once)', 7.9, '--s1'], ['Machine time, phones over USB (28 at once)', 10.5, '--s2'], ['Hands-on staff time, cards', 2.5, '--s1'], ['Hands-on staff time, phones over USB', 18, '--s2']];
+$('load-rows').innerHTML = LD.map(([n, h, v]) => `<div class="row"><div class="lab"><span>${n}</span><span class="ov">${h} h</span></div><div class="track"><i class="fill" style="--w:${h / 20 * 100}%;background:var(${v})"></i></div></div>`).join('');
+legend('lg-load', [[boxSw(col('--s1')), 'Cards loaded on a PC station'], [boxSw(col('--s2')), 'Phones loaded over USB']]);
+
+// ---- count-up numbers on slide 2 ----
+function countUp(el) {
+  const to = +el.dataset.count; if (RM) { el.textContent = to.toFixed(1); return; }
+  const t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = (to * (1 - (1 - k) ** 3)).toFixed(1); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+}
+
+// ---- navigation ----
+const deck = $('deck'), slides = [...document.querySelectorAll('.slide')];
+const HOOK = {
+  'sl-ladder': { steps: 3, run: s => window.Chart && ladder(s) },
+  'sl-lane': { steps: LANE_STEPS.length - 1, run: s => window.Chart && drawLane(LANE_STEPS[s]) },
+  'sl-size': { steps: 2, run: s => window.Chart && sizes(s) },
+  'sl-res': { steps: RES_STEPS.length - 1, run: s => window.Chart && drawRes(RES_STEPS[s]) }
+};
+const maxStep = i => { const h = HOOK[slides[i].id]; const m = Math.max(0, ...[...slides[i].querySelectorAll('[data-step]')].map(e => +e.dataset.step)); return h ? Math.max(m, h.steps) : m; };
+const st = { i: 0, step: 0 };
+let programmatic = 0;
+function render(scroll) {
+  const sl = slides[st.i];
+  for (const e of sl.querySelectorAll('[data-step]')) {
+    const was = e.classList.contains('on'), on = +e.dataset.step <= st.step;
+    e.classList.toggle('on', on);
+    if (on && !was) e.querySelectorAll('[data-count]').forEach(countUp);
+  }
+  const h = HOOK[sl.id]; if (h) h.run(Math.min(st.step, h.steps));
+  $('where').textContent = `${st.i + 1} / ${slides.length}` + (maxStep(st.i) ? ` · step ${st.step + 1} of ${maxStep(st.i) + 1}` : '');
+  $('prog').style.width = `${(st.i + (maxStep(st.i) ? st.step / (maxStep(st.i) + 1) : 0)) / (slides.length - 1) * 100}%`;
+  $('prev').disabled = st.i === 0 && st.step === 0;
+  $('next').disabled = st.i === slides.length - 1 && st.step === maxStep(st.i);
+  if (scroll) { programmatic = Date.now(); deck.scrollTo({ left: st.i * deck.clientWidth, behavior: RM ? 'auto' : 'smooth' }); }
+  try { history.replaceState(null, '', '#s' + (st.i + 1)); } catch (e) {}
+}
+function go(i, step) { st.i = Math.max(0, Math.min(slides.length - 1, i)); st.step = Math.max(0, Math.min(maxStep(st.i), step)); render(true); }
+function next() { st.step < maxStep(st.i) ? (st.step++, render(false)) : st.i < slides.length - 1 && go(st.i + 1, 0); }
+function prev() { st.step > 0 ? (st.step--, render(false)) : st.i > 0 && go(st.i - 1, maxStep(st.i - 1)); }
+$('next').onclick = next; $('prev').onclick = prev;
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.key === 'Enter' && e.target.closest('button,a'))) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') { e.preventDefault(); go(0, 0); }
+  else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1, maxStep(slides.length - 1)); }
+});
+// a swipe lands on a slide with everything shown
+let sT;
+deck.addEventListener('scroll', () => { clearTimeout(sT); sT = setTimeout(() => {
+  if (Date.now() - programmatic < 900) return;
+  const i = Math.round(deck.scrollLeft / deck.clientWidth);
+  if (i !== st.i) { st.i = i; st.step = maxStep(i); render(false); }
+}, 140); }, { passive: true });
+addEventListener('resize', () => { deck.scrollTo({ left: st.i * deck.clientWidth }); });
+addEventListener('hashchange', () => { const m = /^#s(\d+)$/.exec(location.hash); if (m && +m[1] - 1 !== st.i) go(+m[1] - 1, 0); });
+// redraw charts when the theme changes
+const rebuild = () => { for (const k in charts) { charts[k].destroy(); delete charts[k]; } legend('lg-lane', [...MET.map(([, n, v]) => [boxSw(col(v)), n]), [lineSw(col('--ink')), '50 fps (solid)'], [lineSw(col('--ink'), true), '25 fps (dashed)'], [dotSw(col('--acc'), true), 'Winner at this bitrate'], [dotSw(alpha(col('--mut'), .35)), 'Faded dot: misses a floor']]); resLegend(); render(false); };
+new MutationObserver(rebuild).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rebuild);
+
+function start(d) {
+  const m = /^#s(\d+)$/.exec(location.hash);
+  const i = m ? +m[1] - 1 : (d && d.i) || 0;
+  st.i = Math.max(0, Math.min(slides.length - 1, i)); st.step = m ? 0 : Math.min((d && d.step) || 0, maxStep(st.i));
+  requestAnimationFrame(() => { deck.scrollTo({ left: st.i * deck.clientWidth }); programmatic = Date.now(); render(false); });
+}
+window.claude?.hot?.snapshot?.(() => ({ i: st.i, step: st.step }));
+const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+const whenChart = () => window.Chart ? boot() : addEventListener('chartready', boot, { once: true });
+if (window.Chart) { Chart.register(totalPlugin); boot(); } else addEventListener('chartready', () => { Chart.register(totalPlugin); boot(); }, { once: true });
+setTimeout(() => { if (!window.Chart && !st.booted) { st.booted = 1; boot(); } }, 4000);
+}
+</script>
+</body>
+</html>
