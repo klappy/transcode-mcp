@@ -405,6 +405,17 @@ Readings (assistant's):
 
 Hosting: one version of the artifact may hold 256 MiB. Samples at 2M are now the first 5 seconds, at 4M 3 seconds, at 8M 2 seconds (still stream copies of the exact encode); below 2M they stay 10 seconds. The new encodes have no pixel-peep crop sheets (file-count limit 512; now 483).
 
+### 2026-12-20 (UTC): wrap-up
+
+Operator: "We're close enough buddy to focus on wrapping up." No new encode lanes. Nothing is running on the Mini.
+
+Where it ended (x264, candidate settings, video only, two 30-second clips, average of both):
+- Streaming, by bitrate (winner per lane under the default thresholds): 16k, 32k, 64k, 96k none passes; 128k 432p25; 256k 544p25; 512k 1088p25; 1024k 1088p25; 2048k 1264p50; 4096k 1440p50.
+- Offline, by picture size: fingers level off by 2M at 25 fps and 4M at 50 fps at every device size; text is set by picture size (1088p needed for 93); 8M buys at most 1 point. Best bitrate per size depends on the lower-bitrate weight (table in the entry above).
+- Masked signer (clean background, cropped strip): no gain over plain; fails the half-bitrate / one-lane-up bar. Native full-frame playback stays.
+
+Left open, not started: 2560k and 3072k lanes (on hold by the operator); 25 fps motion judged by eye; wipe transitions; colour tricks; ROI; 2-minute confirmations; dictionary clip; real masters; HEVC and AV1 at these lanes; thresholds, priority order and lower-bitrate weight are the operator's to set. The strip test's label compositing flaw is unfixed.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
