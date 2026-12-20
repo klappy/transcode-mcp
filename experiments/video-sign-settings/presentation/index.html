@@ -327,7 +327,7 @@ const charts = {};
 const baseOpts = () => ({
   responsive: true, maintainAspectRatio: false,
   animation: RM ? false : { duration: 900, easing: 'easeOutCubic' },
-  plugins: { legend: { display: false }, tooltip: { backgroundColor: col('--band'), titleFont: { family: 'Red Hat Text' }, bodyFont: { family: 'Red Hat Text' } } },
+  plugins: { legend: { display: false }, tooltip: { backgroundColor: col('--ink'), titleColor: col('--bg'), bodyColor: col('--bg'), titleFont: { family: 'Red Hat Text' }, bodyFont: { family: 'Red Hat Text' } } },
   scales: {}
 });
 const axis = (title, extra = {}) => Object.assign({
