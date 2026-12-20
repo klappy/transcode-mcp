@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An animated slide presentation of research on offline Indian Sign Language Bible video for budget Android devices. Step through it with arrow keys, the space bar or the buttons: it opens with the recommended bitrate and picture size for each device, then shows the quality scores, the bitrate ladder, library sizes, device tiers, loading and lockdown, and what is still pending. Charts animate in on each step and every chart has a legend.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#eef1f7,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--band-ink:#ffffff;--panel:light-dark(#ffffff,#0f1a38);
@@ -87,6 +87,31 @@ nav.bar .where{flex:1;display:flex;flex-direction:column;gap:5px;font-size:13px;
 button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){[data-step],.fill,.prog i{transition:none!important}}
 @media(max-width:600px){nav.bar .hint{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+
+:root{--disp:"Schibsted Grotesk",system-ui,sans-serif;--text:"Schibsted Grotesk",system-ui,sans-serif;
+--bg:#ffffff;--band:#e7e9ff;--band-ink:#14161f;--panel:#ffffff;--ink:#14161f;--mut:#4f5466;--line:#dfe2ee;
+--acc:#14161f;--acc-bg:#14161f;--warn:#8a4b00;--warn-bg:#fff1df;--ok:#0a6b3a;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--ref:#6f7487}
+.slide{--f:#e4e6ff;--f2:#f3f4ff;background:var(--f2)}
+#sl-ladder,#sl-lane,#sl-size{--f:#cfeeff;--f2:#ecf8ff}
+#sl-res,#sl-overshoot,#sl-picks,#sl-perf,#sl-batt{--f:#ffdcc0;--f2:#fff3e8}
+#sl-loading,#sl-next{--f:#eadcff;--f2:#f7f1ff}
+.band{background:var(--f);color:var(--ink);padding-top:clamp(32px,5vh,56px);padding-bottom:clamp(26px,4vh,44px)}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:.98}
+h1{font-size:clamp(42px,6.2vw,80px)}h2{font-size:clamp(32px,4.6vw,60px)}
+.band .kick{display:inline-block;background:var(--ink);color:#fff;opacity:1;padding:7px 13px;border-radius:999px;font:600 13px/1.2 var(--text);margin-bottom:16px}
+.panel{border:0;border-radius:22px;box-shadow:0 1px 2px rgba(20,22,31,.06),0 8px 24px rgba(20,22,31,.05)}
+.big .n{font:800 clamp(64px,9vw,124px)/.92 var(--disp);letter-spacing:-.045em}
+.tier .pick{color:var(--ink);font-weight:800;font-size:clamp(30px,3.2vw,44px);letter-spacing:-.03em}
+.badge{background:var(--ink);color:#fff}.badge.wait{background:#ffd9a8;color:#4a2a00}
+.quote{font:700 clamp(22px,2.6vw,32px)/1.2 var(--disp);border-left:6px solid var(--ink);letter-spacing:-.02em}
+.opt.rec{border-color:var(--ink)}
+#sl-answer .band{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:end}
+#sl-answer .band>*{grid-column:1}
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+.chip[aria-pressed=true],nav.bar button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+.big .n,.ov,td,.floor{font-variant-numeric:tabular-nums lining-nums}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -251,14 +276,14 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 
 <!-- 11. Next -->
 <section class="slide" id="sl-next" aria-label="what is next">
-<div class="band"><p class="kick">What is next</p><h2>Three open items could change the picks; the rest confirms them</h2></div>
+<div class="band"><p class="kick">What is next</p><h2>One pick and one tablet test remain; the rest is settled</h2></div>
 <div class="body">
-<div class="pending" data-step="1" id="crop-verdict"><b>Pending: the cropped-signer test.</b> Cropping to the signer and laying the video over a still background saves about 30% of the pixels. It earns a place only if it halves file sizes or lets one bitrate do the work of the next one up, for example 512k doing what 1024k does now. Result: not in yet.</div>
+<div class="panel" data-step="1" id="crop-verdict"><b>Decided: no cropped signer.</b> We tested the signer cut out over a clean still background, and cropped to the signer strip, against plain video. The bar was half the file size, or one bitrate doing the work of the next one up. Neither version saved bitrate or gained a resolution class, so plain full-frame playback stays the plan.</div>
 <div class="pending" data-step="2" id="phone-verdict"><b>Pending: the phone library.</b> 512k (1088p) or 1024k (1088p), both at 816p.</div>
 <div class="pending" data-step="2" id="fhd-next"><b>Needs testing: FHD tablet playback.</b> Play the 2048k (1264p) file at 1264p, 50 fps on one real Helio G88 or Snapdragon 680 tablet. If it stutters, drains the battery or will not play, the tier moves to 1920 × 1080 at 50 fps.</div>
 <div class="panel" data-step="3"><ul class="clean">
 <li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
-<li>4K TV: every size from 1088p up was scored on a 1080p view, so the extra detail of 2160p is not measured, and no size above 2160 lines was tested. The 8M ceiling check queued on the test machine shows whether more bitrate pays off.</li>
+<li>4K TV: every size from 1088p up was scored on a 1080p view, so the extra detail of 2160p is not measured. An 8M check gained at most 1 point over 4096k (1440p), so nothing above 4M is worth shipping.</li>
 <li>Add a sign dictionary clip as the third test passage.</li>
 <li>Pilot loading: 14 cards and 7 phones in one day, plus a battery test with the real files.</li>
 <li>Have ISL signers review the picks by eye; the scores are a guide, not a signer's judgment.</li>
