@@ -416,6 +416,10 @@ Where it ended (x264, candidate settings, video only, two 30-second clips, avera
 
 Left open, not started: 2560k and 3072k lanes (on hold by the operator); 25 fps motion judged by eye; wipe transitions; colour tricks; ROI; 2-minute confirmations; dictionary clip; real masters; HEVC and AV1 at these lanes; thresholds, priority order and lower-bitrate weight are the operator's to set. The strip test's label compositing flaw is unfixed.
 
+### 2026-12-21 (UTC): full lines for eight picture sizes, started
+
+The operator asked to focus on the device sizes plus the two sizes above them, and confirmed he meant an encode run. Plan: `experiments/video-sign-settings/head-to-head-x264-device-full.json`. Sizes 720, 816, 912, 1088, 1264, 1440, 1808 and 2160p, every lane from 64k to 8192k at 25 and 50 fps, less the cells already measured: 55 encodes per clip, 110 in all. Same candidate settings, inputs and single 1920x1080 view as the six-size fill. Six cores, low priority. A cell that fails is left out and noted; the run carries on. Results land in `results/2026-12-21-lanes-size-{rev7,dan}.json` and are committed as each clip finishes.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):
