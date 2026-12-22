@@ -272,19 +272,22 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">The picks</p><h2>Three devices to target, and one add-on</h2></div>
 <div class="body">
 <div class="panel scroll" data-step="1"><table class="stack">
-<thead><tr><th>Target</th><th>Library</th><th>Fingers score</th><th>Example device</th></tr></thead>
+<thead><tr><th>Target</th><th>Library</th><th>microSD card</th><th>Space left</th><th>Copy time, slow card (fast card)</th></tr></thead>
 <tbody>
-<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 50.3 GB: about 13 GB left on a 64 GB card, or 77 GB on a 128 GB card; 1024k (1088p) only on a 128 GB card</td><td>83</td><td>realme C61 + 64 or 128 GB card</td></tr>
-<tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 50.3 GB, about 13 GB left on a 64 GB card</td><td>83</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
-<tr><td>3 · FHD tablet</td><td>2048k (1264p) at 1264 pixels, 201 GB, about 51 GB left on the card (needs a playback test)</td><td>94</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
-<tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 pixels for a 4K TV, 402 GB, about 100 GB left on the drive</td><td>98 / 97</td><td>Fire TV Stick 4K Max + 512 GB drive</td></tr>
-</tbody></table></div>
+<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
+<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>128 GB</td><td>about 77 GB</td><td>35 min (10 min)</td></tr>
+<tr><td>1 · Phone, if the test calls for it</td><td>1024k (1088p) at 816 pixels, 102 GB</td><td>128 GB</td><td>about 26 GB</td><td>69 min (20 min)</td></tr>
+<tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
+<tr><td>3 · FHD tablet (needs a playback test)</td><td>2048k (1264p) at 1264 pixels, 205 GB</td><td>256 GB</td><td>about 51 GB</td><td>2.3 h (39 min)</td></tr>
+<tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 for a 4K TV, 412 GB</td><td>512 GB, in a USB reader</td><td>about 100 GB</td><td>4.6 h (79 min)</td></tr>
+</tbody></table>
+<p class="mut" style="margin-top:10px">Copy time is the library size divided by the card's write speed. Slow: 24.7 MB/s (198 Mbit/s), a 2026 SanDisk Ultra 128 GB, five minutes sustained (cktechcheck; its full 128 GB fill took 86 min 54 s). Fast: 87 MB/s (696 Mbit/s), a Samsung EVO Select, average of five 5 GB writes (Have Camera Will Travel). Neither is the exact card priced, so plan on the slow figure. Library sizes are at the bitrate the tests actually reached, plus the file container; no audio.</p></div>
 <div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: both libraries stay on the table</p><p class="mut" style="margin-bottom:8px">Card size and copy time decide it now; bandwidth and updates will matter later. A test on a real phone shows whether 512k is good enough or needs the extra data. 512k is the baseline; 1024k only fits where the card is 128 GB. Space left is an estimate: the video at the bitrate the tests actually reached, plus under 1% for the file container, against the card's full size in the same decimal GB. Which card phones ship with, 64 or 128 GB, is still open.</p>
 <div class="two" id="phone-pick">
 <div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. About 51 GB: about 13 GB left for updates on a 64 GB card, or 77 GB on a 128 GB card. The baseline: it already overshoots the phone screen.</p></div>
 <div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. About 102 GB: about 26 GB left on a 128 GB card, and it does not fit a 64 GB card. Only for phones with that card, and only if the phone test shows a visible gain; twice the copy time.</p></div>
 </div></div>
-<p class="mut" data-step="2">Example devices are from Indian retail listings read 18 to 20 Dec 2026. Indian-brand alternatives: the Ai+ Pulse phone and Ai+ PulseTab.</p>
+<p class="mut" data-step="2">Example devices are from Indian retail listings. Indian-brand alternatives: the Ai+ Pulse phone and Ai+ PulseTab.</p>
 </div>
 </section>
 
