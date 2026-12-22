@@ -139,13 +139,12 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="body">
 <p class="lead">What gets handed out: a microSD card that holds the whole library, in a budget device that plays it offline. <b>The card is the hard limit:</b> it sets the file size, so each card gets the highest bitrate whose whole library fits with room for updates. <b>The screen is only a floor:</b> the picture is at least one step taller than the screen, because a device can scale a bigger picture down but should never scale one up. We found these settings with our <mark class="hl">evaluation harness</mark>, a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
 <div class="grid">
-<div class="panel tier" data-step="1"><span class="dev">64 GB microSD card · in a budget phone</span><span class="pick">512k (1088p)</span><span class="sz">picture 816 pixels tall</span></div>
-<div class="panel tier" data-step="1"><span class="dev">128 GB microSD card · in a budget phone</span><span class="pick">1024k (1088p)</span><span class="sz">picture 816 pixels tall</span></div>
-<div class="panel tier" data-step="2"><span class="dev">64 GB microSD card · in an 8.7 inch tablet</span><span class="pick">512k (1088p)</span><span class="sz">picture 912 pixels tall</span></div>
-<div class="panel tier" data-step="2"><span class="dev">256 GB microSD card · in a 10 to 11 inch FHD tablet</span><span class="pick">2048k (1264p)</span><span class="sz">picture 1264 pixels tall</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
-<div class="panel tier addon" data-step="3"><span class="dev">Add-on · 512 GB microSD card in a USB reader · on a TV stick</span><span class="pick">4096k (1440p)</span><span class="sz">1440 pixels for a 1080p TV, 2160 for a 4K TV</span></div>
+<div class="panel tier" data-step="1"><span class="dev">64 GB microSD card · in a budget phone or an 8.7 inch tablet</span><span class="pick">512k (1088p)</span></div>
+<div class="panel tier" data-step="1"><span class="dev">128 GB microSD card · in a budget phone</span><span class="pick">1024k (1088p)</span></div>
+<div class="panel tier" data-step="2"><span class="dev">256 GB microSD card · in a 10 to 11 inch FHD tablet</span><span class="pick">2048k (1264p)</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
+<div class="panel tier addon" data-step="3"><span class="dev">Add-on · 512 GB microSD card in a USB reader · on a TV stick</span><span class="pick">4096k (1440p)</span></div>
 </div>
-<p class="mut" data-step="3">These are <b>sample devices in a sample price range</b>, card included. Change the limits (price, card size, copy time) and the tests rerun to give new picks. One real phone and one real tablet still need to play the files. <b>512k</b> is the bitrate, 512 thousand bits of data per second; <b>(1088p)</b> is the picture height that scored best at that bitrate.</p>
+<p class="mut" data-step="3">These are <b>sample devices in a sample price range</b>, card included. Change the limits (price, card size, copy time) and the tests rerun to give new picks. Picture sizes per device are on the picks slide. One real phone and one real tablet still need to play the files. <b>512k</b> is the bitrate, 512 thousand bits of data per second; <b>(1088p)</b> is the picture height that scored best at that bitrate.</p>
 </div>
 </section>
 
@@ -167,7 +166,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">What each library looks like</p><h2>The best picture at each bitrate</h2></div>
 <div class="body">
 <div class="grid">
-<figure class="panel tier" data-step="1"><span class="pick">512k (1088p)</span><span class="mut">Clean signing at the smallest file. The base library.</span></figure>
+<figure class="panel tier" data-step="1"><span class="pick">512k (1088p)</span><span class="mut">Clean signing at the smallest file.</span></figure>
 <figure class="panel tier" data-step="2"><span class="pick">1024k (1088p)</span><span class="mut">A little crisper, at twice the size.</span></figure>
 <figure class="panel tier" data-step="3"><span class="pick">2048k (1264p)</span><span class="mut">Close to the best copy we made.</span></figure>
 <figure class="panel tier" data-step="4"><span class="pick">4096k (1440p)</span><span class="mut">Hard to tell from the best copy.</span></figure>
@@ -238,7 +237,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 </div>
 </section>
 <!-- Offline limit 2: screen -->
-<section class="slide" id="sl-overshoot" aria-label="offline limit one: screen plus one step">
+<section class="slide" id="sl-overshoot" aria-label="offline limit two: the screen is a floor">
 <div class="band"><p class="kick">Offline limit 2 of 2: the screen is a floor</p><h2>Go at least one step taller than the screen: devices scale down well, never up</h2></div>
 <div class="body">
 <blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. The device scales the picture down, which gives a cleaner, clearer picture without a higher bitrate.</cite></blockquote>
