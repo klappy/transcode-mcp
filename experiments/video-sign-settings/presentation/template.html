@@ -298,6 +298,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="panel rows" id="hr-rows"></div>
 <div class="legend" id="lg-hr"></div>
 <div class="panel risk" data-step="2" id="fhd-verdict"><b>Device limitation: the FHD tablet pick needs testing.</b> The FHD tablets run on the MediaTek Helio G88 (rated for 2K at 30 fps or 1080p at 60 fps) or the Qualcomm Snapdragon 680 (no published decode limit). A 2048k (1264p) file at 1264p and 50 fps is larger than these 1080p-class decoders are rated for, so the chip may not play it in hardware. If it can't, playback falls back to software: dropped frames and stutter, heavy battery drain, or no playback at all. It needs a test on one real tablet before the pick is final. The fallback is 1920 × 1080 at 50 fps, which fits these decoders with about 1.2x headroom but no longer overshoots the 1200-line screen.</div>
+<div class="panel" data-step="3"><p style="font-weight:700;margin-bottom:4px">Outdoor visibility: none of these screens is good in direct sun</p><p class="mut" style="margin-bottom:10px">All are LCD screens. Peak brightness in nits (higher is easier to see outdoors); the picks have not changed.</p><div class="rows" id="sun-rows"></div><div class="legend" id="lg-sun"></div></div>
 </div>
 </section>
 
@@ -337,6 +338,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <li data-step="2"><b>Confirm every setting on the original files.</b> Rerun the evaluation harness on the original masters to make sure nothing in them changes the picks. Genesis arrived on Dec 22; the New Testament is still uploading.</li>
 <li data-step="2"><b>Play the FHD tablet file on one real tablet.</b> If the Helio G88 or Snapdragon 680 stutters at 1264 pixels and 50 fps, that tier moves to 1920 × 1080 at 50 fps.</li>
 <li data-step="2"><b>Watch 512k on one real phone.</b> 512k is the baseline. 1024k is used only where the phone's card is 128 GB and the test shows a visible gain, since it would not fit a 64 GB card.</li>
+<li data-step="3"><b>Check each screen in sunlight.</b> Play the real files at full brightness in shade and in direct sun, with and without a matte screen protector.</li>
 <li data-step="3"><b>Let ISL signers judge the picks by eye.</b> The scores are a guide, not a signer's judgment.</li>
 <li data-step="3"><b>Option: a streaming player.</b> The same tests already give the streaming ladder, so a player that switches bitrate with the connection could serve phones online as well. The TV stick add-on, 4096k (1440p) at 402 GB, also stays open.</li>
 </ol>
@@ -604,6 +606,11 @@ legend('lg-ov', [[`<svg width="28" height="14" aria-hidden="true"><rect width="2
 const HR = [['Phone, 1456 × 816 at 25 fps (Unisoc and MediaTek chips)', 4.2], ['8.7 inch tablet, 1616 × 912 at 25 fps (Helio G99)', 3.4], ['TV stick for a 1080p TV, 2560 × 1440 at 50 fps (Fire TV Stick 4K Max)', 2.7], ['TV stick for a 4K TV, 3840 × 2160 at 50 fps (same stick, rated for 4K at 60 fps; my arithmetic)', 1.2], ['FHD tablet, 2240 × 1264 at 50 fps (Helio G88, Snapdragon 680)', null]];
 $('hr-rows').innerHTML = `<p style="font-weight:700" data-step="1">Hardware decode headroom: the chip's rated decode rate over what each library needs (1x = just enough)</p>` + HR.map(([n, x]) => `<div class="row" data-step="1"><div class="lab"><span>${n}</span><span class="ov">${x ? x.toFixed(1) + 'x' : 'not proven'}</span></div><div class="track"><i class="fill" style="--w:${x ? x / 5 * 100 : 4}%;background:${x ? 'var(--s1)' : 'var(--warn)'}"></i></div></div>`).join('');
 legend('lg-hr', [[boxSw(col('--s1')), 'Rated headroom from the chip makers (Amazon for the stick)'], [boxSw(col('--warn')), 'Not proven: frame larger than the decoder is rated for']]);
+
+// ---- outdoor brightness rows ----
+const SUN = [['realme C61 phone (pick)', 560, 0, 'in sunlight mode'], ['Redmi A5 phone', 600, 0, ''], ['POCO C65 phone', 607, 1, 'GSMArena: still hard to use in direct sunlight'], ['Galaxy Tab A11, 8.7 inch (pick)', 438, 1, 'average, Notebookcheck'], ['Lenovo Tab M11', 405, 1, 'average, Notebookcheck'], ['Redmi Pad SE 11, FHD (pick)', 402, 1, 'GSMArena'], ['Ai+ PulseTab', 400, 0, '']];
+$('sun-rows').innerHTML = SUN.map(([n, v, m, s]) => `<div class="row"><div class="lab"><span>${n}${s ? ' <span class="mut">· ' + s + '</span>' : ''}</span><span class="ov">${v} nits, ${m ? 'measured' : "maker's claim"}</span></div><div class="track"><i class="fill" style="--w:${v / 800 * 100}%;background:${m ? 'var(--s1)' : 'repeating-linear-gradient(45deg,var(--s2) 0 6px,color-mix(in srgb,var(--s2) 45%,transparent) 6px 12px)'}"></i></div></div>`).join('');
+legend('lg-sun', [[boxSw(col('--s1')), 'Measured by a reviewer'], [`<svg width="14" height="14" aria-hidden="true"><defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="${col('--s2')}"/></pattern></defs><rect width="14" height="14" rx="3" fill="url(#hp)" stroke="${col('--s2')}"/></svg>`, "Maker's claim, not measured"], ['', 'Bar scale: 0 to 800 nits']]);
 
 // ---- slide 10: loading rows ----
 const LD = [['Machine time, cards on a PC (14 at once)', 7.9, '--s1'], ['Machine time, phones over USB (28 at once)', 10.5, '--s2'], ['Hands-on staff time, cards', 2.5, '--s1'], ['Hands-on staff time, phones over USB', 18, '--s2']];
