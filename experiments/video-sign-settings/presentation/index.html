@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(-
 --acc:#14161f;--acc-bg:#14161f;--warn:#8a4b00;--warn-bg:#fff1df;--ok:#0a6b3a;
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--ref:#6f7487}
 .slide{--f:#e4e6ff;--f2:#f3f4ff;background:var(--f2)}
-#sl-see,#sl-pixels{--f:#d9f5e6;--f2:#effbf4}
+#sl-see,#sl-best,#sl-pixels{--f:#d9f5e6;--f2:#effbf4}
 #sl-ladder,#sl-lane{--f:#cfeeff;--f2:#ecf8ff}
 #sl-res,#sl-overshoot,#sl-size,#sl-picks,#sl-perf,#sl-batt{--f:#ffdcc0;--f2:#fff3e8}
 #sl-loading,#sl-next{--f:#eadcff;--f2:#f7f1ff}
@@ -137,14 +137,15 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-answer" aria-label="the answer">
 <div class="band"><p class="kick">Offline Indian Sign Language Bible video · BCS research, December 2026</p><h1>The whole Bible and the sign language dictionary, offline on budget Android devices</h1><p class="sub">The clearest signing each device can hold</p></div>
 <div class="body">
-<p class="lead">Each device gets a library encoded <b>one step taller than its own screen</b>, at the smallest file that still looks clean. We found these settings with our <mark class="hl">evaluation harness</mark>: a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
+<p class="lead">What gets handed out: a microSD card that holds the whole library, in a budget device that plays it offline. <b>The card is the hard limit:</b> it sets the file size, so each card gets the highest bitrate whose whole library fits with room for updates. <b>The screen is only a floor:</b> the picture is at least one step taller than the screen, because a device can scale a bigger picture down but should never scale one up. We found these settings with our <mark class="hl">evaluation harness</mark>, a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
 <div class="grid">
-<div class="panel tier" data-step="1"><span class="dev">1 · Budget phone, 720-pixel screen</span><span class="pick">512k (1088p)</span><span class="sz">picture 1456 × 816 pixels, 25 fps</span><span class="mut">50.3 GB on a 64 GB card</span><span class="mut">1024k (1088p) only where a 128 GB card leaves room for the library and updates</span><span class="badge wait" id="phone-badge">Test 512k on a real phone first</span></div>
-<div class="panel tier" data-step="2"><span class="dev">2 · 8.7 inch tablet, 800-pixel screen</span><span class="pick">512k (1088p)</span><span class="sz">picture 1616 × 912 pixels, 25 fps</span><span class="mut">50.3 GB on a 64 GB card</span></div>
-<div class="panel tier" data-step="3"><span class="dev">3 · 10 to 11 inch FHD tablet, 1200-pixel screen</span><span class="pick">2048k (1264p)</span><span class="sz">picture 2240 × 1264 pixels, 50 fps</span><span class="mut">201 GB on a 256 GB card</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
-<div class="panel tier addon" data-step="4"><span class="dev">Add-on · TV stick on a home TV or projector</span><span class="pick">4096k (1440p)</span><span class="sz">two options: 2560 × 1440 for a 1080p TV, or 3840 × 2160 for a 4K TV, 50 fps</span><span class="mut">402 GB on a 512 GB USB drive</span><span class="badge wait">Open: not part of the request</span></div>
+<div class="panel tier" data-step="1"><span class="dev">64 GB microSD card · in a budget phone</span><span class="pick">512k (1088p)</span><span class="sz">picture 816 pixels tall</span></div>
+<div class="panel tier" data-step="1"><span class="dev">128 GB microSD card · in a budget phone</span><span class="pick">1024k (1088p)</span><span class="sz">picture 816 pixels tall</span></div>
+<div class="panel tier" data-step="2"><span class="dev">64 GB microSD card · in an 8.7 inch tablet</span><span class="pick">512k (1088p)</span><span class="sz">picture 912 pixels tall</span></div>
+<div class="panel tier" data-step="2"><span class="dev">256 GB microSD card · in a 10 to 11 inch FHD tablet</span><span class="pick">2048k (1264p)</span><span class="sz">picture 1264 pixels tall</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
+<div class="panel tier addon" data-step="3"><span class="dev">Add-on · 512 GB microSD card in a USB reader · on a TV stick</span><span class="pick">4096k (1440p)</span><span class="sz">1440 pixels for a 1080p TV, 2160 for a 4K TV</span></div>
 </div>
-<p class="mut" data-step="4">How to read the labels: <b>512k</b> is the bitrate, 512 thousand bits of data per second of video. <b>(1088p)</b> is the picture height in pixels that scored best at that bitrate. Each picture above is the same moment of the Revelation 7 test clip, cropped to the hands.</p>
+<p class="mut" data-step="3">These are <b>sample devices in a sample price range</b>, card included. Change the limits (price, card size, copy time) and the tests rerun to give new picks. One real phone and one real tablet still need to play the files. <b>512k</b> is the bitrate, 512 thousand bits of data per second; <b>(1088p)</b> is the picture height that scored best at that bitrate.</p>
 </div>
 </section>
 
@@ -153,12 +154,25 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">What compression does to signing</p><h2>The same hand, from the original down to what a phone would hold</h2></div>
 <div class="body">
 <div class="shots">
-<figure class="shot" data-step="0"><figcaption><b>Original</b><span class="mut">the source video every copy is scored against</span></figcaption></figure>
-<figure class="shot" data-step="1"><figcaption><b>256k</b> · 816 pixels tall<span class="mut">fingers smear and the shirt turns to blocks. Fingers score 63: below the floor.</span></figcaption></figure>
-<figure class="shot" data-step="2"><figcaption><b>512k</b> · 816 pixels tall<span class="mut">the phone library to test first: fingers read clearly. Fingers score 83.</span></figcaption></figure>
-<figure class="shot" data-step="3"><figcaption><b>2048k</b> · 816 pixels tall<span class="mut">four times the data and file size of 512k: hard to tell from the original. Fingers score 98.</span></figcaption></figure>
+<figure class="shot" data-step="0"><figcaption><b>Best copy</b> · 8M, 2160 pixels tall<span class="mut">our stand-in for the original at this instant</span></figcaption></figure>
+<figure class="shot" data-step="1"><figcaption><b>256k</b> · 816 pixels tall<span class="mut">on this still hand the fingers soften and the shirt turns blotchy. Its average fingers score, 63, is below the floor because fast motion is where low bitrates fail.</span></figcaption></figure>
+<figure class="shot" data-step="2"><figcaption><b>512k</b> · 816 pixels tall<span class="mut">the 64 GB card library: clean edges on the fingers. Fingers score 83.</span></figcaption></figure>
+<figure class="shot" data-step="3"><figcaption><b>2048k</b> · 816 pixels tall<span class="mut">four times the data and file size of 512k: hard to tell from the best copy. Fingers score 98.</span></figcaption></figure>
 </div>
-<p class="mut"><b>Pictures of the signer are left out of this public copy.</b> All four are the same instant of the Revelation 7 test clip, shown at the size a 1080p screen would show them, cropped to the hands. Scores run from 0 to 100, 100 is best, and are the average over both test clips.</p>
+<p class="mut"><b>Pictures of the signer are left out of this public copy.</b> All four are the same instant of the Daniel 1 test clip, a held sign, shown at the size a 1080p screen would show them and cropped to the hands. The original frame at this instant is not stored on the test page, so the first picture is our best copy, 8M at 2160 pixels, which scores 99 to 100 against the original. Scores run from 0 to 100, 100 is best, and are the average over both test clips.</p>
+</div>
+</section>
+<!-- Best picture at each bitrate -->
+<section class="slide" id="sl-best" aria-label="the best picture at each bitrate">
+<div class="band"><p class="kick">What each library looks like</p><h2>The best picture at each bitrate</h2></div>
+<div class="body">
+<div class="grid">
+<figure class="panel tier" data-step="1"><span class="pick">512k (1088p)</span><span class="mut">Clean signing at the smallest file. The base library.</span></figure>
+<figure class="panel tier" data-step="2"><span class="pick">1024k (1088p)</span><span class="mut">A little crisper, at twice the size.</span></figure>
+<figure class="panel tier" data-step="3"><span class="pick">2048k (1264p)</span><span class="mut">Close to the best copy we made.</span></figure>
+<figure class="panel tier" data-step="4"><span class="pick">4096k (1440p)</span><span class="mut">Hard to tell from the best copy.</span></figure>
+</div>
+<p class="mut">Each picture is the winning size at that bitrate, the same instant of the Daniel 1 test clip, a held sign, cropped to the hands. Device files use the picture size for their screen, listed on the first slide.</p>
 </div>
 </section>
 
@@ -200,9 +214,9 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="body">
 <div class="panel" data-step="1"><p class="rowlab"><b>Same picture size, more data.</b> 816 pixels tall at 256k, 512k and 2048k.</p>
 <div class="shots three">
-<figure class="shot"><figcaption><b>256k</b><span class="mut">smeared and blocky</span></figcaption></figure>
+<figure class="shot"><figcaption><b>256k</b><span class="mut">soft fingers, blotchy shirt</span></figcaption></figure>
 <figure class="shot"><figcaption><b>512k</b><span class="mut">clean</span></figcaption></figure>
-<figure class="shot"><figcaption><b>2048k</b><span class="mut">near the original</span></figcaption></figure>
+<figure class="shot"><figcaption><b>2048k</b><span class="mut">near the best copy</span></figcaption></figure>
 </div></div>
 <div class="panel" data-step="2"><p class="rowlab"><b>Same data, more pixels.</b> 512k spread over 720, 1088 and 2160 pixels tall.</p>
 <div class="shots three">
@@ -214,9 +228,28 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 </div>
 </section>
 
+<!-- Offline limit 1: card -->
+<section class="slide" id="sl-size" aria-label="library size">
+<div class="band"><p class="kick">Offline limit 1 of 2: the card</p><h2>The card is the hard limit: the library has to fit it, and every bitrate step doubles the size</h2></div>
+<div class="body">
+<div class="panel"><div class="chartbox"><canvas id="c-size" role="img" aria-label="Stacked bar chart of library size in gigabytes at each bitrate, split into New Testament, Old Testament and dictionary"></canvas></div>
+<div class="legend" id="lg-size"></div></div>
+<p class="mut">Video only, 1 GB = 1,000 MB, from bitrate × running time. The libraries are video only, with no audio track; the file container adds under 1%, measured on the test files. The test encodes for the picks came out within 2% of their target bitrate (up to 9% over at other settings), so the final encodes need to land on target for the card space shown to hold. A 64 GB card holds 512k (1088p), 128 GB holds 1024k (1088p), 256 GB holds 2048k (1264p) and 512 GB holds 4096k (1440p). Put the two limits together: the card sets the bitrate, and the screen sets the smallest picture size.</p>
+</div>
+</section>
+<!-- Offline limit 2: screen -->
+<section class="slide" id="sl-overshoot" aria-label="offline limit one: screen plus one step">
+<div class="band"><p class="kick">Offline limit 2 of 2: the screen is a floor</p><h2>Go at least one step taller than the screen: devices scale down well, never up</h2></div>
+<div class="body">
+<blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. The device scales the picture down, which gives a cleaner, clearer picture without a higher bitrate.</cite></blockquote>
+<div class="panel rows" id="ov-rows"></div>
+<div class="legend" id="lg-ov"></div>
+<p class="mut" data-step="2">Only playback limits going bigger: the FHD tablet's chip may not play 1264 pixels, so it needs a test on a real tablet. Proof on the phone at 512k: encoded one step up at 816 pixels it scores 74.3, against 71.7 when encoded at the screen's own 720, and its verse text scores 65 against 53.</p>
+</div>
+</section>
 <!-- By resolution -->
 <section class="slide" id="sl-res" aria-label="the same data by resolution">
-<div class="band"><p class="kick">For offline devices: start from the screen</p><h2>Pick the screen first, then the lowest bitrate where its picture stops improving</h2></div>
+<div class="band"><p class="kick">For offline devices: start from the card</p><h2>The card gives the bitrate; then take the best picture size at that bitrate that is at least as tall as the screen</h2></div>
 <div class="body">
 <div class="chips" id="res-chips" role="group" aria-label="Picture height"></div>
 <div class="panel"><p class="lanecap" id="res-cap"></p><div class="withshot"><div class="chartbox"><canvas id="c-res" role="img" aria-label="Line chart of the four scores across bitrates at the chosen picture height"></canvas></div><figure class="shot side"><img id="res-img" hidden alt=""><figcaption id="res-imgcap"></figcaption></figure></div>
@@ -225,26 +258,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 </div>
 </section>
 
-<!-- 7. Offline limit 1 -->
-<section class="slide" id="sl-overshoot" aria-label="offline limit one: screen plus one step">
-<div class="band"><p class="kick">Offline limit 1 of 2: the screen</p><h2>Encode one step taller than the screen held sideways, never shorter</h2></div>
-<div class="body">
-<blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. The device scales the picture down, which gives a cleaner, clearer picture without a higher bitrate.</cite></blockquote>
-<div class="panel rows" id="ov-rows"></div>
-<div class="legend" id="lg-ov"></div>
-<p class="mut" data-step="2">Proof on the phone at 512k: encoded one step up at 816 pixels it scores 74.3, against 71.7 when encoded at the screen's own 720, and its verse text scores 65 against 53.</p>
-</div>
-</section>
 
-<!-- Offline limit 2 -->
-<section class="slide" id="sl-size" aria-label="library size">
-<div class="band"><p class="kick">Offline limit 2 of 2: the card</p><h2>The library has to fit the card, and every bitrate step doubles its size</h2></div>
-<div class="body">
-<div class="panel"><div class="chartbox"><canvas id="c-size" role="img" aria-label="Stacked bar chart of library size in gigabytes at each bitrate, split into New Testament, Old Testament and dictionary"></canvas></div>
-<div class="legend" id="lg-size"></div></div>
-<p class="mut">Video only, 1 GB = 1,000 MB, from bitrate × running time. The libraries are video only, with no audio track; the file container adds under 1%, measured on the test files. The test encodes for the picks came out within 2% of their target bitrate (up to 9% over at other settings), so the final encodes need to land on target for the card space shown to hold. A 64 GB card holds 512k (1088p), 128 GB holds 1024k (1088p), 256 GB holds 2048k (1264p) and 512 GB holds 4096k (1440p). Put the two limits together: the screen sets the picture size, and the card sets the highest bitrate.</p>
-</div>
-</section>
 
 <!-- 4. Ladder -->
 <section class="slide" id="sl-ladder" aria-label="the bitrate ladder">
@@ -272,20 +286,19 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">The picks</p><h2>Three devices to target, and one add-on</h2></div>
 <div class="body">
 <div class="panel scroll" data-step="1"><table class="stack">
-<thead><tr><th>Target</th><th>Library</th><th>microSD card</th><th>Space left</th><th>Copy time, slow card (fast card)</th></tr></thead>
+<thead><tr><th>Device + card</th><th>Library</th><th>microSD card</th><th>Space left</th><th>Copy time, slow card (fast card)</th></tr></thead>
 <tbody>
-<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
-<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>128 GB</td><td>about 77 GB</td><td>35 min (10 min)</td></tr>
-<tr><td>1 · Phone, if the test calls for it</td><td>1024k (1088p) at 816 pixels, 102 GB</td><td>128 GB</td><td>about 26 GB</td><td>69 min (20 min)</td></tr>
+<tr><td>1 · Phone + 64 GB card</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
+<tr><td>1 · Phone + 128 GB card</td><td>1024k (1088p) at 816 pixels, 102 GB</td><td>128 GB</td><td>about 26 GB</td><td>69 min (20 min)</td></tr>
 <tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
 <tr><td>3 · FHD tablet (needs a playback test)</td><td>2048k (1264p) at 1264 pixels, 205 GB</td><td>256 GB</td><td>about 51 GB</td><td>2.3 h (39 min)</td></tr>
 <tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 for a 4K TV, 412 GB</td><td>512 GB, in a USB reader</td><td>about 100 GB</td><td>4.6 h (79 min)</td></tr>
 </tbody></table>
 <p class="mut" style="margin-top:10px">Copy time is the library size divided by the card's write speed. Slow: 24.7 MB/s (198 Mbit/s), a 2026 SanDisk Ultra 128 GB, five minutes sustained (cktechcheck; its full 128 GB fill took 86 min 54 s). Fast: 87 MB/s (696 Mbit/s), a Samsung EVO Select, average of five 5 GB writes (Have Camera Will Travel). Neither is the exact card priced, so plan on the slow figure. Library sizes are at the bitrate the tests actually reached, plus the file container; no audio.</p></div>
-<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: both libraries stay on the table</p><p class="mut" style="margin-bottom:8px">Card size and copy time decide it now; bandwidth and updates will matter later. A test on a real phone shows whether 512k is good enough or needs the extra data. 512k is the baseline; 1024k only fits where the card is 128 GB. Space left is an estimate: the video at the bitrate the tests actually reached, plus under 1% for the file container, against the card's full size in the same decimal GB. Which card phones ship with, 64 or 128 GB, is still open.</p>
+<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: the card sets the library</p><p class="mut" style="margin-bottom:8px">Same phone, two cards. Each card gets the highest bitrate whose whole library fits with room for updates; 1024k never goes on a 64 GB card, where it does not fit. Space left is an estimate: the video at the bitrate the tests actually reached, plus under 1% for the file container, against the card's full size in the same decimal GB.</p>
 <div class="two" id="phone-pick">
-<div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. About 51 GB: about 13 GB left for updates on a 64 GB card, or 77 GB on a 128 GB card. The baseline: it already overshoots the phone screen.</p></div>
-<div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. About 102 GB: about 26 GB left on a 128 GB card, and it does not fit a 64 GB card. Only for phones with that card, and only if the phone test shows a visible gain; twice the copy time.</p></div>
+<div class="opt"><h3>64 GB card: 512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. About 51 GB, so about 13 GB left for updates. Copies in 35 min on a slow card.</p></div>
+<div class="opt"><h3>128 GB card: 1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. About 102 GB, so about 26 GB left for updates. Copies in 69 min on a slow card.</p></div>
 </div></div>
 <p class="mut" data-step="2">Example devices are from Indian retail listings. Indian-brand alternatives: the Ai+ Pulse phone and Ai+ PulseTab.</p>
 </div>
@@ -327,17 +340,17 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 
 <!-- 11. Next -->
 <section class="slide" id="sl-next" aria-label="recommended next steps">
-<div class="band"><p class="kick">Recommended next steps</p><h2>If we had to choose today, we would choose these three</h2></div>
+<div class="band"><p class="kick">Recommended next steps</p><h2>If we had to choose today, these libraries go on these cards</h2></div>
 <div class="body">
 <div class="shots three" data-step="1">
-<figure class="shot pickshot"><figcaption><b>Phone · 512k (1088p) at 816 pixels</b><span class="mut">50.3 GB: about 13 GB left on a 64 GB card, or 77 GB on a 128 GB card. 1024k only where a 128 GB card has room for it and its updates.</span></figcaption></figure>
-<figure class="shot pickshot"><figcaption><b>8.7 inch tablet · 512k (1088p) at 912 pixels</b><span class="mut">50.3 GB on a 64 GB card</span></figcaption></figure>
-<figure class="shot pickshot"><figcaption><b>FHD tablet · 2048k (1264p) at 1264 pixels</b><span class="mut">201 GB on a 256 GB card, once a real tablet plays it</span></figcaption></figure>
+<figure class="shot pickshot"><figcaption><b>512k (1088p) on 64 GB cards</b><span class="mut">Budget phone at 816 pixels and 8.7 inch tablet at 912 pixels. 51 GB, about 13 GB left.</span></figcaption></figure>
+<figure class="shot pickshot"><figcaption><b>1024k (1088p) on 128 GB cards</b><span class="mut">Budget phone at 816 pixels. 102 GB, about 26 GB left.</span></figcaption></figure>
+<figure class="shot pickshot"><figcaption><b>2048k (1264p) on 256 GB cards</b><span class="mut">FHD tablet at 1264 pixels. 205 GB, about 51 GB left. Test on a real tablet first.</span></figcaption></figure>
 </div>
 <ol class="steps">
 <li data-step="2"><b>Confirm every setting on the original files.</b> Rerun the evaluation harness on the original masters to make sure nothing in them changes the picks. Genesis arrived on Dec 22; the New Testament is still uploading.</li>
 <li data-step="2"><b>Play the FHD tablet file on one real tablet.</b> If the Helio G88 or Snapdragon 680 stutters at 1264 pixels and 50 fps, that tier moves to 1920 × 1080 at 50 fps.</li>
-<li data-step="2"><b>Watch 512k on one real phone.</b> 512k is the baseline. 1024k is used only where the phone's card is 128 GB and the test shows a visible gain, since it would not fit a 64 GB card.</li>
+<li data-step="2"><b>Watch both phone libraries on one real phone.</b> Check that 512k on the 64 GB card and 1024k on the 128 GB card both play smoothly and look right.</li>
 <li data-step="3"><b>Check each screen in sunlight.</b> Play the real files at full brightness in shade and in direct sun, with and without a matte screen protector.</li>
 <li data-step="3"><b>Let ISL signers judge the picks by eye.</b> The scores are a guide, not a signer's judgment.</li>
 <li data-step="3"><b>Option: a streaming player.</b> The same tests already give the streaming ladder, so a player that switches bitrate with the connection could serve phones online as well. The TV stick add-on, 4096k (1440p) at 402 GB, also stays open.</li>
@@ -475,7 +488,7 @@ function drawLane(k) {
   laneK = k; laneCap(k);
   const LI = { 128: 'h-w-128k', 256: 'h-w-256k', 512: 'h-512k-1088', 1024: 'h-w-1024k', 2048: 'h-w-2048k', 4096: 'h-w-4096k' }, lw = lane(k).win;
   $('lane-img').style.visibility = LI[k] ? 'visible' : 'hidden'; if (LI[k]) {  $('lane-img').alt = `Signer's hand, winner at ${k}k`; }
-  $('lane-imgcap').innerHTML = lw ? `<b>Winner: ${lw.h} pixels tall at ${k}k</b><span class="mut">${lw.fps} fps, same moment as the original on slide 2</span>` : `<b>${k}k: nothing passes</b><span class="mut">no copy at this bitrate meets every floor</span>`;
+  $('lane-imgcap').innerHTML = lw ? `<b>Winner: ${lw.h} pixels tall at ${k}k</b><span class="mut">${lw.fps} fps, same moment as slide 2</span>` : `<b>${k}k: nothing passes</b><span class="mut">no copy at this bitrate meets every floor</span>`;
   for (const b of document.querySelectorAll('#lane-chips .chip')) b.setAttribute('aria-pressed', +b.dataset.k === k);
   const ds = laneData(k);
   if (!charts.lane) {
@@ -558,7 +571,7 @@ function drawRes(h) {
   resH = h;
   for (const b of document.querySelectorAll('#res-chips .chip')) b.setAttribute('aria-pressed', +b.dataset.h === h);
   const { ds, first } = resData(h); resCap(h, first);
-  const rc = sizeCell(512, h, 25);  $('res-img').alt = `Signer's hand at 512k, ${h} pixels tall`; $('res-imgcap').innerHTML = `<b>${h} pixels tall at 512k</b><span class="mut">same moment as the original on slide 2${rc ? '; fingers ' + Math.round(rc.f) : ''}</span>`;
+  const rc = sizeCell(512, h, 25);  $('res-img').alt = `Signer's hand at 512k, ${h} pixels tall`; $('res-imgcap').innerHTML = `<b>${h} pixels tall at 512k</b><span class="mut">same moment as slide 2${rc ? '; fingers ' + Math.round(rc.f) : ''}</span>`;
   if (!charts.res) {
     const o = baseOpts();
     o.scales = { x: axis('Bitrate (data per second), with the picture height that wins it in brackets', { type: 'category', labels: KS.map(lab), grid: { display: false }, ticks: { color: col('--mut'), maxRotation: 50, autoSkip: false, font: { size: 11 } } }), y: axis('Score (0 to 100, top is best)', { min: 0, max: 100, ticks: { stepSize: 20, color: col('--mut') } }) };
