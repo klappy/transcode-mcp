@@ -205,7 +205,7 @@ h1{font-size:clamp(42px,6.2vw,80px)}h2{font-size:clamp(32px,4.6vw,60px)}
 <div class="chips" id="res-chips" role="group" aria-label="Picture height"></div>
 <div class="panel"><p class="lanecap" id="res-cap"></p><div class="chartbox"><canvas id="c-res" role="img" aria-label="Line chart of the four scores across bitrates at the chosen picture height"></canvas></div>
 <div class="legend" id="lg-res"></div></div>
-<p class="mut">The same encodes as the streaming view, turned around: a streaming service chooses by bandwidth, while an offline device has a fixed screen, so it chooses by picture size. Each line is one score for one picture size across every bitrate it was encoded at. Up to 256k encodes were judged on a 960 × 544 view, and from 512k up on a 1920 × 1080 view, so each line breaks at that point: small pictures score lower on the larger view. Most sizes were tested at only part of the ladder (1088p at 4 of 10 bitrates); sizes tested at fewer than three bitrates are marked as thin evidence.</p>
+<p class="mut">The same encoder settings, turned around: a streaming service chooses by bandwidth, while an offline device has a fixed screen, so it chooses by picture size. Each line is one score for one picture size at every bitrate from 64k to 8M, all judged on the same 1920 × 1080 view. Every size levels off by 2M at 25 fps. Text sharpness is capped by picture size and stops gaining above 1440p, while fingers at a given bitrate drop as the picture grows, so on a 1080p screen 1808p and 2160p buy nothing.</p>
 </div>
 </section>
 
@@ -283,7 +283,7 @@ h1{font-size:clamp(42px,6.2vw,80px)}h2{font-size:clamp(32px,4.6vw,60px)}
 <div class="pending" data-step="2" id="fhd-next"><b>Needs testing: FHD tablet playback.</b> Play the 2048k (1264p) file at 1264p, 50 fps on one real Helio G88 or Snapdragon 680 tablet. If it stutters, drains the battery or will not play, the tier moves to 1920 × 1080 at 50 fps.</div>
 <div class="panel" data-step="3"><ul class="clean">
 <li>Rerun the scores on original ISL masters (requested), New Testament first.</li>
-<li>4K TV: every size from 1088p up was scored on a 1080p view, so the extra detail of 2160p is not measured. An 8M check gained at most 1 point over 4096k (1440p), so nothing above 4M is worth shipping.</li>
+<li>4K TV: every size, 1808p and 2160p included, was scored on a 1080p view, so the extra detail of 2160p on a 4K screen is not measured. On that view 8M gained at most 1 point over 4M, so nothing above 4M is worth shipping.</li>
 <li>Add a sign dictionary clip as the third test passage.</li>
 <li>Pilot loading: 14 cards and 7 phones in one day, plus a battery test with the real files.</li>
 <li>Have ISL signers review the picks by eye; the scores are a guide, not a signer's judgment.</li>
@@ -319,7 +319,7 @@ const LANES = DATA.lanes.map(l => {
   return { k: l.k, cells, win, pass: cells.filter(c => c.ok).length };
 });
 const lane = k => LANES.find(l => l.k === k);
-const lab = k => { const l = lane(k); return l.win ? `${k}k (${l.win.h}p)` : `${k}k`; };
+const lab = k => { const l = lane(k); return l && l.win ? `${k}k (${l.win.h}p)` : `${k}k`; };
 const GB = (k, h) => k * 1000 * 3600 * h / 8 / 1e9;
 
 // ---- legends: HTML swatches under each chart ----
@@ -468,37 +468,34 @@ const totalPlugin = { id: 'totals', afterDatasetsDraw(ch) {
 } };
 legend('lg-size', PARTS.map(([, n, v]) => [boxSw(col(v)), n]));
 
-// ---- by resolution: one picture height across every bitrate ----
-const RES = [[432, ''], [544, ''], [720, 'phone screen height'], [816, 'phone pick'], [912, '8.7 inch tablet pick'], [1088, ''], [1264, 'FHD tablet pick'], [1440, 'TV stick pick']];
-const RES_STEPS = [432, 544, 720, 816, 912, 1088, 1264, 1440];
-const KS = LANES.map(l => l.k);
-const SPLIT = 512; // view changes from 960x544 to 1920x1080 here
+// ---- by resolution: one picture height across every bitrate, all scored on one 1920 x 1080 view ----
+const RES = [[720, 'phone screen height'], [816, 'phone pick'], [912, '8.7 inch tablet pick'], [1088, ''], [1264, 'FHD tablet pick'], [1440, 'TV stick pick'], [1808, ''], [2160, '4K screen height']];
+const RES_STEPS = RES.map(r => r[0]);
+const SIZE = DATA.size.map(([k, w, h, fps, f, t, b, r, c, ok]) => ({ k, w, h, fps, f, t, b, r, c, ok }));
+const KS = [...new Set(SIZE.map(x => x.k))].sort((a, b) => a - b);
+const sizeCell = (k, h, fps) => SIZE.find(x => x.k === k && x.h === h && x.fps === fps) || null;
+const bestAt = (k, h) => SIZE.filter(x => x.k === k && x.h === h).sort((a, b) => b.c - a.c)[0] || null;
 let resH = 816;
-const resKs = h => { const has = KS.filter(k => lane(k).cells.some(x => x.h === h)); return KS.slice(KS.indexOf(has[0]), KS.indexOf(has[has.length - 1]) + 1); };
 function resData(h) {
-  const ds = [], KS = resKs(h);
+  const ds = [];
   for (const [key, name, v] of MET) for (const fps of [25, 50]) {
     const c = col(v);
-    const cells = KS.map(k => lane(k).cells.find(x => x.h === h && x.fps === fps) || null);
-    // a null between 256k and 512k breaks the line where the scoring view changes
-    const data = KS.map((k, i) => cells[i] ? { x: lab(k), y: cells[i][key], cell: Object.assign({ k }, cells[i]) } : null);
-    ds.push({ type: 'line', label: `${name}, ${fps} fps`, data: data.map((p, i) => p || { x: lab(KS[i]), y: null }), spanGaps: false,
-      segment: { borderColor: ctx => (KS[ctx.p1DataIndex] === SPLIT ? 'rgba(0,0,0,0)' : c) },
+    const data = KS.map(k => { const x = sizeCell(k, h, fps); return x ? { x: lab(k), y: x[key], cell: x } : { x: lab(k), y: null }; });
+    ds.push({ type: 'line', label: `${name}, ${fps} fps`, data, spanGaps: true,
       borderColor: c, borderWidth: 2, borderDash: fps === 25 ? [6, 4] : [], tension: .25,
-      pointRadius: data.map(p => p ? 4 : 0), pointHoverRadius: 7, pointHitRadius: 10,
-      pointBackgroundColor: data.map(p => !p ? c : p.cell.ok ? c : alpha(c, .25)), pointBorderColor: data.map(p => !p ? c : p.cell.ok ? c : alpha(c, .45)) });
+      pointRadius: data.map(p => p.cell ? 4 : 0), pointHoverRadius: 7, pointHitRadius: 10,
+      pointBackgroundColor: data.map(p => !p.cell || p.cell.ok ? c : alpha(c, .25)), pointBorderColor: data.map(p => !p.cell || p.cell.ok ? c : alpha(c, .45)) });
   }
-  // ring the lowest bitrate where this size passes every floor
-  const first = resKs(h).map(k => lane(k).cells.filter(x => x.h === h && x.ok).sort((a, b) => b.c - a.c)[0] ? k : null).find(Boolean);
-  const fc = first && lane(first).cells.filter(x => x.h === h && x.ok).sort((a, b) => b.c - a.c)[0];
-  ds.push({ type: 'scatter', label: 'Lowest passing bitrate', data: fc ? MET.map(([key]) => ({ x: lab(first), y: fc[key], cell: Object.assign({ k: first }, fc) })) : [], pointRadius: 11, pointHoverRadius: 11, backgroundColor: 'rgba(0,0,0,0)', borderColor: col('--acc'), borderWidth: 2.5 });
+  // ring the lowest bitrate where this size passes every floor (best frame rate there)
+  const first = KS.find(k => SIZE.some(x => x.k === k && x.h === h && x.ok));
+  const fc = first && SIZE.filter(x => x.k === first && x.h === h && x.ok).sort((a, b) => b.c - a.c)[0];
+  ds.push({ type: 'scatter', label: 'Lowest passing bitrate', data: fc ? MET.map(([key]) => ({ x: lab(first), y: fc[key], cell: fc })) : [], pointRadius: 11, pointHoverRadius: 11, backgroundColor: 'rgba(0,0,0,0)', borderColor: col('--acc'), borderWidth: 2.5 });
   return { ds, first, fc };
 }
 function resCap(h, first) {
   const tag = (RES.find(r => r[0] === h) || [])[1];
-  const best = KS.map(k => { const cs = lane(k).cells.filter(x => x.h === h); if (!cs.length) return null; const b = cs.slice().sort((a, b) => b.c - a.c)[0]; return `${lab(k)} ${b.c.toFixed(1)}${b.ok ? '' : ' (misses a floor)'}`; }).filter(Boolean);
-  const n = best.length;
-  $('res-cap').textContent = `${h}p${tag ? ' (' + tag + ')' : ''}: tested at ${n} of ${KS.length} bitrates${n < 3 ? ' (thin evidence)' : ''}; ${first ? 'first passes every floor at ' + lab(first) : 'never passes every floor'}. Best combined score: ${best.join(', ')}.`;
+  const best = [512, 1024, 2048, 4096].map(k => { const b = bestAt(k, h); return b ? `${lab(k)} ${b.c.toFixed(1)}${b.ok ? '' : ' (misses a floor)'}` : null; }).filter(Boolean);
+  $('res-cap').textContent = `${h}p${tag ? ' (' + tag + ')' : ''}: ${first ? 'first passes every floor at ' + lab(first) : 'never passes every floor'}. Best combined score: ${best.join(', ')}.`;
 }
 function drawRes(h) {
   resH = h;
@@ -506,12 +503,12 @@ function drawRes(h) {
   const { ds, first } = resData(h); resCap(h, first);
   if (!charts.res) {
     const o = baseOpts();
-    o.scales = { x: axis('Bitrate (kbit/s), with the winning height at that bitrate', { type: 'category', labels: resKs(h).map(lab), grid: { display: false }, ticks: { color: col('--mut'), maxRotation: 50, autoSkip: false, font: { size: 11 } } }), y: axis('Score (0 to 100, top is best)', { min: 0, max: 100, ticks: { stepSize: 20, color: col('--mut') } }) };
+    o.scales = { x: axis('Bitrate (kbit/s), with the winning height at that bitrate in the streaming view', { type: 'category', labels: KS.map(lab), grid: { display: false }, ticks: { color: col('--mut'), maxRotation: 50, autoSkip: false, font: { size: 11 } } }), y: axis('Score (0 to 100, top is best)', { min: 0, max: 100, ticks: { stepSize: 20, color: col('--mut') } }) };
     o.plugins.tooltip.filter = it => it.raw && it.raw.y != null;
     o.plugins.tooltip.callbacks = { title: it => { const c = it[0].raw.cell; return c ? `${lab(c.k)}: ${c.w} × ${c.h}, ${c.fps} fps` : ''; }, label: it => it.dataset.type === 'scatter' ? 'Lowest bitrate that passes every floor' : `${it.dataset.label}: ${it.raw.y.toFixed(1)}${it.raw.cell && !it.raw.cell.ok ? ' (misses a floor)' : ''}` };
     o.layout = { padding: { right: 36 } };
-    charts.res = new Chart($('c-res'), { data: { labels: resKs(h).map(lab), datasets: ds }, options: o });
-  } else { charts.res.data.labels = resKs(h).map(lab); charts.res.options.scales.x.labels = resKs(h).map(lab); charts.res.data.datasets.forEach((d, i) => Object.assign(d, ds[i])); }
+    charts.res = new Chart($('c-res'), { data: { labels: KS.map(lab), datasets: ds }, options: o });
+  } else { charts.res.data.datasets.forEach((d, i) => Object.assign(d, ds[i])); }
   charts.res.update();
 }
 $('res-chips').innerHTML = RES.map(([h, t]) => `<button class="chip" data-h="${h}" aria-pressed="false">${h}p${t ? ' · ' + t : ''}</button>`).join('');
