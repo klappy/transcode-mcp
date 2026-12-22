@@ -139,7 +139,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="body">
 <p class="lead">Each device gets a library encoded <b>one step taller than its own screen</b>, at the smallest file that still looks clean. We found these settings with our <mark class="hl">evaluation harness</mark>: a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
 <div class="grid">
-<div class="panel tier" data-step="1"><span class="dev">1 · Budget phone, 720-pixel screen</span><span class="pick">512k (1088p)</span><span class="sz">picture 1456 × 816 pixels, 25 fps</span><span class="mut">50.3 GB on a 64 GB card</span><span class="badge wait" id="phone-badge">Provisional: 512k or 1024k</span></div>
+<div class="panel tier" data-step="1"><span class="dev">1 · Budget phone, 720-pixel screen</span><span class="pick">512k (1088p)</span><span class="sz">picture 1456 × 816 pixels, 25 fps</span><span class="mut">50.3 GB on a 64 GB card</span><span class="mut">Step up if needed: 1024k (1088p), 101 GB on a 128 GB card</span><span class="badge wait" id="phone-badge">Test 512k on a real phone first</span></div>
 <div class="panel tier" data-step="2"><span class="dev">2 · 8.7 inch tablet, 800-pixel screen</span><span class="pick">512k (1088p)</span><span class="sz">picture 1616 × 912 pixels, 25 fps</span><span class="mut">50.3 GB on a 64 GB card</span></div>
 <div class="panel tier" data-step="3"><span class="dev">3 · 10 to 11 inch FHD tablet, 1200-pixel screen</span><span class="pick">2048k (1264p)</span><span class="sz">picture 2240 × 1264 pixels, 50 fps</span><span class="mut">201 GB on a 256 GB card</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
 <div class="panel tier addon" data-step="4"><span class="dev">Add-on · TV stick on a home TV or projector</span><span class="pick">4096k (1440p)</span><span class="sz">two options: 2560 × 1440 for a 1080p TV, or 3840 × 2160 for a 4K TV, 50 fps</span><span class="mut">402 GB on a 512 GB USB drive</span><span class="badge wait">Open: not part of the request</span></div>
@@ -155,7 +155,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="shots">
 <figure class="shot" data-step="0"><figcaption><b>Original</b><span class="mut">the source video every copy is scored against</span></figcaption></figure>
 <figure class="shot" data-step="1"><figcaption><b>256k</b> · 816 pixels tall<span class="mut">fingers smear and the shirt turns to blocks. Fingers score 63: below the floor.</span></figcaption></figure>
-<figure class="shot" data-step="2"><figcaption><b>512k</b> · 816 pixels tall<span class="mut">the provisional phone library: fingers read clearly. Fingers score 83.</span></figcaption></figure>
+<figure class="shot" data-step="2"><figcaption><b>512k</b> · 816 pixels tall<span class="mut">the phone library to test first: fingers read clearly. Fingers score 83.</span></figcaption></figure>
 <figure class="shot" data-step="3"><figcaption><b>2048k</b> · 816 pixels tall<span class="mut">four times the data and file size of 512k: hard to tell from the original. Fingers score 98.</span></figcaption></figure>
 </div>
 <p class="mut"><b>Pictures of the signer are left out of this public copy.</b> All four are the same instant of the Revelation 7 test clip, shown at the size a 1080p screen would show them, cropped to the hands. Scores run from 0 to 100, 100 is best, and are the average over both test clips.</p>
@@ -274,15 +274,15 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="panel scroll" data-step="1"><table class="stack">
 <thead><tr><th>Target</th><th>Library</th><th>Fingers score</th><th>Example device</th></tr></thead>
 <tbody>
-<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 50.3 GB (provisional)</td><td>83</td><td>realme C61 + 64 GB card</td></tr>
+<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 50.3 GB; 1024k (1088p), 101 GB, if a phone test shows a visible gain</td><td>83</td><td>realme C61 + 64 GB card</td></tr>
 <tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 50.3 GB</td><td>83</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
 <tr><td>3 · FHD tablet</td><td>2048k (1264p) at 1264 pixels, 201 GB (needs a playback test)</td><td>94</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
 <tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 pixels for a 4K TV, 402 GB</td><td>98 / 97</td><td>Fire TV Stick 4K Max + 512 GB drive</td></tr>
 </tbody></table></div>
-<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Still open: which phone library</p>
+<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: both libraries stay on the table</p><p class="mut" style="margin-bottom:8px">Card size and copy time decide it now; bandwidth and updates will matter later. A test on a real phone shows whether 512k is good enough or needs the extra data.</p>
 <div class="two" id="phone-pick">
-<div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. 50.3 GB on a 64 GB card. Suggested: it already overshoots the phone screen.</p></div>
-<div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. 101 GB on a 128 GB card. Higher scores, twice the size and copy time.</p></div>
+<div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. 50.3 GB on a 64 GB card. Test this first: it already overshoots the phone screen.</p></div>
+<div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. 101 GB on a 128 GB card. The step up if the phone test shows a visible gain: higher scores, twice the size and copy time.</p></div>
 </div></div>
 <p class="mut" data-step="2">Example devices are from Indian retail listings read 18 to 20 Dec 2026. Indian-brand alternatives: the Ai+ Pulse phone and Ai+ PulseTab.</p>
 </div>
@@ -326,14 +326,15 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">Recommended next steps</p><h2>If we had to choose today, we would choose these three</h2></div>
 <div class="body">
 <div class="shots three" data-step="1">
-<figure class="shot pickshot"><figcaption><b>Phone · 512k (1088p) at 816 pixels</b><span class="mut">50.3 GB on a 64 GB card. Provisional: 1024k is the other choice, at 101 GB.</span></figcaption></figure>
+<figure class="shot pickshot"><figcaption><b>Phone · 512k (1088p) at 816 pixels</b><span class="mut">50.3 GB on a 64 GB card. Step up to 1024k (101 GB on a 128 GB card) only if a real phone shows a visible gain.</span></figcaption></figure>
 <figure class="shot pickshot"><figcaption><b>8.7 inch tablet · 512k (1088p) at 912 pixels</b><span class="mut">50.3 GB on a 64 GB card</span></figcaption></figure>
 <figure class="shot pickshot"><figcaption><b>FHD tablet · 2048k (1264p) at 1264 pixels</b><span class="mut">201 GB on a 256 GB card, once a real tablet plays it</span></figcaption></figure>
 </div>
 <ol class="steps">
 <li data-step="2"><b>Confirm every setting on the original files.</b> Rerun the evaluation harness on the original masters to make sure nothing in them changes the picks. Genesis arrived on Dec 22; the New Testament is still uploading.</li>
 <li data-step="2"><b>Play the FHD tablet file on one real tablet.</b> If the Helio G88 or Snapdragon 680 stutters at 1264 pixels and 50 fps, that tier moves to 1920 × 1080 at 50 fps.</li>
-<li data-step="3"><b>Choose the phone library</b>, 512k or 1024k, and let ISL signers judge the picks by eye. The scores are a guide, not a signer's judgment.</li>
+<li data-step="2"><b>Watch 512k on one real phone.</b> If signing looks good enough, it stays; if 1024k shows a visible gain, the phone moves up to it at 101 GB on a 128 GB card.</li>
+<li data-step="3"><b>Let ISL signers judge the picks by eye.</b> The scores are a guide, not a signer's judgment.</li>
 <li data-step="3"><b>Option: a streaming player.</b> The same tests already give the streaming ladder, so a player that switches bitrate with the connection could serve phones online as well. The TV stick add-on, 4096k (1440p) at 402 GB, also stays open.</li>
 </ol>
 <p class="mut">Every encode, playable side by side: <a href="https://claude.ai/artifact/36vCvpwtM8Cf2Xgvrrm87t">lane plot page</a>.</p>
