@@ -123,6 +123,16 @@ mark.hl{background:#ffe066;color:var(--ink);font-weight:800;padding:1px 6px;bord
 @media(max-width:760px){.withshot{grid-template-columns:1fr}.shot.side{max-width:340px}}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:800 15px/1 var(--disp);flex:none}
 .rowlab{margin-bottom:10px}
+.grid.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.cardvis{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.sd{width:76px;height:auto;flex:none}
+.fillnote{font:600 14px/1.35 var(--text);color:var(--mut)}
+.hbar{display:flex;height:84px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent)}
+.hbar .seg{flex:var(--g) 1 0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;min-width:0}
+.hbar .seg b{font:800 clamp(18px,3vw,30px)/1 var(--disp)}
+.hbar .seg.est{background:repeating-linear-gradient(45deg,var(--s2) 0 10px,color-mix(in srgb,var(--s2) 70%,#fff) 10px 20px)}
+.hbar .seg:not(.on){opacity:.12;transform:none}
+.qthumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin-bottom:10px;background:#000}
 ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;font-size:clamp(16px,1.5vw,18px)}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 .chip[aria-pressed=true],nav.bar button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -137,13 +147,14 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-answer" aria-label="the answer">
 <div class="band"><p class="kick">Offline Indian Sign Language Bible video · BCS research, December 2026</p><h1>The whole Bible and the sign language dictionary, offline on budget Android devices</h1><p class="sub">The clearest signing each device can hold</p></div>
 <div class="body">
-<p class="lead">What gets handed out: a microSD card that holds the whole library, in a budget device that plays it offline. <b>The card is the hard limit:</b> it sets the file size, so each card gets the highest bitrate whose whole library fits with room for updates. <b>The screen is only a floor:</b> the picture is at least one step taller than the screen, because a device can scale a bigger picture down but should never scale one up. We found these settings with our <mark class="hl">evaluation harness</mark>, a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
-<div class="grid">
-<div class="panel tier" data-step="1"><span class="dev">64 GB microSD card · in a budget phone or an 8.7 inch tablet</span><span class="pick">512k (1088p)</span></div>
-<div class="panel tier" data-step="1"><span class="dev">128 GB microSD card · in a budget phone</span><span class="pick">1024k (1088p)</span></div>
-<div class="panel tier" data-step="2"><span class="dev">256 GB microSD card · in a 10 to 11 inch FHD tablet</span><span class="pick">2048k (1264p)</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
-<div class="panel tier addon" data-step="3"><span class="dev">Add-on · 512 GB microSD card in a USB reader · on a TV stick</span><span class="pick">4096k (1440p)</span></div>
+
+<div class="grid cards">
+<div class="panel tier" data-step="1"><div class="cardvis"><svg class="sd" viewBox="0 0 80 112" role="img" aria-label="64 GB microSD card, library 51 GB, about 13 GB free"><defs><clipPath id="sd64"><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/></clipPath></defs><rect x="0" y="0" width="80" height="112" fill="var(--panel)" clip-path="url(#sd64)"/><rect x="0" y="27.200000000000003" width="80" height="84.8" fill="var(--s1)" clip-path="url(#sd64)"/><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="40" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">64 GB</text></svg><span class="fillnote">51 GB of video<br>13 GB free for updates</span></div><span class="dev">64 GB microSD card · in a budget phone or an 8.7 inch tablet</span><span class="pick">512k (1088p)</span></div>
+<div class="panel tier" data-step="1"><div class="cardvis"><svg class="sd" viewBox="0 0 80 112" role="img" aria-label="128 GB microSD card, library 102 GB, about 26 GB free"><defs><clipPath id="sd128"><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/></clipPath></defs><rect x="0" y="0" width="80" height="112" fill="var(--panel)" clip-path="url(#sd128)"/><rect x="0" y="27.799999999999997" width="80" height="84.2" fill="var(--s1)" clip-path="url(#sd128)"/><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="40" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">128 GB</text></svg><span class="fillnote">102 GB of video<br>26 GB free for updates</span></div><span class="dev">128 GB microSD card · in a budget phone</span><span class="pick">1024k (1088p)</span></div>
+<div class="panel tier" data-step="2"><div class="cardvis"><svg class="sd" viewBox="0 0 80 112" role="img" aria-label="256 GB microSD card, library 205 GB, about 51 GB free"><defs><clipPath id="sd256"><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/></clipPath></defs><rect x="0" y="0" width="80" height="112" fill="var(--panel)" clip-path="url(#sd256)"/><rect x="0" y="27.099999999999994" width="80" height="84.9" fill="var(--s1)" clip-path="url(#sd256)"/><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="40" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">256 GB</text></svg><span class="fillnote">205 GB of video<br>51 GB free for updates</span></div><span class="dev">256 GB microSD card · in a 10 to 11 inch FHD tablet</span><span class="pick">2048k (1264p)</span><span class="badge wait" id="fhd-badge">Test on a real tablet first</span></div>
+<div class="panel tier addon" data-step="3"><div class="cardvis"><svg class="sd" viewBox="0 0 80 112" role="img" aria-label="512 GB microSD card, library 412 GB, about 100 GB free"><defs><clipPath id="sd512"><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/></clipPath></defs><rect x="0" y="0" width="80" height="112" fill="var(--panel)" clip-path="url(#sd512)"/><rect x="0" y="26.799999999999997" width="80" height="85.2" fill="var(--s1)" clip-path="url(#sd512)"/><path d="M8 4h44l12 12v4l8 8v76a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="40" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">512 GB</text></svg><span class="fillnote">412 GB of video<br>100 GB free for updates</span></div><span class="dev">Add-on · 512 GB microSD card in a USB reader · on a TV stick</span><span class="pick">4096k (1440p)</span></div>
 </div>
+<p class="lead" data-step="3">What gets handed out: a microSD card that holds the whole library, in a budget device that plays it offline. <b>The card is the hard limit:</b> it sets the file size, so each card gets the highest bitrate whose whole library fits with room for updates. <b>The screen is only a floor:</b> the picture is at least one step taller than the screen, because a device can scale a bigger picture down but should never scale one up. We found these settings with our <mark class="hl">evaluation harness</mark>, a test rig that encodes the same signing hundreds of ways and scores every copy against the original.</p>
 <p class="mut" data-step="3">These are <b>sample devices in a sample price range</b>, card included. Change the limits (price, card size, copy time) and the tests rerun to give new picks. Picture sizes per device are on the picks slide. One real phone and one real tablet still need to play the files. <b>512k</b> is the bitrate, 512 thousand bits of data per second; <b>(1088p)</b> is the picture height that scored best at that bitrate.</p>
 </div>
 </section>
@@ -179,12 +190,10 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-goal" aria-label="the goal">
 <div class="band"><p class="kick">The goal</p><h2>218 hours of signed video to carry offline</h2></div>
 <div class="body">
-<div class="big">
-<div class="panel" data-step="1"><div class="n" data-count="49" data-dp="0">0</div><div class="l">hours, New Testament (289 videos, measured)</div></div>
-<div class="panel" data-step="2"><div class="n" data-count="133" data-dp="0">0</div><div class="l">hours, Old Testament (estimated: four books are not fully published yet)</div></div>
-<div class="panel" data-step="3"><div class="n" data-count="36" data-dp="0">0</div><div class="l">hours, sign dictionary (3,052 videos, measured)</div></div>
-<div class="panel" data-step="4"><div class="n" data-count="218" data-dp="0">0</div><div class="l">hours in all, from the public ISLV channel's 4,201 videos (Dec 17)</div></div>
-</div>
+<div class="panel"><div class="hbar" role="img" aria-label="218 hours: New Testament 49, Old Testament 133 estimated, sign dictionary 36">
+<i class="seg" data-step="1" style="--g:49;background:var(--s1)"><b>49 h</b></i><i class="seg est" data-step="2" style="--g:133"><b>133 h</b></i><i class="seg" data-step="3" style="--g:36;background:var(--s3)"><b>36 h</b></i></div>
+<div class="legend" id="lg-hours"><span><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="var(--s1)"/></svg>New Testament, 289 videos, measured</span><span><svg width="14" height="14" aria-hidden="true"><defs><pattern id="hh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--s2)"/></pattern></defs><rect width="14" height="14" rx="3" fill="url(#hh)" stroke="var(--s2)"/></svg>Old Testament, estimated: four books are not fully published yet</span><span><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="var(--s3)"/></svg>Sign dictionary, 3,052 videos, measured</span></div>
+<p class="mut" data-step="4" style="margin-top:8px">218 hours in all, from the public ISLV channel's 4,201 videos (Dec 17). Each bar segment is drawn to scale.</p></div>
 <div class="two" data-step="5">
 <div class="panel"><b>Target devices.</b> A budget phone and budget tablets, each with a memory card that holds the videos.</div>
 <div class="panel"><b>Offline first.</b> Android only, no internet needed to watch. Updates can arrive by card or download later.</div>
@@ -196,13 +205,14 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-quality" aria-label="how quality was judged">
 <div class="band"><p class="kick">How we judged quality</p><h2>Four scores from 0 to 100, ranked in this order, and 100 is best</h2></div>
 <div class="body">
-<p class="lead">Our <mark class="hl">evaluation harness</mark> encoded two 30-second passages, Daniel 1 and Revelation 7, at every bitrate and picture size, and compared each copy frame by frame with the original.</p>
+
 <div class="meters">
 <div class="panel meter" data-step="1"><h3><span class="num">1</span><i class="sw" style="background:var(--s1)"></i>Fingers</h3><p>How faithfully the hands and fingers come through. Floor: <span class="floor">65</span></p></div>
 <div class="panel meter" data-step="2"><h3><span class="num">2</span><i class="sw" style="background:var(--s2)"></i>Text</h3><p>Whether the on-screen verse label stays readable. Floor: <span class="floor">50</span></p></div>
 <div class="panel meter" data-step="3"><h3><span class="num">3</span><i class="sw" style="background:var(--s3)"></i>Blocks and banding</h3><p>Blocks and colour bands in the shirt and the background. Floor: <span class="floor">20</span></p></div>
 <div class="panel meter" data-step="4"><h3><span class="num">4</span><i class="sw" style="background:var(--s4)"></i>Sharpness</h3><p>How much blur the encode adds around the hands. Floor: <span class="floor">80</span></p></div>
 </div>
+<p class="lead" data-step="5">Our <mark class="hl">evaluation harness</mark> encoded two 30-second passages, Daniel 1 and Revelation 7, at every bitrate and picture size, and compared each copy frame by frame with the original.</p>
 <div class="panel" data-step="5"><p>A copy that misses any floor is out. The rest are ranked on one combined score: fingers 40%, text 25%, blocks and banding 15%, sharpness 10%, and smooth motion 10%.</p><p class="mut" style="margin-top:8px">So far we scored against the YouTube copies. Original files have started to arrive (Genesis, Dec 22), so every setting can now be checked against them.</p></div>
 </div>
 </section>
@@ -240,9 +250,9 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-overshoot" aria-label="offline limit two: the screen is a floor">
 <div class="band"><p class="kick">Offline limit 2 of 2: the screen is a floor</p><h2>Go at least one step taller than the screen: devices scale down well, never up</h2></div>
 <div class="body">
-<blockquote class="quote" data-step="1">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. The device scales the picture down, which gives a cleaner, clearer picture without a higher bitrate.</cite></blockquote>
 <div class="panel rows" id="ov-rows"></div>
 <div class="legend" id="lg-ov"></div>
+<blockquote class="quote" data-step="6">“We need to overshoot the highest viewing of the video. Landscape.”<cite>Decision, Dec 19. The device scales the picture down, which gives a cleaner, clearer picture without a higher bitrate.</cite></blockquote>
 <p class="mut" data-step="2">Only playback limits going bigger: the FHD tablet's chip may not play 1264 pixels, so it needs a test on a real tablet. Proof on the phone at 512k: encoded one step up at 816 pixels it scores 74.3, against 71.7 when encoded at the screen's own 720, and its verse text scores 65 against 53.</p>
 </div>
 </section>
@@ -284,7 +294,8 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <section class="slide" id="sl-picks" aria-label="the three targets and the add-on">
 <div class="band"><p class="kick">The picks</p><h2>Three devices to target, and one add-on</h2></div>
 <div class="body">
-<div class="panel scroll" data-step="1"><table class="stack">
+<div class="panel" data-step="1"><p style="font-weight:700;margin-bottom:10px">Time to copy the whole library onto one card</p><div class="rows" id="copy-rows"></div><div class="legend" id="lg-copy"></div></div>
+<div class="panel scroll" data-step="2"><table class="stack">
 <thead><tr><th>Device + card</th><th>Library</th><th>microSD card</th><th>Space left</th><th>Copy time, slow card (fast card)</th></tr></thead>
 <tbody>
 <tr><td>1 · Phone + 64 GB card</td><td>512k (1088p) at 816 pixels, 51 GB</td><td>64 GB</td><td>about 13 GB</td><td>35 min (10 min)</td></tr>
@@ -623,6 +634,12 @@ legend('lg-hr', [[boxSw(col('--s1')), 'Rated headroom from the chip makers (Amaz
 const SUN = [['realme C61 phone (pick)', 560, 0, 'in sunlight mode'], ['Redmi A5 phone', 600, 0, ''], ['POCO C65 phone', 607, 1, 'GSMArena: still hard to use in direct sunlight'], ['Galaxy Tab A11, 8.7 inch (pick)', 438, 1, 'average, Notebookcheck'], ['Lenovo Tab M11', 405, 1, 'average, Notebookcheck'], ['Redmi Pad SE 11, FHD (pick)', 402, 1, 'GSMArena'], ['Ai+ PulseTab', 400, 0, '']];
 $('sun-rows').innerHTML = SUN.map(([n, v, m, s]) => `<div class="row"><div class="lab"><span>${n}${s ? ' <span class="mut">· ' + s + '</span>' : ''}</span><span class="ov">${v} nits, ${m ? 'measured' : "maker's claim"}</span></div><div class="track"><i class="fill" style="--w:${v / 800 * 100}%;background:${m ? 'var(--s1)' : 'repeating-linear-gradient(45deg,var(--s2) 0 6px,color-mix(in srgb,var(--s2) 45%,transparent) 6px 12px)'}"></i></div></div>`).join('');
 legend('lg-sun', [[boxSw(col('--s1')), 'Measured by a reviewer'], [`<svg width="14" height="14" aria-hidden="true"><defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="${col('--s2')}"/></pattern></defs><rect width="14" height="14" rx="3" fill="url(#hp)" stroke="${col('--s2')}"/></svg>`, "Maker's claim, not measured"], ['', 'Bar scale: 0 to 800 nits']]);
+
+// ---- copy time rows (picks slide) ----
+const CP = [['64 GB card: 512k (1088p), 51 GB', 35, 10], ['128 GB card: 1024k (1088p), 102 GB', 69, 20], ['256 GB card: 2048k (1264p), 205 GB', 139, 39], ['512 GB card: 4096k (1440p), 412 GB', 278, 79]];
+const fmtM = m => m < 90 ? m + ' min' : (m / 60).toFixed(1) + ' h';
+$('copy-rows').innerHTML = CP.map(([n, slow, fast]) => `<div class="row"><div class="lab"><span>${n}</span><span class="ov">${fmtM(slow)} (${fmtM(fast)} fast)</span></div><div class="track"><i class="fill" style="--w:${slow / 280 * 100}%;background:var(--s2)"></i><i class="fill" style="--w:${fast / 280 * 100}%;background:var(--s1);top:7px;bottom:7px"></i></div></div>`).join('');
+legend('lg-copy', [[boxSw(col('--s2')), 'Slow card, 24.7 MB/s'], [boxSw(col('--s1')), 'Fast card, 87 MB/s'], ['', 'Bar scale: 0 to 4.7 hours']]);
 
 // ---- slide 10: loading rows ----
 const LD = [['Machine time, cards on a PC (14 at once)', 7.9, '--s1'], ['Machine time, phones over USB (28 at once)', 10.5, '--s2'], ['Hands-on staff time, cards', 2.5, '--s1'], ['Hands-on staff time, phones over USB', 18, '--s2']];
