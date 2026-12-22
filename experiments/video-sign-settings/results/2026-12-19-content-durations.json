@@ -1,0 +1,68 @@
+{
+ "source": "Public ISLV YouTube channel inventory (video id, duration, title), every video on the channel",
+ "date": "2026-12-17",
+ "videos": 4201,
+ "nt": {
+  "videos": 289,
+  "hours": 49.46,
+  "estimated": false
+ },
+ "ot_published": {
+  "videos": 782,
+  "hours": 105.66,
+  "verses": 18352,
+  "estimated": false
+ },
+ "ot_missing": {
+  "hours": 27.59,
+  "verses": 4793,
+  "estimated": true,
+  "seconds_per_verse": 20.73,
+  "books": [
+   {
+    "book": "Numbers",
+    "verses": 1234,
+    "published": "chapter 1 only",
+    "hours": 7.1
+   },
+   {
+    "book": "Deuteronomy",
+    "verses": 959,
+    "published": "nothing",
+    "hours": 5.52
+   },
+   {
+    "book": "Isaiah",
+    "verses": 1292,
+    "published": "nothing",
+    "hours": 7.44
+   },
+   {
+    "book": "Jeremiah",
+    "verses": 1308,
+    "published": "chapters 1 and 2 only",
+    "hours": 7.53
+   }
+  ]
+ },
+ "ot_full": {
+  "hours": 133.25,
+  "verses": 23145,
+  "estimated": true
+ },
+ "dictionary": {
+  "videos": 3052,
+  "hours": 35.56,
+  "estimated": false
+ },
+ "stories": {
+  "videos": 50,
+  "hours": 6.87,
+  "estimated": false
+ },
+ "other": {
+  "videos": 28,
+  "hours": 5.95,
+  "estimated": false
+ }
+}

@@ -1,0 +1,2298 @@
+[
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "tune",
+"value": "film"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "tune",
+"value": "animation"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "tune",
+"value": "stillimage"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "tune",
+"value": "grain"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "tune",
+"value": "ssim"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "keyint",
+"value": 10
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "keyint",
+"value": 60
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scenecut",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scenecut",
+"value": 40
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scenecut",
+"value": 80
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "bframes",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "bframes",
+"value": 0.05
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "bframes",
+"value": 0.15
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "bframes",
+"value": 0.25
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-adapt",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-adapt",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-bias",
+"value": -20
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-bias",
+"value": 20
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-pyramid",
+"value": "none"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "b-pyramid",
+"value": "strict"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "open-gop",
+"value": 1
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.0167
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.05
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.27
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "weightp",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "weightp",
+"value": 1
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "weightb",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "rc-lookahead",
+"value": 0.333
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "rc-lookahead",
+"value": 0.667
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "rc-lookahead",
+"value": 2.667
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "rc-lookahead",
+"value": 4.0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "mbtree",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.3
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.5
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.7
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.8
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "cplxblur",
+"value": 0.167
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "cplxblur",
+"value": 1.333
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qblur",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qblur",
+"value": 0.05
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "ipratio",
+"value": 1.2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "ipratio",
+"value": 1.6
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "pbratio",
+"value": 1.1
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "pbratio",
+"value": 1.5
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qpmax",
+"value": 40
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qpmax",
+"value": 45
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qpstep",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "qpstep",
+"value": 8
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-mode",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-mode",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-mode",
+"value": 3
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 0
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 0.4
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 0.6
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 0.8
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 1.2
+}
+],
+[
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "aq-strength",
+"value": 1.5
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "vbvMaxMult",
+"value": 1.5
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "vbvMaxMult",
+"value": 3
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "vbvBufMult",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "vbvBufMult",
+"value": 8
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": -2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 4
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 8
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 10
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-qp-offset",
+"value": 12
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "me",
+"value": "dia"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "me",
+"value": "umh"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "me",
+"value": "esa"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "merange",
+"value": 960
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "merange",
+"value": 1440
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "merange",
+"value": 1920
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "subme",
+"value": 5
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "subme",
+"value": 9
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "subme",
+"value": 10
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "subme",
+"value": 11
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "partitions",
+"value": "none"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "partitions",
+"value": "all"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "direct",
+"value": "temporal"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "direct",
+"value": "auto"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "trellis",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "trellis",
+"value": 2
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "psy-rd",
+"value": "0.0,0.0"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "psy-rd",
+"value": "0.5,0.0"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "psy-rd",
+"value": "1.5,0.0"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "psy-rd",
+"value": "1.0,0.15"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "fast-pskip",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "dct-decimate",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deadzone-inter",
+"value": 6
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deadzone-inter",
+"value": 11
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deadzone-inter",
+"value": 31
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "nr",
+"value": 100
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "nr",
+"value": 250
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "nr",
+"value": 500
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "8x8dct",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "mixed-refs",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "chroma-me",
+"value": 0
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deblock",
+"value": "-2,-2"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deblock",
+"value": "-1,-1"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deblock",
+"value": "1,1"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deblock",
+"value": "2,2"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "deblock",
+"value": "-1,0"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scaleFlags",
+"value": "bicubic"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scaleFlags",
+"value": "spline"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scaleFlags",
+"value": "area"
+}
+],
+[
+{
+"key": "aq-strength",
+"value": 0.2
+},
+{
+"key": "qcomp",
+"value": 0.4
+},
+{
+"key": "chroma-qp-offset",
+"value": 6
+},
+{
+"key": "ref",
+"value": 0.2
+},
+{
+"key": "scaleFlags",
+"value": "lanczos+accurate_rnd+full_chroma_int"
+}
+]
+]

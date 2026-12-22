@@ -1,0 +1,122 @@
+{
+ "about": "Extreme lanes far below the ladder (operator, 2026-12-20 UTC: 'Can we run extreme tests down to 16/32kbps?'). 16k and 32k, candidate settings only, 25 fps only as in the 64k and 96k lanes, both clips. Sizes are the small end of the floor lanes plus one smaller step (192x112); larger sizes are left out because 64k already starved them. The size list is the assistant's choice. Source and views as the bottom pair.",
+ "seconds": 30,
+ "variants": [
+  {
+   "name": "x264-candidate",
+   "codec": "h264",
+   "x264": [
+    {
+     "key": "aq-strength",
+     "value": 0.2
+    },
+    {
+     "key": "qcomp",
+     "value": 0.4
+    },
+    {
+     "key": "chroma-qp-offset",
+     "value": 6
+    },
+    {
+     "key": "ref",
+     "value": 0.2
+    }
+   ]
+  }
+ ],
+ "views": [
+  [
+   1616,
+   912
+  ],
+  [
+   960,
+   544
+  ]
+ ],
+ "families": [
+  {
+   "name": "50",
+   "refFps": 50,
+   "fps": [
+    50,
+    25
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "kbps": 16,
+   "sizes": [
+    [
+     192,
+     112
+    ],
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  },
+  {
+   "kbps": 32,
+   "sizes": [
+    [
+     192,
+     112
+    ],
+    [
+     256,
+     144
+    ],
+    [
+     336,
+     192
+    ],
+    [
+     432,
+     240
+    ],
+    [
+     512,
+     288
+    ],
+    [
+     576,
+     320
+    ],
+    [
+     656,
+     368
+    ]
+   ],
+   "fps": [
+    25
+   ]
+  }
+ ]
+}
