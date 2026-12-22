@@ -584,10 +584,10 @@ function renderDock(showVideos) {
   for (const s of ['A', 'B']) {
     let box = host.querySelector(`[data-box="${s}"]`);
     if (!S[s]) { if (box) box.remove(); continue; }
-    if (!box) { box = el('div', { 'data-box': s }); const v = el('video', { 'data-slot': s, playsinline: '', controls: '' }); v.muted = true; v.loop = true; v.preload = 'auto'; box.append(v, el('div', { class: 'nums' })); s === 'A' ? host.prepend(box) : host.append(box); }
+    if (!box) { box = el('div', { 'data-box': s }); const v = el('video', { 'data-slot': s, playsinline: '', controls: '' }); v.muted = true; v.loop = true; v.preload = 'auto'; v.onerror = () => { box.dataset.miss = v.dataset.src; renderDock(); }; box.append(v, el('div', { class: 'nums' })); s === 'A' ? host.prepend(box) : host.append(box); }
     const v = box.querySelector('video'), c = S[s];
     if (v.dataset.src !== c.sample) { v.dataset.src = c.sample; v.src = c.sample; }
-    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocks and banding ${c.bb.toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB`;
+    box.querySelector('.nums').textContent = `${s} · fingers ${c.sign_pf.toFixed(0)} · text ${c.text_pf.toFixed(0)} · blocks and banding ${c.bb.toFixed(0)} · sharpness ${inv(c.blur_x).toFixed(0)} · ${(c.bytes / 1e6).toFixed(1)} MB` + (box.dataset.miss === c.sample ? ' · no sample on this page: the picture is unusable at this bitrate' : '');
   }
 }
 $('slotA').onclick = () => { S.slot = 'A'; renderDock(); }; $('slotB').onclick = () => { S.slot = 'B'; renderDock(); };
@@ -624,7 +624,7 @@ function renderSizes() {
    `The running times are from the YouTube copies. The masters may differ slightly.`].forEach(t => n.append(el('p', { class: 'mut' }, t)));
 }
 function render() { renderClip(); renderChoices(); renderPicks(); renderTabs(); renderChart(); renderTable(); renderSizes(); renderRes(); }
-$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode (5 seconds at 2M, 3 at 4M, 2 at 8M, to fit the page's storage limit).`;
+$('sub').textContent = `${DATA.lanes.reduce((n, l) => n + l.cells.length, 0)} test encodes of ${DATA.clips.length > 1 ? 'each of ' + DATA.clips.length + ' 30-second clips' : 'one 30-second clip'}, H.264 two-pass, video only. Each lane is one target bitrate. Samples are the first ${DATA.seconds} seconds of each exact encode (8 seconds at 512k, 6 at 1M, 4 at 2M, 2 at 4M and 8M; picture-size cells with an unusable picture have no sample here, to fit the page's storage limit).`;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
   if (h === 'h-picks') { if (S.view !== 'kbps') { S.view = 'kbps'; render(); $('h-picks').scrollIntoView(); } return; }

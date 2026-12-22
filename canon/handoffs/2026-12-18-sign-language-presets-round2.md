@@ -420,6 +420,36 @@ Left open, not started: 2560k and 3072k lanes (on hold by the operator); 25 fps 
 
 The operator asked to focus on the device sizes plus the two sizes above them, and confirmed he meant an encode run. Plan: `experiments/video-sign-settings/head-to-head-x264-device-full.json`. Sizes 720, 816, 912, 1088, 1264, 1440, 1808 and 2160p, every lane from 64k to 8192k at 25 and 50 fps, less the cells already measured: 55 encodes per clip, 110 in all. Same candidate settings, inputs and single 1920x1080 view as the six-size fill. Six cores, low priority. A cell that fails is left out and noted; the run carries on. Results land in `results/2026-12-21-lanes-size-{rev7,dan}.json` and are committed as each clip finishes.
 
+### 2026-12-22 (UTC): full lines for eight picture sizes, results
+
+Both clips finished: 54 of 55 cells each. One slot is unfilled on both clips: 2160p at 50 fps and 64k, which x264 refuses (its estimated minimum for that frame is 65 kbps). Results: `results/2026-12-21-lanes-size-{rev7,dan}.json`. Fingers/text, average of the two clips, single 1920x1080 view:
+
+| 25 fps | 64k | 128k | 256k | 512k | 1M | 2M | 4M | 8M |
+|---|---|---|---|---|---|---|---|---|
+| 720p | 3/1 | 32/34 | 65/48 | 83/53 | 93/54 | 97/55 | 99/55 | 99/55 |
+| 816p | 3/1 | 27/31 | 63/58 | 83/65 | 94/67 | 98/68 | 99/68 | 100/68 |
+| 912p | 3/1 | 19/9 | 60/63 | 82/74 | 94/77 | 98/78 | 100/79 | 100/79 |
+| 1088p | 3/1 | 11/1 | 52/72 | 80/87 | 93/91 | 99/93 | 100/94 | 100/94 |
+| 1264p | 2/1 | 8/1 | 44/68 | 77/87 | 93/93 | 99/94 | 100/95 | 100/95 |
+| 1440p | 3/1 | 7/1 | 33/36 | 73/88 | 92/94 | 98/95 | 100/96 | 100/96 |
+| 1808p | 5/2 | 6/3 | 17/9 | 63/87 | 89/93 | 98/95 | 100/96 | 100/96 |
+| 2160p | 6/19 | 5/6 | 13/6 | 52/77 | 85/94 | 97/96 | 100/97 | 100/97 |
+
+| 50 fps | 64k | 128k | 256k | 512k | 1M | 2M | 4M | 8M |
+|---|---|---|---|---|---|---|---|---|
+| 720p | 1/1 | 11/4 | 50/43 | 75/50 | 87/54 | 93/54 | 96/55 | 98/55 |
+| 816p | 1/1 | 6/1 | 45/46 | 74/60 | 88/65 | 94/67 | 97/68 | 98/68 |
+| 912p | 1/1 | 4/1 | 40/49 | 72/68 | 87/75 | 95/78 | 98/78 | 99/79 |
+| 1088p | 1/1 | 4/1 | 28/32 | 67/79 | 86/88 | 95/92 | 98/93 | 99/94 |
+| 1264p | 3/1 | 5/1 | 16/1 | 61/78 | 85/90 | 94/93 | 98/95 | 99/95 |
+| 1440p | 4/11 | 3/1 | 11/1 | 53/76 | 83/90 | 94/94 | 98/96 | 99/96 |
+| 1808p | 8/57 | 4/8 | 8/7 | 34/37 | 77/91 | 92/94 | 98/96 | 99/96 |
+| 2160p | n/a | 5/24 | 5/8 | 20/16 | 66/89 | 90/95 | 97/97 | 99/97 |
+
+What the lines show. Text is capped by picture size and stops gaining above 1440p at this viewing size: 96 at 1440p, 96 at 1808p, 97 at 2160p. Fingers at any given bitrate fall as the picture gets bigger, up to 2M; from 4M every size reads 97 to 100. So on a 1080p view the two larger sizes buy nothing and cost fingers below 4M. Scoring at a 4K view would be needed to see what they buy on a 4K screen; that was not run. The few high text scores at 64k on large sizes (57 at 1808p 50 fps) sit beside fingers of 8 and are not usable picture.
+
+Page: sample lengths cut again to fit hosted storage (8 s at 512k, 6 at 1M, 4 at 2M, 2 at 4M and 8M). 80 picture-size cells with fingers under 40 on their clip have no hosted sample; the page says so when one is opened. All samples remain on the Mini.
+
 Earlier plans the same day, all superseded and stopped after a few cells: round bitrates (300, 450, 700k); budget-formula bitrates (257, 450, 722k); the doubling ladder on three sizes and four frame rates; six sizes at every lane; a three-size sliding window per lane. Their partial results are kept locally and not used.
 
 Operator rules for the matrix (2026-12-18):

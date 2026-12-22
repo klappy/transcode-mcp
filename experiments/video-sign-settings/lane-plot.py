@@ -16,7 +16,7 @@ SAMPLE_SECONDS = 10
 
 def sample_seconds(kbps):
     """Shorter samples at high bitrates: one version of the hosted page may hold 256 MiB in all."""
-    return 10 if kbps < 2048 else 5 if kbps < 4096 else 3 if kbps < 8192 else 2
+    return 10 if kbps < 512 else 8 if kbps < 1024 else 6 if kbps < 2048 else 4 if kbps < 4096 else 2
 
 
 def arg(name, default=None):
