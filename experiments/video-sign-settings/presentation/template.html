@@ -131,7 +131,13 @@ mark.hl{background:#ffe066;color:var(--ink);font-weight:800;padding:1px 6px;bord
 .hbar .seg{flex:var(--g) 1 0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;min-width:0}
 .hbar .seg b{font:800 clamp(18px,3vw,30px)/1 var(--disp)}
 .hbar .seg.est{background:repeating-linear-gradient(45deg,var(--s2) 0 10px,color-mix(in srgb,var(--s2) 70%,#fff) 10px 20px)}
-.qthumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin-bottom:10px;background:#000}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bg figure{margin:0;min-width:0}
+.bg img{width:100%;height:auto;display:block;border-radius:10px;background:#000}
+.bg figcaption{font:600 12.5px/1.3 var(--body,inherit);margin-top:5px;color:var(--ink)}
+.bg figcaption b{display:inline-block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;color:#fff;margin-right:4px}
+.bg .bad b{background:light-dark(#c0262d,#e5484d)}.bg .good b{background:light-dark(#0a7a3c,#2f9e5f)}
+.bg figcaption span{display:block;font-weight:500;color:var(--mut)}
 ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;font-size:clamp(16px,1.5vw,18px)}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 .chip[aria-pressed=true],nav.bar button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -206,11 +212,12 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="body">
 
 <div class="meters">
-<div class="panel meter"><h3><span class="num">1</span><i class="sw" style="background:var(--s1)"></i>Fingers</h3><p>How faithfully the hands and fingers come through. Floor: <span class="floor">65</span></p></div>
-<div class="panel meter"><h3><span class="num">2</span><i class="sw" style="background:var(--s2)"></i>Text</h3><p>Whether the on-screen verse label stays readable. Floor: <span class="floor">50</span></p></div>
-<div class="panel meter"><h3><span class="num">3</span><i class="sw" style="background:var(--s3)"></i>Blocks and banding</h3><p>Blocks and colour bands in the shirt and the background. Floor: <span class="floor">20</span></p></div>
-<div class="panel meter"><h3><span class="num">4</span><i class="sw" style="background:var(--s4)"></i>Sharpness</h3><p>How much blur the encode adds around the hands. Floor: <span class="floor">80</span></p></div>
+<div class="panel meter"><div class="bg"><figure class="bad"><figcaption><b>Bad</b>128k (720p)<span>score 32</span></figcaption></figure><figure class="good"><figcaption><b>Good</b>2048k (720p)<span>score 98</span></figcaption></figure></div><h3><span class="num">1</span><i class="sw" style="background:var(--s1)"></i>Fingers</h3><p>How faithfully the hands and fingers come through. Floor: <span class="floor">65</span></p></div>
+<div class="panel meter"><div class="bg"><figure class="bad"><figcaption><b>Bad</b>512k (432p)<span>score 1</span></figcaption></figure><figure class="good"><figcaption><b>Good</b>512k (1088p)<span>score 87</span></figcaption></figure></div><h3><span class="num">2</span><i class="sw" style="background:var(--s2)"></i>Text</h3><p>Whether the on-screen verse label stays readable. Floor: <span class="floor">50</span></p></div>
+<div class="panel meter"><div class="bg"><figure class="bad"><figcaption><b>Bad</b>128k (720p, 50 fps)<span>score 16</span></figcaption></figure><figure class="good"><figcaption><b>Good</b>2048k (720p, 50 fps)<span>score 87</span></figcaption></figure></div><h3><span class="num">3</span><i class="sw" style="background:var(--s3)"></i>Blocks and banding</h3><p>Blocks and colour bands in the shirt and the background. Floor: <span class="floor">20</span></p></div>
+<div class="panel meter"><div class="bg"><figure class="bad"><figcaption><b>Bad</b>128k (720p)<span>score 60</span></figcaption></figure><figure class="good"><figcaption><b>Good</b>2048k (720p)<span>score 99</span></figcaption></figure></div><h3><span class="num">4</span><i class="sw" style="background:var(--s4)"></i>Sharpness</h3><p>How much blur the encode adds around the hands. Floor: <span class="floor">80</span></p></div>
 </div>
+<p class="mut" style="margin:10px 0 0;font-size:13px"><b>Pictures of the signer are left out of this public copy.</b> Each pair compares two real test encodes of Daniel 1. Scores are the average of both clips.</p>
 <p class="lead" data-step="1">Our <mark class="hl">evaluation harness</mark> encoded two 30-second passages, Daniel 1 and Revelation 7, at every bitrate and picture size, and compared each copy frame by frame with the original.</p>
 <div class="panel" data-step="1"><p>A copy that misses any floor is out. The rest are ranked on one combined score: fingers 40%, text 25%, blocks and banding 15%, sharpness 10%, and smooth motion 10%.</p><p class="mut" style="margin-top:8px">So far we scored against the YouTube copies. Original files have started to arrive (Genesis, Dec 22), so every setting can now be checked against them.</p></div>
 </div>
