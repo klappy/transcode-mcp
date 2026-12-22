@@ -242,7 +242,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="body">
 <div class="panel"><div class="chartbox"><canvas id="c-size" role="img" aria-label="Stacked bar chart of library size in gigabytes at each bitrate, split into New Testament, Old Testament and dictionary"></canvas></div>
 <div class="legend" id="lg-size"></div></div>
-<p class="mut">Video only, 1 GB = 1,000 MB, from bitrate × running time. Real files add an assumed 5 to 10% for audio and the container. A 64 GB card holds 512k (1088p), 128 GB holds 1024k (1088p), 256 GB holds 2048k (1264p) and 512 GB holds 4096k (1440p). Put the two limits together: the screen sets the picture size, and the card sets the highest bitrate.</p>
+<p class="mut">Video only, 1 GB = 1,000 MB, from bitrate × running time. The libraries are video only, with no audio track; the file container adds under 1%, measured on the test files. A 64 GB card holds 512k (1088p), 128 GB holds 1024k (1088p), 256 GB holds 2048k (1264p) and 512 GB holds 4096k (1440p). Put the two limits together: the screen sets the picture size, and the card sets the highest bitrate.</p>
 </div>
 </section>
 
@@ -274,15 +274,15 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="panel scroll" data-step="1"><table class="stack">
 <thead><tr><th>Target</th><th>Library</th><th>Fingers score</th><th>Example device</th></tr></thead>
 <tbody>
-<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 50.3 GB, about 4 to 7 GB left on the card; 1024k (1088p) only on a 128 GB card</td><td>83</td><td>realme C61 + 64 GB card</td></tr>
-<tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 50.3 GB, about 4 to 7 GB left on the card</td><td>83</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
-<tr><td>3 · FHD tablet</td><td>2048k (1264p) at 1264 pixels, 201 GB, about 17 to 27 GB left on the card (needs a playback test)</td><td>94</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
-<tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 pixels for a 4K TV, 402 GB, about 34 to 54 GB left on the drive</td><td>98 / 97</td><td>Fire TV Stick 4K Max + 512 GB drive</td></tr>
+<tr><td>1 · Phone</td><td>512k (1088p) at 816 pixels, 50.3 GB, about 8 GB left on the card; 1024k (1088p) only on a 128 GB card</td><td>83</td><td>realme C61 + 64 GB card</td></tr>
+<tr><td>2 · 8.7 inch tablet</td><td>512k (1088p) at 912 pixels, 50.3 GB, about 8 GB left on the card</td><td>83</td><td>Galaxy Tab A11 + 64 GB card</td></tr>
+<tr><td>3 · FHD tablet</td><td>2048k (1264p) at 1264 pixels, 201 GB, about 35 GB left on the card (needs a playback test)</td><td>94</td><td>Redmi Pad SE 11 + 256 GB card</td></tr>
+<tr><td>Add-on · TV stick</td><td>4096k (1440p): 1440 pixels for a 1080p TV, or 2160 pixels for a 4K TV, 402 GB, about 70 GB left on the drive</td><td>98 / 97</td><td>Fire TV Stick 4K Max + 512 GB drive</td></tr>
 </tbody></table></div>
-<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: both libraries stay on the table</p><p class="mut" style="margin-bottom:8px">Card size and copy time decide it now; bandwidth and updates will matter later. A test on a real phone shows whether 512k is good enough or needs the extra data. 512k is the baseline; 1024k only fits where the card is 128 GB. Space left on the card is an estimate: the video plus 5 to 10% for audio and the container, against about 93% of the card being usable.</p>
+<div data-step="2"><p style="font-weight:700;margin-bottom:8px">Phone: both libraries stay on the table</p><p class="mut" style="margin-bottom:8px">Card size and copy time decide it now; bandwidth and updates will matter later. A test on a real phone shows whether 512k is good enough or needs the extra data. 512k is the baseline; 1024k only fits where the card is 128 GB. Space left on the card is an estimate: the video plus 1% for the file container, against about 93% of the card being usable.</p>
 <div class="two" id="phone-pick">
-<div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. About 53 to 55 GB of the roughly 59 GB usable on a 64 GB card, so 4 to 7 GB left for updates. The baseline: it already overshoots the phone screen.</p></div>
-<div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. About 106 to 111 GB of the roughly 119 GB usable on a 128 GB card, so 8 to 13 GB left. Only for phones with that card, and only if the phone test shows a visible gain; twice the copy time.</p></div>
+<div class="opt rec"><h3>512k (1088p) at 816 pixels</h3><p>Combined 74.3, fingers 83. About 51 GB of the roughly 59 GB usable on a 64 GB card, so about 8 GB left for updates. The baseline: it already overshoots the phone screen.</p></div>
+<div class="opt"><h3>1024k (1088p) at 816 pixels</h3><p>Combined 82.4, fingers 94. About 102 GB of the roughly 119 GB usable on a 128 GB card, so about 17 GB left. Only for phones with that card, and only if the phone test shows a visible gain; twice the copy time.</p></div>
 </div></div>
 <p class="mut" data-step="2">Example devices are from Indian retail listings read 18 to 20 Dec 2026. Indian-brand alternatives: the Ai+ Pulse phone and Ai+ PulseTab.</p>
 </div>
@@ -326,7 +326,7 @@ ol.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;
 <div class="band"><p class="kick">Recommended next steps</p><h2>If we had to choose today, we would choose these three</h2></div>
 <div class="body">
 <div class="shots three" data-step="1">
-<figure class="shot pickshot"><figcaption><b>Phone · 512k (1088p) at 816 pixels</b><span class="mut">50.3 GB, about 4 to 7 GB left on a 64 GB card. 1024k only where a 128 GB card has room for it and its updates.</span></figcaption></figure>
+<figure class="shot pickshot"><figcaption><b>Phone · 512k (1088p) at 816 pixels</b><span class="mut">50.3 GB, about 8 GB left on a 64 GB card. 1024k only where a 128 GB card has room for it and its updates.</span></figcaption></figure>
 <figure class="shot pickshot"><figcaption><b>8.7 inch tablet · 512k (1088p) at 912 pixels</b><span class="mut">50.3 GB on a 64 GB card</span></figcaption></figure>
 <figure class="shot pickshot"><figcaption><b>FHD tablet · 2048k (1264p) at 1264 pixels</b><span class="mut">201 GB on a 256 GB card, once a real tablet plays it</span></figcaption></figure>
 </div>
